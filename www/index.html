@@ -651,7 +651,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 29 Nov 2026, 5:45 PM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 29 Nov 2026, 6:05 PM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -4816,6 +4816,13 @@ function homeUpd(){
   sec('Stock','Sold '+fmtN(sq)+' · Bought '+fmtN(pq)+' · Damaged '+fmtN(dq));
   ln('Items sold: '+si+', purchased: '+pi+', damaged: '+di+'.');
   if(pend.length){ var pb={}; pend.forEach(function(r){ var w=r.by||'Someone'; pb[w]=(pb[w]||0)+1; }); ln('New items waiting for your approval ('+pend.length+'): '+cnt(pb)+'.'); }
+  /* resources handed out to labour */
+  var ho=[], rso=day.rs||{}; Object.keys(rso).forEach(function(id){ var r=rso[id]; if(!r||!r.lab||typeof r.lab!=='object') return; Object.keys(r.lab).forEach(function(lid){ var x=r.lab[lid]; if(x&&x.i>0) ho.push({res:r.n||'Resource',lab:x.n||'Labour',i:x.i,r:!!x.r,rq:typeof x.rq==='number'?x.rq:x.i,who:x.who||'',at:x.at||0}); }); });
+  ho.sort(function(a,b){ return (a.at||0)-(b.at||0); });
+  var hq=0; ho.forEach(function(x){ hq+=x.i; });
+  sec('Resources Handed Out',ho.length?(ho.length+(ho.length===1?' entry':' entries')+' \u00b7 Qty '+fmtN(hq)):'None yet');
+  if(!ho.length) ln('No resources handed out to labour yet.');
+  cap(ho,function(x){ return [x.res+' to '+x.lab,'Qty '+fmtN(x.i),x.r?(x.rq>=x.i?'Returned':'Returnable, back '+fmtN(x.rq)):'',x.who?'By '+x.who:'',fmtTime(x.at)].filter(Boolean).join(' \u00b7 '); });
   /* attendance */
   var at={P:0,H:0,A:0}; var ao=day.att||{}; Object.keys(ao).forEach(function(k){ var a=ao[k]; if(a&&at[a.s]!==undefined) at[a.s]++; });
   var mk2=at.P+at.H+at.A;
