@@ -659,7 +659,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 30 Nov 2026, 12:20 AM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 30 Nov 2026, 12:35 AM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -8599,6 +8599,29 @@ document.addEventListener('focusin', function(e){ var t=e.target; if(!t||!/^(INP
   function lift(el){ setTimeout(function(){ ensureVis(el); }, 350); }
   ['#filter','#sopSearch'].forEach(function(q){ var el=$(q); if(el) el.addEventListener('focus', function(){ lift(el); }); });
   document.addEventListener('focusin', function(e){ if(e.target&&(e.target.id==='pickSearch'||e.target.id==='sopSearch')) setTimeout(fit,350); });
+})();
+
+/* ---------- ticker sound while scrolling the date list ---------- */
+(function(){
+  var list=document.getElementById('pickList'); if(!list) return;
+  var ctx=null, lastIdx=-1, lastT=0, STEP=56;
+  var isDate=function(){ var h=document.getElementById('pickHead'); return !!h&&/date/i.test(h.textContent||''); };
+  var unlock=function(){ try{ var A=window.AudioContext||window.webkitAudioContext; if(!A) return; if(!ctx) ctx=new A(); if(ctx.state==='suspended') ctx.resume(); }catch(e){} };
+  var tick=function(){
+    if(!ctx) return; var now=ctx.currentTime;
+    try{
+      var o=ctx.createOscillator(), g=ctx.createGain(); o.type='square'; o.frequency.setValueAtTime(1800,now); o.frequency.exponentialRampToValueAtTime(900,now+0.02);
+      g.gain.setValueAtTime(0.0001,now); g.gain.exponentialRampToValueAtTime(0.12,now+0.002); g.gain.exponentialRampToValueAtTime(0.0001,now+0.03);
+      o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now+0.035);
+    }catch(e){}
+    try{ if(navigator.vibrate) navigator.vibrate(6); }catch(e){}
+  };
+  list.addEventListener('touchstart',unlock,{passive:true}); list.addEventListener('pointerdown',unlock,{passive:true}); list.addEventListener('wheel',unlock,{passive:true});
+  list.addEventListener('scroll',function(){
+    if(!isDate()) return;
+    var idx=Math.floor(list.scrollTop/STEP); if(idx===lastIdx) return; lastIdx=idx;
+    var t=Date.now(); if(t-lastT<28) return; lastT=t; tick();
+  },{passive:true});
 })();
 /* ---------- start ---------- */
 function applySettings(d){
