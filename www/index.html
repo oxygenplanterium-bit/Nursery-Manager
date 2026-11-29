@@ -659,7 +659,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 29 Nov 2026, 11:59 PM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 30 Nov 2026, 12:20 AM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -2071,10 +2071,23 @@ function renderTop(){
   else if(!canWrite) st='Open · view only';
   else st=(selDate===t?'Today':fmtLong(selDate))+' is open · changes save automatically';
   $('#dstat').textContent=st;
-  (function(){ var as=$('#attDate'); if(!as||document.activeElement===as) return; var ks2=keys().slice().reverse(), t2=todayKey(); if(!ks2.length||ks2[0]!==t2) ks2.unshift(t2);
+  (function(){
+    var ks2=keys().slice().reverse(), t2=todayKey(); if(!ks2.length||ks2[0]!==t2) ks2.unshift(t2);
     if(ks2.indexOf(selDate)<0) ks2.push(selDate);
-    var sg=ks2.join(',')+'|'+t2; if(as._sg!==sg){ as._sg=sg; as.textContent=''; ks2.forEach(function(k){ var o=mk('option',null,(k===t2?'Today \u00b7 ':'')+fmtLong(k)); o.value=k; as.append(o); }); }
-    as.value=selDate; })();
+    var sg=ks2.join(',')+'|'+t2;
+    ['paneStock','paneTasks','paneSop','paneRes','paneCs','paneCall'].forEach(function(pid){
+      var pe=document.getElementById(pid); if(!pe||pe.querySelector(':scope>.pdwrap')) return;
+      var w=mk('div','card pdwrap'); w.style.cssText='padding:8px 14px;display:flex;align-items:center;gap:10px'; w.append(mk('span','pmeta','Date')); var se=document.createElement('select'); se.className='paneDate'; se.setAttribute('aria-label','Pick a date'); se.style.cssText='flex:1 1 auto;min-width:0;min-height:40px'; w.append(se); pe.insertBefore(w,pe.querySelector(':scope>label.f.card')||pe.firstChild);
+    });
+    var all=document.querySelectorAll('.paneDate, #attDate');
+    Array.prototype.forEach.call(all,function(as){
+      var wrap=as.closest('.pdwrap'), show=!!isOwner; if(wrap) wrap.style.display=show?'flex':'none'; else as.style.display=show?'':'none';
+      if(!show||document.activeElement===as) return;
+      if(as._sg!==sg){ as._sg=sg; as.textContent=''; ks2.forEach(function(k){ var o=mk('option',null,(k===t2?'Today \u00b7 ':'')+fmtLong(k)); o.value=k; as.append(o); }); }
+      as.value=selDate;
+    });
+    var dt=$('#dayTog'); if(dt){ dt.style.display=isOwner?'':'none'; if(!isOwner){ var dw=$('#dayWrap'); if(dw) dw.hidden=true; } }
+  })();
   $('#arcRow').hidden=!(day&&day.closed); $('#arcRowO').hidden=!(day&&day.closed&&isOwner);
   var cb=$('#closeBtn');
   if(canWrite && day && selDate===lt){
@@ -6308,7 +6321,7 @@ $('#report').addEventListener('change', function(){
   save({report:{text:text, who:nameNow(), at:Date.now()}});
 });
 $('#daySel').addEventListener('change', function(){ goTo(this.value); });
-$('#attDate').addEventListener('change', function(){ goTo(this.value); });
+document.addEventListener('change', function(e){ var t=e.target; if(t&&t.classList&&(t.classList.contains('paneDate')||t.id==='attDate')) goTo(t.value); });
 $('#salBtn').addEventListener('click', function(){ salAttFor=''; tab='sal'; renderAll(); });
 function closeWin(fromPop){ if(!tab) return; tab=''; if(!fromPop && winPushed){ winPushed=false; try{ history.back(); }catch(e){} } renderAll(); }
 $('#winClose').addEventListener('click', function(){ closeWin(false); });
