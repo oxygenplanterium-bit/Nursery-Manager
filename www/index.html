@@ -618,6 +618,11 @@ select:not([multiple]){pointer-events:none}
     <button class="btn small primary" type="button" id="lowBtn">View</button>
   </section>
 
+  <section class="card alertcard" id="tdStartBox" hidden>
+    <div id="tdStartText"></div>
+    <div style="display:flex;gap:8px"><button class="btn small primary" type="button" id="tdStartView">View</button><button class="btn small" type="button" id="tdStartOk">OK</button></div>
+  </section>
+
   <section class="card alertcard" id="loginAlert" hidden>
     <div id="loginAlertText"></div>
     <button class="btn small primary" type="button" id="loginAlertBtn">Approve</button>
@@ -651,7 +656,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 29 Nov 2026, 6:10 PM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 29 Nov 2026, 10:25 PM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -2036,7 +2041,7 @@ function renderTop(){
   mo.classList.toggle('cur', isOwner); ms.classList.toggle('cur', !isOwner);
   mo.classList.toggle('sw', !isOwner); ms.classList.toggle('sw', isOwner);
   mo.textContent='Owner Mode'; ms.textContent='Supervisor Mode';
-  $('#tabDue').hidden=!isOwner; $('#homeSup').hidden=isOwner; lowUpdate(); batAlertUpdate(); resMsgUpdate(); dockUpdate();
+  $('#tabDue').hidden=!isOwner; $('#homeSup').hidden=isOwner; lowUpdate(); tdStartUpdate(); batAlertUpdate(); resMsgUpdate(); dockUpdate();
   var pn=day ? sortedPending().length : 0, ab=$('#alertBox');
   ab.hidden=!(isOwner && pn>0);
   if(!ab.hidden) $('#alertText').textContent=''+pn+(pn===1?' new item request is':' new item requests are')+' waiting for your approval';
@@ -3067,6 +3072,31 @@ function alNotifBtn(){
 setInterval(function(){ alReqMine(); alNotifBtn(); },3000);
 $('#alNotifBtn').addEventListener('click', async function(){ if(chatNotifOn()) await alOffAsk(); else if(!isOwner&&alRunning()===0) toast('Alerts turn on by themselves when you start a task or SOP.',4000); else await chatNotifEnable(); alNotifBtn(); });
 setTimeout(alNotifBtn,1500);
+
+/* ---------- owner home alert: a supervisor has started a task ---------- */
+function tdSeenGet(){ try{ return JSON.parse(localStorage.getItem('nmTdSeen')||'{}')||{}; }catch(e){ return {}; } }
+function tdSeenSet(m){ try{ localStorage.setItem('nmTdSeen',JSON.stringify(m)); }catch(e){} }
+function tdStartList(){
+  if(!isOwner||!day||!day.td||selDate!==latest()) return [];
+  var seen=tdSeenGet();
+  return Object.keys(day.td).map(function(id){ return [id,day.td[id]]; }).filter(function(q){ var x=q[1]; return x&&x.st&&!x.carried&&x.by&&x.by!=='Owner'&&!seen[q[0]]; }).sort(function(a,b){ return a[1].st-b[1].st; });
+}
+function tdStartUpdate(){
+  var bx=$('#tdStartBox'); if(!bx) return;
+  var l=tdStartList(); bx.hidden=!l.length; if(!l.length) return;
+  var by={}; l.forEach(function(q){ by[q[1].by]=(by[q[1].by]||0)+1; });
+  var names=Object.keys(by), head;
+  var kind=l.every(function(q){ return isSopTd(q[1]); })?'SOP':'task';
+  if(l.length===1) head='1 '+kind+' started by '+names[0];
+  else head=l.length+' '+(kind==='SOP'?'SOPs':'tasks')+' started by '+names.map(function(n){ return n+(names.length>1?' ('+by[n]+')':''); }).join(', ');
+  var t=$('#tdStartText'); t.textContent=''; var b=mk('b',null,head); t.append(b);
+  l.slice(0,4).forEach(function(q){ var p=mk('div','pmeta',[q[1].title||'Task',q[1].by,fmtTime(q[1].st)].filter(Boolean).join(' · ')); p.style.cssText='text-transform:none;font-size:.86rem'; t.append(p); });
+  if(l.length>4){ var m=mk('div','pmeta','and '+(l.length-4)+' more'); m.style.textTransform='none'; t.append(m); }
+}
+function tdStartAck(){ var seen=tdSeenGet(); tdStartList().forEach(function(q){ seen[q[0]]=1; }); tdSeenSet(seen); tdStartUpdate(); }
+$('#tdStartOk').addEventListener('click', tdStartAck);
+$('#tdStartView').addEventListener('click', function(){ tdStartAck(); taskSub='done'; $('#tabTasks').click(); });
+
 /* ---------- half-hour open task alarm ---------- */
 var TDAL_MS=30*60*1000, tdAlBeep=0, tdAlAudio=null, tdAlTab='tasks';
 function tdAlGet(){ try{ return JSON.parse(localStorage.getItem('nurseryTdAck')||'{}')||{}; }catch(e){ return {}; } }
