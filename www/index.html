@@ -651,8 +651,10 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 22 Nov 2026, 1:00 PM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 29 Nov 2026, 5:45 PM</p>
   </div>
+
+  <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
 
   <section class="card alertcard" id="batAlert" hidden>
     <div id="batAlertText"></div>
@@ -3217,7 +3219,7 @@ function showSent(names,dups){
   var d=$('#dlgSent'); if(!d.open) d.showModal();
 }
 
-function renderAll(){ renderPads(); renderTop(); renderChat(); renderPending(); renderStock(); renderTasks(); renderAtt(); renderCs(); renderInv(); renderAcc(); renderRes(); renderCall(); renderSug(); renderTeam(); renderSal(); renderFull(); }
+function renderAll(){ try{ homeUpd(); }catch(e){} renderPads(); renderTop(); renderChat(); renderPending(); renderStock(); renderTasks(); renderAtt(); renderCs(); renderInv(); renderAcc(); renderRes(); renderCall(); renderSug(); renderTeam(); renderSal(); renderFull(); }
 
 /* ---------- full sized stock dashboard ---------- */
 var fdOpen=false;
@@ -4769,6 +4771,57 @@ $('#fResBulk').addEventListener('submit', async function(e){
   if(ok){ $('#dlgResBulk').close(); toast(added+(added===1?' item added':' items added')+(skipped.length?'. Skipped duplicates: '+skipped.slice(0,5).join(', ')+(skipped.length>5?'...':''):''),4000); }
 });
 
+
+/* ---------- owner home page: what the supervisors have updated today ---------- */
+var updShow=true; try{ updShow=localStorage.getItem('nmUpdShow')!=='0'; }catch(e){}
+function homeUpd(){
+  var c=$('#homeUpd'); if(!c) return;
+  var on=!!(isOwner&&day&&day.rows); c.hidden=!on; c.style.display=on?'flex':'none'; if(!on) return;
+  c.textContent='';
+  var th=mk('div'); th.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px';
+  var tt=mk('b',null,'Supervisor Updates · '+fmtLong(selDate)); tt.style.cssText='flex:1 1 auto;cursor:pointer';
+  var sw=mk('button','rsw'); sw.type='button'; sw.setAttribute('role','switch'); sw.setAttribute('aria-label','Show supervisor updates'); sw.setAttribute('aria-checked',updShow?'true':'false'); sw.append(mk('span','rswk'));
+  var tog=function(){ updShow=!updShow; try{ localStorage.setItem('nmUpdShow',updShow?'1':'0'); }catch(e){} homeUpd(); };
+  sw.addEventListener('click',tog); tt.addEventListener('click',tog); th.append(tt,sw); c.append(th);
+  if(!updShow) return;
+  var sec=function(head,sum){ var h=mk('div'); h.style.cssText='display:flex;justify-content:space-between;gap:10px;margin-top:6px;padding-top:8px;border-top:1px solid var(--line);font-weight:700'; h.append(mk('span',null,head),mk('span',null,sum||'')); c.append(h); };
+  var ln=function(t){ var p=mk('div','pmeta',t); p.style.cssText='text-transform:none;font-size:.86rem;line-height:1.35'; c.append(p); };
+  var more=function(n){ if(n>0) ln('and '+n+' more'); };
+  var cap=function(a,f){ a.slice(0,8).forEach(function(x){ ln(f(x)); }); more(a.length-8); };
+  var cnt=function(o){ var a=Object.keys(o).sort(function(x,y){ return o[y]-o[x]; }); return a.map(function(k){ return k+' '+o[k]; }).join(', '); };
+  /* tasks */
+  var ts=sortedTasks(), td=0, tn=0, tp=0, by={}, byN={};
+  ts.forEach(function(it){ var t=it[1]; if(t.status==='done'){ td++; var w=t.who||'Someone'; by[w]=(by[w]||0)+1; } else if(t.status==='notdone'){ tn++; var w2=t.who||'Someone'; byN[w2]=(byN[w2]||0)+1; } else tp++; });
+  sec('Tasks','Open ('+tp+') · Closed ('+td+')'+(tn?' · Not Done ('+tn+')':''));
+  if(!ts.length) ln('No tasks for this day.');
+  else{ if(td) ln('Closed by: '+cnt(by)); if(tn) ln('Not done, marked by: '+cnt(byN)); if(!td&&!tn) ln('No task has been updated yet.'); }
+  /* customers */
+  var cs=csItems('1').concat(csItems('2')).sort(function(a,b){ return (a[1].at||0)-(b[1].at||0); }), ct=0;
+  cs.forEach(function(it){ ct+=Number(it[1].amt)||0; });
+  sec('Customers',cs.length+(cs.length===1?' entry':' entries')+' · ₹'+fmtMoney(ct));
+  if(!cs.length) ln('No customers entered yet.');
+  cap(cs,function(it){ var x=it[1]; return [[x.name,x.phone].filter(Boolean).join(' '),x.bill?'Bill '+x.bill:'',x.amt>0?'₹'+fmtMoney(x.amt):'No amount',x.mode?({cash:'Cash',upi:'UPI',bank:'Bank',card:'Card'}[x.mode]||x.mode):'',x.by?'By '+x.by:'',fmtTime(x.at),NURS[x.nid||'1']].filter(Boolean).join(' · '); });
+  /* invoices */
+  var iv=[], inv=(invData&&invData.i)||{}; Object.keys(inv).forEach(function(id){ var x=inv[id]; if(x&&!x.void&&x.day===selDate&&(x.ty==='S'||x.ty==='E')) iv.push(x); });
+  iv.sort(function(a,b){ return (a.at||0)-(b.at||0); });
+  var it2=0; iv.forEach(function(x){ if(x.ty==='S') it2+=invCalc(x.l,x.g,x.dt,x.dv,x.sh).total; });
+  var ns=iv.filter(function(x){ return x.ty==='S'; }).length;
+  sec('Sales Invoices',ns+(ns===1?' invoice':' invoices')+' · ₹'+fmtMoney(it2));
+  if(!iv.length) ln('No invoices or estimates made yet.');
+  cap(iv,function(x){ return [invLabel(x),x.party||'',x.ty==='E'?'Estimate':'₹'+fmtMoney(invCalc(x.l,x.g,x.dt,x.dv,x.sh).total),x.by?'By '+x.by:'',fmtTime(x.at)].filter(Boolean).join(' · '); });
+  /* stock */
+  var rs=Object.keys(day.rows).map(function(id){ return day.rows[id]; }).filter(function(r){ return r&&!r.removed&&!r.pending; });
+  var sq=0,pq=0,dq=0,si=0,pi=0,di=0; rs.forEach(function(r){ var a=Number(r.sales)||0,b=Number(r.purchase)||0,d=Number(r.damages)||0; if(a>0){ sq+=a; si++; } if(b>0){ pq+=b; pi++; } if(d>0){ dq+=d; di++; } });
+  var pend=Object.keys(day.rows).map(function(id){ return day.rows[id]; }).filter(function(r){ return r&&r.pending&&!r.removed; });
+  sec('Stock','Sold '+fmtN(sq)+' · Bought '+fmtN(pq)+' · Damaged '+fmtN(dq));
+  ln('Items sold: '+si+', purchased: '+pi+', damaged: '+di+'.');
+  if(pend.length){ var pb={}; pend.forEach(function(r){ var w=r.by||'Someone'; pb[w]=(pb[w]||0)+1; }); ln('New items waiting for your approval ('+pend.length+'): '+cnt(pb)+'.'); }
+  /* attendance */
+  var at={P:0,H:0,A:0}; var ao=day.att||{}; Object.keys(ao).forEach(function(k){ var a=ao[k]; if(a&&at[a.s]!==undefined) at[a.s]++; });
+  var mk2=at.P+at.H+at.A;
+  sec('Attendance',mk2?('Present ('+at.P+') · Half ('+at.H+') · Absent ('+at.A+')'):'Not marked yet');
+}
+
 /* ---------- customers and sales ---------- */
 var fmtWhole=function(n){ return Math.round(Number(n)||0).toLocaleString('en-IN'); };
 var fmtMoney=function(n){ return Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}); };
@@ -4913,7 +4966,7 @@ $('#fCs').addEventListener('submit', function(e){
 var invData={i:{}}, invSubbed=false, invType='S', invEls=new Map();
 function invSubscribe(){
   if(invSubbed||!db) return; invSubbed=true;
-  db.doc('meta/invoices').onSnapshot(function(s){ invData=s.exists?(s.data()||{}):{}; invData.i=invData.i||{}; cache.meta.invoices=invData; cacheSave(); if(fdOpen) renderFull(); if(tab==='inv') renderInv(); if($('#dlgInv').open||$('#dlgTc').open) renderTc(); }, function(){});
+  db.doc('meta/invoices').onSnapshot(function(s){ invData=s.exists?(s.data()||{}):{}; invData.i=invData.i||{}; cache.meta.invoices=invData; cacheSave(); try{ homeUpd(); }catch(e){} if(fdOpen) renderFull(); if(tab==='inv') renderInv(); if($('#dlgInv').open||$('#dlgTc').open) renderTc(); }, function(){});
 }
 function invSave(patch){
   var d=db.doc('meta/invoices');
