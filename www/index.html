@@ -659,7 +659,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 30 Nov 2026, 2:50 AM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 30 Nov 2026, 3:05 AM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -8922,7 +8922,7 @@ boot();
 <script>
 /* soft scroll tick for every scrolling list, card and window (not the main page scroll) */
 (function(){
-  var ctx=null, buf=null, loading=false, last=new WeakMap(), lastT=0, lastV=0, STEP=64, chain=null, cur=null;
+  var ctx=null, buf=null, loading=false, last=new WeakMap(), lastT=0, lastV=0, STEP=28, chain=null, cur=null;
   var unlock=function(){ try{ var A=window.AudioContext||window.webkitAudioContext; if(!A) return; if(!ctx) ctx=new A(); if(ctx.state==='suspended') ctx.resume(); load(); }catch(e){} };
   var load=function(){ if(buf||loading||!ctx) return; loading=true; try{ fetch('tick.wav?v=3').then(function(r){ return r.arrayBuffer(); }).then(function(ab){ return new Promise(function(ok,no){ ctx.decodeAudioData(ab,ok,no); }); }).then(function(b){ buf=b; loading=false; }).catch(function(){ loading=false; }); }catch(e){ loading=false; } };
   var tick=function(){
@@ -8937,7 +8937,7 @@ boot();
   document.addEventListener('scroll',function(e){
     var t=e.target; if(!t||t===document||t===document.documentElement||t===document.body||t.nodeType!==1) return;
     var tg=t.tagName; if(tg==='TEXTAREA'||tg==='INPUT') return;
-    var now=Date.now(); if(now-lastT<70) return;
+    var now=Date.now(); if(now-lastT<33) return;
     var pos=Math.max(t.scrollTop||0,t.scrollLeft||0), idx=Math.floor(pos/STEP);
     var prev=last.get(t); last.set(t,idx); if(prev===undefined||prev===idx) return;
     lastT=now; tick();
