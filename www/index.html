@@ -659,7 +659,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 30 Nov 2026, 1:50 AM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 30 Nov 2026, 2:00 AM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -8611,7 +8611,7 @@ document.addEventListener('focusin', function(e){ var t=e.target; if(!t||!/^(INP
   var loadTick=function(){ if(tickBuf||tickLoading||!ctx) return; tickLoading=true; try{ fetch('tick.wav').then(function(r){ return r.arrayBuffer(); }).then(function(ab){ return new Promise(function(ok,no){ ctx.decodeAudioData(ab,ok,no); }); }).then(function(b){ tickBuf=b; tickLoading=false; }).catch(function(){ tickLoading=false; }); }catch(e){ tickLoading=false; } };
   var tick=function(){
     if(!ctx) return; loadTick(); if(!tickBuf) return;
-    try{ var src=ctx.createBufferSource(), g=ctx.createGain(); src.buffer=tickBuf; g.gain.value=0.7; src.connect(g); g.connect(ctx.destination); src.start(0); }catch(e){}
+    try{ var src=ctx.createBufferSource(), g=ctx.createGain(); src.buffer=tickBuf; g.gain.value=0.3; src.connect(g); g.connect(ctx.destination); src.start(0); }catch(e){}
     try{ if(navigator.vibrate) navigator.vibrate(4); }catch(e){}
   };
   list.addEventListener('touchstart',function(){ unlock(); loadTick(); },{passive:true}); list.addEventListener('pointerdown',unlock,{passive:true}); list.addEventListener('wheel',unlock,{passive:true});
