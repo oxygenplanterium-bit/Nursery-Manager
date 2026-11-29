@@ -659,7 +659,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 30 Nov 2026, 1:05 AM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 30 Nov 2026, 1:20 AM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -8610,11 +8610,14 @@ document.addEventListener('focusin', function(e){ var t=e.target; if(!t||!/^(INP
   var tick=function(){
     if(!ctx) return; var now=ctx.currentTime;
     try{
-      var n=Math.max(1,Math.floor(ctx.sampleRate*0.012)), buf=ctx.createBuffer(1,n,ctx.sampleRate), d=buf.getChannelData(0), i;
-      for(i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
-      var src=ctx.createBufferSource(), bp=ctx.createBiquadFilter(), g=ctx.createGain();
-      src.buffer=buf; bp.type='bandpass'; bp.frequency.value=3200; bp.Q.value=1.2; g.gain.value=0.5;
-      src.connect(bp); bp.connect(g); g.connect(ctx.destination); src.start(now);
+      var n=Math.max(1,Math.floor(ctx.sampleRate*0.018)), buf=ctx.createBuffer(1,n,ctx.sampleRate), d=buf.getChannelData(0), i;
+      for(i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
+      var src=ctx.createBufferSource(), lp=ctx.createBiquadFilter(), g=ctx.createGain();
+      src.buffer=buf; lp.type='lowpass'; lp.frequency.value=1900; lp.Q.value=0.7; g.gain.value=0.45;
+      src.connect(lp); lp.connect(g); g.connect(ctx.destination); src.start(now);
+      var o=ctx.createOscillator(), og=ctx.createGain(); o.type='sine'; o.frequency.setValueAtTime(520,now); o.frequency.exponentialRampToValueAtTime(380,now+0.03);
+      og.gain.setValueAtTime(0.0001,now); og.gain.exponentialRampToValueAtTime(0.05,now+0.003); og.gain.exponentialRampToValueAtTime(0.0001,now+0.04);
+      o.connect(og); og.connect(ctx.destination); o.start(now); o.stop(now+0.045);
     }catch(e){}
     try{ if(navigator.vibrate) navigator.vibrate(4); }catch(e){}
   };
