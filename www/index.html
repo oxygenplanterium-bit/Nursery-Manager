@@ -46,7 +46,8 @@
 .potcard .ph{display:flex; justify-content:space-between; align-items:flex-start; gap:10px}
 .potcard .ph b{font-size:1.02rem; line-height:1.25; overflow-wrap:anywhere}
 .potcard .ptot{flex:0 0 auto; background:rgba(255,255,255,.2); border-radius:10px; padding:2px 10px; font-weight:800; white-space:nowrap}
-.potcard .rdim{color:#fff; margin:0; font-size:.78rem}
+.potcard .rdim{color:#fff; margin:0; font-size:1rem; font-weight:600; gap:4px 10px}
+.potcard .rdim .du button{font-size:.8rem !important; padding:1px 9px !important}
 .potcard .rdim .cchip{background:#fff; color:var(--accent)}
 .potcard .rdim .du button{border-color:rgba(255,255,255,.65); color:#fff}
 .potcard .rdim .du button[aria-pressed="true"]{background:#fff; color:var(--accent); border-color:#fff}
@@ -700,7 +701,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 1:00 AM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 1:15 AM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -2433,8 +2434,8 @@ function potCardMake(){
   P.apply=function(){ var h=!!rowHidGet()[P.key]; el.classList.toggle('pcol',h); tg.setAttribute('aria-checked',h?'false':'true'); tg.title=h?'Show details':'Hide details'; tg.setAttribute('aria-label',(h?'Show':'Hide')+' details of '+(P.name.textContent||'this pot')); };
   P.flip=function(){ var o=rowHidGet(); if(o[P.key]) delete o[P.key]; else o[P.key]=1; rowHidSet(o); P.apply(); };
   tg.addEventListener('click',P.flip); P.name.addEventListener('click',P.flip);
-  var rt=mk('div'); rt.style.cssText='display:flex;align-items:center;gap:10px;flex:0 0 auto'; rt.append(P.tot,tg); hd.append(P.name,rt);
-  P.dim=mk('div','rdim'); P.dim.hidden=true; top.append(hd,P.dim);
+  hd.append(P.name); var r3=mk('div'); r3.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px'; r3.append(P.tot,tg); P.r3=r3;
+  P.dim=mk('div','rdim'); P.dim.hidden=true; top.append(hd,P.dim,r3);
   var bd=mk('div','pbody'); P.pp=mk('div','pp'); P.pi={};
   [['cost','CP (Cost)'],['mcip','MCIP'],['sp','SP (Sales)']].forEach(function(d){
     if(!isOwner&&d[0]!=='sp') return; var l=mk('label',null,d[1]);
