@@ -29,6 +29,17 @@
 #tdStartBox,section[id^=ownAl_]{flex-direction:column!important; align-items:stretch!important; gap:10px!important}
 #tdStartBox>div:last-child,section[id^=ownAl_]>div:last-child{display:flex; gap:8px}
 #tdStartBox>div:last-child .btn,section[id^=ownAl_]>div:last-child .btn{flex:1 1 0; min-height:40px}
+
+.rdim{font-size:.74rem; color:var(--muted); margin-top:3px; display:flex; flex-wrap:wrap; gap:3px 8px; align-items:center}
+.rdim .cchip{background:var(--accent); color:#fff; border-radius:8px; padding:0 8px; font-weight:700}
+.rdim .du{display:inline-flex; gap:3px}
+.rdim .du button{border:1px solid var(--line); background:transparent; color:var(--ink); border-radius:7px; padding:0 6px; font-size:.7rem; line-height:1.5; cursor:pointer}
+.rdim .du button[aria-pressed="true"]{background:var(--accent); color:#fff; border-color:var(--accent)}
+#potSum summary{cursor:pointer; font-weight:700}
+#potSum .pg{border-top:1px solid var(--line); padding:6px 0; display:flex; flex-direction:column; gap:2px}
+#potSum .pgl{display:flex; justify-content:space-between; gap:8px}
+.potcol{display:grid; grid-template-columns:auto 1fr 90px; gap:8px; align-items:center; margin:4px 0}
+.potcol input[type=checkbox]{width:22px; height:22px; margin:0}
 </style><script>try{ if(!localStorage.getItem('nurseryRole')) document.documentElement.classList.add('booting'); }catch(e){} setTimeout(function(){ document.documentElement.classList.remove('booting'); },5000);</script></head><body>
 <style>
 /* Layout (from the owner's screenshot): title and formula line, role card with Owner login, date + supervisor card with previous-day picker, Stock / Daily Tasks toggle, panel, then PDF and WhatsApp buttons. Dark green first, light variant follows the viewer. */
@@ -659,7 +670,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 30 Nov 2026, 10:55 PM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 30 Nov 2026, 11:50 PM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -1238,6 +1249,17 @@ select:not([multiple]){pointer-events:none}
       </div>
       <p class="pmeta" style="margin:6px 0 0"><b>Bal Qty: <span id="edBal">0</span></b> <span id="edQtyNote"></span></p>
     </div>
+    <div id="editPotL" hidden><span class="tglbl">Pot Details</span>
+      <label>Unit for the dimensions<select id="edPotU"><option value="in">Inches</option><option value="cm">Centimetres</option><option value="ft">Feet</option></select></label>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+        <label class="f"><span>Length</span><input type="number" id="edPotL" min="0" step="0.01" inputmode="decimal"></label>
+        <label class="f"><span>Width</span><input type="number" id="edPotW" min="0" step="0.01" inputmode="decimal"></label>
+        <label class="f"><span>Height</span><input type="number" id="edPotH" min="0" step="0.01" inputmode="decimal"></label>
+        <label class="f"><span>Dia</span><input type="number" id="edPotD" min="0" step="0.01" inputmode="decimal"></label>
+      </div>
+      <label>Colour<input type="text" id="edPotC" maxlength="30" list="potColList" autocomplete="off"></label><datalist id="potColList"></datalist>
+      <p class="pmeta">Dimensions are updated for every colour of this pot.</p>
+    </div>
     <div id="editTagsL"><span class="tglbl">Tags (optional)</span><div id="editTagsBox"></div></div>
     <div class="actions">
       <button type="button" class="btn danger" id="editRemove">Delete</button>
@@ -1382,6 +1404,31 @@ select:not([multiple]){pointer-events:none}
       <button type="button" class="btn" id="addCancel">Cancel</button>
       <button class="btn primary" type="submit" id="addSubmit">Add to register</button>
     </div>
+  </form>
+</dialog>
+
+<dialog id="dlgPot">
+  <form id="fPot">
+    <h2 id="potHead">Add Pot</h2>
+    <label>Pot name<input type="text" id="potName" maxlength="100" placeholder="For example Roto Pot Round" autocomplete="off"></label>
+    <label id="potCatL">Category (required)<select id="potCat"></select></label>
+    <label>Unit for the dimensions<select id="potUnit"><option value="in">Inches</option><option value="cm">Centimetres</option><option value="ft">Feet</option></select></label>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+      <label class="f"><span>Length</span><input type="number" id="potL" min="0" step="0.01" inputmode="decimal"></label>
+      <label class="f"><span>Width</span><input type="number" id="potW" min="0" step="0.01" inputmode="decimal"></label>
+      <label class="f"><span>Height</span><input type="number" id="potH" min="0" step="0.01" inputmode="decimal"></label>
+      <label class="f"><span>Dia</span><input type="number" id="potD" min="0" step="0.01" inputmode="decimal"></label>
+    </div>
+    <div><span class="tglbl">Colours And Opening Qty (tick each colour you stock)</span><div id="potCols"></div>
+      <div class="sline"><input type="text" id="potNewCol" placeholder="Add a new colour" maxlength="30" style="flex:1 1 auto"><button type="button" class="btn small" id="potAddCol">Add Colour</button></div></div>
+    <div id="potPriceBox" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+      <label class="f"><span>CP</span><input type="number" id="potCP" min="0" step="0.01" inputmode="decimal"></label>
+      <label class="f"><span>MCIP</span><input type="number" id="potMC" min="0" step="0.01" inputmode="decimal"></label>
+      <label class="f"><span>SP</span><input type="number" id="potSP" min="0" step="0.01" inputmode="decimal"></label>
+    </div>
+    <p class="pmeta" id="potNote">Each colour becomes its own stock item with its own quantity. The dimensions and prices are the same for every colour.</p>
+    <p id="potErr" style="color:var(--warn);min-height:1.2em"></p>
+    <div class="actions"><button type="button" class="btn" id="potCancel">Cancel</button><button class="btn primary" type="submit" id="potSubmit">Add Pot</button></div>
   </form>
 </dialog>
 
@@ -1968,7 +2015,7 @@ async function ensureToday(){
         Object.keys(pr).forEach(function(id){
           var r=pr[id]; if(r.removed) return;
           if(r.pending){ rows[id]={order:0, name:r.name, total:r.total||0, purchase:0, sales:0, damages:0, pending:true, nid:r.nid||'1', by:r.by||'', reqAt:r.reqAt||0}; return; }
-          rows[id]={order:r.order||0, name:r.name, nid:r.nid||'1', total:bal(r), purchase:0, sales:0, damages:0}; if(r.cat) rows[id].cat=r.cat; if(r.src) rows[id].src=r.src; if(r.tags&&r.tags.length) rows[id].tags=r.tags.slice(); if(r.cost>0) rows[id].cost=r.cost; if(r.mcip===0) rows[id].mcip=0; if(r.mcip>0){ rows[id].mcip=r.mcip; rows[id].mcipAt=r.mcipAt||0; if(r.mcC!=null) rows[id].mcC=r.mcC; if(r.mcS!=null) rows[id].mcS=r.mcS; } if(r.sp>0) rows[id].sp=r.sp;
+          rows[id]={order:r.order||0, name:r.name, nid:r.nid||'1', total:bal(r), purchase:0, sales:0, damages:0}; if(r.cat) rows[id].cat=r.cat; if(r.src) rows[id].src=r.src; if(r.tags&&r.tags.length) rows[id].tags=r.tags.slice(); if(r.cost>0) rows[id].cost=r.cost; if(r.mcip===0) rows[id].mcip=0; if(r.mcip>0){ rows[id].mcip=r.mcip; rows[id].mcipAt=r.mcipAt||0; if(r.mcC!=null) rows[id].mcC=r.mcC; if(r.mcS!=null) rows[id].mcS=r.mcS; } if(r.sp>0) rows[id].sp=r.sp; if(r.pot){ rows[id].pot=1; rows[id].pn=r.pn||''; rows[id].pg=r.pg||''; rows[id].col=r.col||''; if(r.dm) rows[id].dm=Object.assign({},r.dm); }
         });
         Object.keys(pt).forEach(function(id){
           var x=pt[id]; if(x.removed||x.once) return;
@@ -2163,7 +2210,7 @@ function makeRow(id){
   el._hid=hidApply; var qt=mk('span','rqty'), swc=mk('div','rswc'); swc.append(tg,qt); top.append(swc); hidApply();
   var lpFired=false; name.style.cursor='pointer';
   name.addEventListener('click', function(){ if(lpFired){ lpFired=false; return; } tg.click(); });
-  var catEl=mk('div','rcat'); catEl.hidden=true; var tgEl=mk('div','rtags'); tgEl.hidden=true; nm.append(top,catEl); idw.append(sl,nm); el.append(idw);
+  var catEl=mk('div','rcat'); catEl.hidden=true; var tgEl=mk('div','rtags'); tgEl.hidden=true; var dimEl=mk('div','rdim'); dimEl.hidden=true; nm.append(top,catEl,dimEl); idw.append(sl,nm); el.append(idw);
   var actRow=mk('div','ract'); actRow.append(actL,actR);
   if(isOwner){
     idw.classList.add('lp');
@@ -2174,7 +2221,7 @@ function makeRow(id){
     ['pointerup','pointercancel','pointerleave'].forEach(function(t){ idw.addEventListener(t,lpStop); });
     idw.addEventListener('contextmenu', function(e){ e.preventDefault(); });
   }
-  var R={qt:qt,cat:catEl,tg:tgEl,sl:sl,name:name,edit:edit,mv:mv,xf:xf,notes:mk('div','notes')};
+  var R={qt:qt,cat:catEl,dim:dimEl,tg:tgEl,sl:sl,name:name,edit:edit,mv:mv,xf:xf,notes:mk('div','notes')};
   FIELDS.forEach(function(f){
     var c=cell(LABELS[f], f);
     if(canWrite && (f!=='total'||isOwner)){
@@ -2228,9 +2275,21 @@ function noteEl(id,r,f,ed){
   if(meta) el.append(mk('small',null,meta));
   return el;
 }
+var POT_COLS=['Terracotta','White','Black','Grey','Brown','Red','Green','Blue','Yellow','Cream','Orange','Pink'], UNIT_CM={cm:1,'in':2.54,ft:30.48}, UNIT_LBL={cm:'cm','in':'in',ft:'ft'};
+function dimU(){ var u='in'; try{ u=localStorage.getItem('nmDimU')||'in'; }catch(e){} return UNIT_CM[u]?u:'in'; }
+function dimNum(cm,u){ return Math.round((Number(cm)||0)/UNIT_CM[u]*100)/100; }
+function dimText(r,u){ var d=r.dm||{}, a=[]; [['l','L'],['w','W'],['h','H']].forEach(function(k){ if(d[k[0]]>0) a.push(k[1]+' '+dimNum(d[k[0]],u)); }); var t=a.join(' \u00d7 '); if(d.d>0) t+=(t?' \u00b7 ':'')+'Dia '+dimNum(d.d,u); return t?t+' '+UNIT_LBL[u]:''; }
+function potColours(){ var o={}, out=[]; POT_COLS.forEach(function(c){ o[c.toLowerCase()]=1; out.push(c); }); Object.keys((day&&day.rows)||{}).forEach(function(i){ var c=day.rows[i]&&day.rows[i].col; if(c&&!o[c.toLowerCase()]){ o[c.toLowerCase()]=1; out.push(c); } }); return out; }
+function potRowUpdate(R,r){
+  var D=R.dim; if(!D) return; D.textContent=''; if(!r.pot){ D.hidden=true; return; }
+  var u=dimU(), tx=dimText(r,u); if(r.col) D.append(mk('span','cchip',r.col)); if(tx) D.append(mk('span',null,tx));
+  if(tx){ var w=mk('span','du'); ['in','cm','ft'].forEach(function(k){ var b=mk('button',null,UNIT_LBL[k]); b.type='button'; b.setAttribute('aria-pressed',k===u?'true':'false'); b.addEventListener('click',function(e){ e.stopPropagation(); try{ localStorage.setItem('nmDimU',k); }catch(x){} renderAll(); }); w.append(b); }); D.append(w); }
+  D.hidden=!D.childNodes.length;
+}
 function updateRow(el,id,r,n){
   var R=el._r, ed=editable();
   R.sl.textContent=n; R.name.textContent=r.name; R.cat.textContent=''; var nurT=(bothOn&&filter.trim()?NURS[r.nid||'1']:''), csT=[catName(r.cat),SRC_NAME[r.src]||''].filter(Boolean).join(' \u00B7 '); if(nurT) R.cat.append(mk('span','rnur',nurT)); if(csT) R.cat.append(mk('span','rcs',(nurT?' \u00B7 ':'')+csT)); R.cat.hidden=!R.cat.textContent; R.tg.textContent=''; (r.tags||[]).forEach(function(t){ R.tg.append(mk('span','rtag',t)); }); R.tg.hidden=!(r.tags&&r.tags.length);
+  potRowUpdate(R,r);
   if(R.edit) R.edit.hidden=!ed;
   if(R.xf) R.xf.hidden=!(ed&&canWrite);
   if(R.mv){ R.mv.hidden=!(ed&&isOwner); if(!armed['mvr'+id]) R.mv.textContent=mvLabel(r.nid||'1'); }
@@ -2366,7 +2425,7 @@ function renderStock(){
   $('#ledger').hidden=!show; if(!show){ var sa0=$('#stockAmt'); if(sa0) sa0.hidden=true; }
   $('#stockBar').hidden=!(show || (day && ((canWrite && editable()) || isOwner)));
   $('#filter').hidden=!show; $('#sortSel').hidden=!show; if($('#sortSel').value!==sortMode) $('#sortSel').value=sortMode;
-  $('#addBtn').hidden=!(canWrite && editable());
+  $('#addBtn').hidden=!(canWrite && editable()); (function(){ var pb=$('#addPotBtn'); if(!pb){ pb=mk('button',$('#addBtn').className,'Add Pot'); pb.id='addPotBtn'; pb.type='button'; pb.addEventListener('click',openPot); $('#addBtn').after(pb); } pb.hidden=$('#addBtn').hidden; })();
   $('#addBtn').textContent = 'Add New Item';
   bulkSync(); var ma=$('#mvAllStock'); ma.hidden=!(isOwner&&editable()&&items.length); ma.textContent='Move all'; undoSync();
   $('#waSetBtn').hidden=!isOwner; $('#repSetBtn').hidden=!isOwner; $('#coBtn').hidden=!isOwner; $('#fdReset').hidden=!isOwner;
@@ -2390,7 +2449,7 @@ function renderStock(){
   if(show){
     var serial={}; pool.forEach(function(it,i){ serial[it[0]]=i+1; });
     var sorted=sortItems(pool);
-    renderRows(sorted,serial); renderTotals(q?pool.filter(function(it){ return (it[1].name||'').toLowerCase().indexOf(q)!==-1 && rowMatch(it[1]); }):items);
+    renderRows(sorted,serial); try{ potSumCard(items); }catch(er){} renderTotals(q?pool.filter(function(it){ return (it[1].name||'').toLowerCase().indexOf(q)!==-1 && rowMatch(it[1]); }):items);
     var sa=$('#stockAmt'), tS=0, tC=0; items.forEach(function(it){ var r=it[1], b=Math.max(bal(r),0); tS+=(Number(r.sp)||0)*b; tC+=(Number(r.cost)||0)*b; });
     sa.textContent=''; sa.hidden=false; sa.style.display='flex';
     sa.append(mk('span','pmeta','Total Estimated Amount Of All Stock (SP \u00d7 Bal Qty) \u00b7 '+(NURS[nursery]||'')));
@@ -3659,6 +3718,8 @@ $('#fNote').addEventListener('submit', async function(e){
 $('#noteSkip').addEventListener('click', function(){ $('#dlgNote').close(); });
 
 /* ---------- owner: edit, add ---------- */
+var edPotU='in';
+$('#edPotU').addEventListener('change',function(){ var nu=this.value; [['edPotL'],['edPotW'],['edPotH'],['edPotD']].forEach(function(k){ var i=$('#'+k[0]), v=Number(i.value); if(v>0) i.value=Math.round(v*UNIT_CM[edPotU]/UNIT_CM[nu]*100)/100; }); edPotU=nu; });
 function openEdit(kind,id){
   var o=day&&day[kind==='item'?'rows':'tasks']&&day[kind==='item'?'rows':'tasks'][id];
   if(!o||!editable()||!isOwner) return;
@@ -3672,6 +3733,8 @@ function openEdit(kind,id){
     var qe=editable()&&canWrite; [['edTotal','total',isOwner],['edPur','purchase',true],['edSal','sales',true],['edDam','damages',true]].forEach(function(q){ var i=$('#'+q[0]); i.value=o[q[1]]||0; i.disabled=!(qe&&q[2]); });
     $('#edBal').textContent=fmtN(bal(o)); $('#edQtyNote').textContent=qe?(isOwner?'':'(Total Qty is changed by the owner)'):'(view only: the day is closed or you are offline)';
   }
+  $('#editPotL').hidden=!(kind==='item'&&o.pot);
+  if(kind==='item'&&o.pot){ edPotU=dimU(); $('#edPotU').value=edPotU; var dd=o.dm||{}; [['edPotL','l'],['edPotW','w'],['edPotH','h'],['edPotD','d']].forEach(function(k){ $('#'+k[0]).value=dd[k[1]]>0?dimNum(dd[k[1]],edPotU):''; }); $('#edPotC').value=o.col||''; $('#potColList').textContent=''; potColours().forEach(function(c){ var op=document.createElement('option'); op.value=c; $('#potColList').append(op); }); }
   if(kind==='item'){ $('#editSrc').value=o.src||''; pickify($('#editSrc'),'Source'); $('#editSrc')._sync(); catFill($('#editCat'),o.cat||''); editTags.set(o.tags||[]); }
   var d=$('#dlgEdit'); if(!d.open) d.showModal();
 }
@@ -3691,6 +3754,14 @@ $('#fEdit').addEventListener('submit', async function(e){
         ch.forEach(function(f){ patch.rows[edCtx.id][f]=nx[f]; if(f!=='total'&&nx[f]===0){ patch.rows[edCtx.id].notes=patch.rows[edCtx.id].notes||{}; patch.rows[edCtx.id].notes[f]=null; } });
       }
     }
+  }
+  var potOld=edCtx.kind==='item'&&day&&day.rows&&day.rows[edCtx.id]&&day.rows[edCtx.id].pot?day.rows[edCtx.id]:null;
+  if(potOld){
+    var nu=$('#edPotU').value, ndm={}; [['edPotL','l'],['edPotW','w'],['edPotH','h'],['edPotD','d']].forEach(function(k){ var x=Number($('#'+k[0]).value); if(x>0) ndm[k[1]]=Math.round(x*UNIT_CM[nu]*100)/100; });
+    var nc=$('#edPotC').value.trim().replace(/\s+/g,' '), oc=potOld.col||'', autoOld=(potOld.pn?(oc?potOld.pn+' - '+oc:potOld.pn):''), pr=patch.rows[edCtx.id];
+    pr.dm=ndm; pr.col=nc;
+    if(nc!==oc&&v===potOld.name&&autoOld===potOld.name&&potOld.pn){ var nn=nc?potOld.pn+' - '+nc:potOld.pn; if(existingNames(edCtx.id)[normName(nn)]){ toast(nn+' is already in the list.'); return; } v=nn; }
+    Object.keys(day.rows).forEach(function(i){ var o2=day.rows[i]; if(i!==edCtx.id&&o2&&o2.pot&&!o2.removed&&potOld.pg&&o2.pg===potOld.pg&&(o2.nid||'1')===(potOld.nid||'1')){ patch.rows[i]={dm:Object.assign({},ndm)}; } });
   }
   patch[key][edCtx.id][edCtx.kind==='item'?'name':'title']=v;
   if(edCtx.kind==='item'){ patch[key][edCtx.id].modAt=Date.now(); patch[key][edCtx.id].cat=$('#editCat').value||''; patch[key][edCtx.id].tags=editTags.get(); patch[key][edCtx.id].src=$('#editSrc').value||null; }
@@ -3742,6 +3813,70 @@ function openAdd(){
   $('#addText').value=''; $('#addCount').textContent=''; $('#addWarn').textContent='';
   $('#addFileInfo').style.color='var(--muted)'; $('#addFileInfo').textContent='Columns: Item Name, then Total Qty. A header row and a Sl.No. column are fine.';
   var d=$('#dlgAdd'); if(!d.open) d.showModal();
+}
+var potCx={cols:[],extra:[]};
+function potColsBuild(){
+  var box=$('#potCols'); var keep={}; [].slice.call(box.querySelectorAll('.potcol')).forEach(function(r){ var c=r.querySelector('input[type=checkbox]'); keep[r.dataset.c]={on:c.checked,q:r.querySelector('input[type=number]').value}; });
+  box.textContent='';
+  var list=[''].concat(potColours()).concat(potCx.extra.filter(function(c){ return potColours().map(function(x){ return x.toLowerCase(); }).indexOf(c.toLowerCase())<0; }));
+  list.forEach(function(c){
+    var r=mk('div','potcol'); r.dataset.c=c; var ck=document.createElement('input'); ck.type='checkbox'; ck.setAttribute('aria-label','Stock this colour'); var nm=mk('span',null,c||'No Colour'); var q=document.createElement('input'); q.type='number'; q.min='0'; q.step='1'; q.inputMode='numeric'; q.placeholder='Qty'; q.disabled=true;
+    var k=keep[c]; if(k){ ck.checked=k.on; q.value=k.q; q.disabled=!k.on; }
+    ck.addEventListener('change',function(){ q.disabled=!ck.checked; if(ck.checked) q.focus(); }); nm.style.cursor='pointer'; nm.addEventListener('click',function(){ ck.click(); });
+    r.append(ck,nm,q); box.append(r);
+  });
+}
+function openPot(){
+  if(!canWrite||!editable()) return;
+  $('#potHead').textContent='Add Pot \u2013 '+NURS[nursery]; $('#potSubmit').textContent=isOwner?'Add Pot':'Send for approval';
+  $('#potName').value=''; ['potL','potW','potH','potD','potCP','potMC','potSP'].forEach(function(i){ $('#'+i).value=''; }); $('#potUnit').value=dimU(); $('#potErr').textContent=''; $('#potNewCol').value=''; potCx.extra=[];
+  $('#potCols').textContent=''; potColsBuild(); catFill($('#potCat'),'',true); pickify($('#potCat'),'Category'); $('#potCat')._sync&&$('#potCat')._sync();
+  $('#potPriceBox').hidden=!isOwner; $('#potNote').textContent=isOwner?'Each colour becomes its own stock item with its own quantity. The dimensions and prices are the same for every colour.':'Each colour becomes its own item with its own quantity. The owner approves them before they appear in the register.';
+  var d=$('#dlgPot'); if(!d.open) d.showModal();
+}
+$('#potCancel').addEventListener('click',function(){ $('#dlgPot').close(); });
+$('#potAddCol').addEventListener('click',function(){ var v=$('#potNewCol').value.trim().replace(/\s+/g,' '); if(!v) return; var all=potColours().concat(potCx.extra).map(function(x){ return x.toLowerCase(); }); if(all.indexOf(v.toLowerCase())<0) potCx.extra.push(v); $('#potNewCol').value=''; potColsBuild(); var r=[].slice.call($('#potCols').querySelectorAll('.potcol')).filter(function(x){ return x.dataset.c.toLowerCase()===v.toLowerCase(); })[0]; if(r){ r.querySelector('input[type=checkbox]').click(); } });
+$('#potNewCol').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); $('#potAddCol').click(); } });
+$('#fPot').addEventListener('submit', async function(e){
+  e.preventDefault(); if(!canWrite||!editable()) return;
+  var er=$('#potErr'); er.textContent='';
+  var nm=$('#potName').value.trim().replace(/\s+/g,' '); if(!nm){ er.textContent='Enter the pot name.'; return; }
+  if(!$('#potCat').value){ er.textContent=catList().length?'Select a category for this pot.':'Create a category first on the Stock page.'; return; }
+  var u=$('#potUnit').value, dm={}; [['potL','l'],['potW','w'],['potH','h'],['potD','d']].forEach(function(k){ var v=Number($('#'+k[0]).value); if(v>0) dm[k[1]]=Math.round(v*UNIT_CM[u]*100)/100; });
+  var picks=[].slice.call($('#potCols').querySelectorAll('.potcol')).filter(function(r){ return r.querySelector('input[type=checkbox]').checked; }).map(function(r){ return {c:r.dataset.c,q:Math.max(0,Math.floor(Number(r.querySelector('input[type=number]').value)||0))}; });
+  if(!picks.length){ er.textContent='Tick at least one colour (or No Colour) and enter its quantity.'; return; }
+  var ex=existingNames(), rows=(day&&day.rows)||{}, maxO=0; Object.keys(rows).forEach(function(i){ maxO=Math.max(maxO,rows[i].order||0); });
+  var dups=[], patch={rows:{}}, names=[], gid='g'+Date.now().toString(36), now=Date.now(), pn=nm;
+  var cp=Number($('#potCP').value)||0, mc=Number($('#potMC').value)||0, sp=Number($('#potSP').value)||0;
+  picks.forEach(function(pk){
+    var full=pk.c?nm+' - '+pk.c:nm; if(ex[normName(full)]){ dups.push(full); return; } ex[normName(full)]=1; maxO++;
+    var id='i'+now.toString(36)+Math.random().toString(36).slice(2,6);
+    var b={order:maxO,name:full,total:pk.q,purchase:0,sales:0,damages:0,nid:nursery,addedAt:now,cat:$('#potCat').value,pot:1,pn:pn,pg:gid,col:pk.c};
+    if(Object.keys(dm).length) b.dm=Object.assign({},dm);
+    if(isOwner){ if(cp>0) b.cost=cp; if(sp>0) b.sp=sp; if(mc>0){ b.mcip=mc; b.mcipAt=now; b.mcC=cp; b.mcS=sp; } }
+    else{ b.order=0; b.pending=true; b.by=nameNow()||'A supervisor'; b.reqAt=now; names.push(full); }
+    patch.rows[id]=b;
+  });
+  if(!Object.keys(patch.rows).length){ er.textContent='Already in the list: '+dups.join(', '); return; }
+  $('#dlgPot').close();
+  if(await save(patch)){ if(isOwner) toast(Object.keys(patch.rows).length+(Object.keys(patch.rows).length===1?' pot item added':' pot items added')+(dups.length?'. Skipped duplicates: '+dups.join(', '):'')); else showSent(names,dups); }
+});
+function potSumCard(items){
+  var el=$('#potSum'), pots=items.filter(function(it){ return it[1].pot&&!it[1].removed&&!it[1].pending; });
+  if(!el){ el=mk('details','card'); el.id='potSum'; el.style.cssText='padding:10px 14px;order:-3'; var anchor=$('#stockAmt'); if(anchor) anchor.after(el); else return; }
+  if(!pots.length){ el.hidden=true; return; } el.hidden=false;
+  var open=el.open; el.textContent='';
+  var g={}, order=[]; pots.forEach(function(it){ var r=it[1], k=r.pg||r.pn||r.name; if(!g[k]){ g[k]={n:r.pn||r.name,rows:[],dm:r.dm}; order.push(k); } g[k].rows.push(r); });
+  var u=dimU(), tq=0, ta=0; order.forEach(function(k){ g[k].rows.forEach(function(r){ var b=Math.max(bal(r),0); tq+=b; ta+=b*(Number(r.sp)||0); }); });
+  el.append(mk('summary',null,'Pot Stock By Colour \u00b7 '+order.length+(order.length===1?' pot':' pots')+' \u00b7 '+fmtN(tq)+' pcs'));
+  order.forEach(function(k){
+    var o=g[k], bx=mk('div','pg'), q=0, a=0; o.rows.forEach(function(r){ var b=Math.max(bal(r),0); q+=b; a+=b*(Number(r.sp)||0); });
+    var h=mk('div','pgl'); h.append(mk('b',null,o.n),mk('b',null,fmtN(q)+' pcs'+(a>0?' \u00b7 \u20b9'+fmtN(a):''))); bx.append(h);
+    var dt=dimText({dm:o.dm},u); if(dt) bx.append(mk('div','pmeta',dt));
+    o.rows.slice().sort(function(x,y){ return (x.col||'').localeCompare(y.col||''); }).forEach(function(r){ var l=mk('div','pgl'); l.append(mk('span',null,r.col||'No Colour'),mk('span',null,fmtN(Math.max(bal(r),0)))); bx.append(l); });
+    el.append(bx);
+  });
+  el.open=open;
 }
 function normName(s){ return String(s||'').trim().replace(/\s+/g,' ').toLowerCase(); }
 function existingNames(excludeId){
@@ -4137,7 +4272,7 @@ $('#fXfer').addEventListener('submit', async function(e){
   var patch={rows:{}};
   patch.rows[id]={x:{}}; patch.rows[id].x[xid]={k:'out', q:q, o:dest, by:by, at:at, n:note};
   if(dr){ did=dr[0]; patch.rows[did]={x:{}}; }
-  else { did='i'+at.toString(36)+Math.random().toString(36).slice(2,6); patch.rows[did]={order:maxO+1, name:r.name, total:0, purchase:0, sales:0, damages:0, nid:dest, auto:true, x:{}}; }
+  else { did='i'+at.toString(36)+Math.random().toString(36).slice(2,6); patch.rows[did]={order:maxO+1, name:r.name, total:0, purchase:0, sales:0, damages:0, nid:dest, auto:true, x:{}}; if(r.pot){ patch.rows[did].pot=1; patch.rows[did].pn=r.pn||''; patch.rows[did].pg=r.pg||''; patch.rows[did].col=r.col||''; if(r.dm) patch.rows[did].dm=Object.assign({},r.dm); if(r.cat) patch.rows[did].cat=r.cat; } }
   patch.rows[did].x[xid]={k:'in', q:q, o:from, by:by, at:at, n:note};
   $('#dlgXfer').close();
   if(await save(patch)) toast(fmtN(q)+' '+r.name+' transferred to '+NURS[dest]);
@@ -8310,12 +8445,12 @@ $('#grpPdf').addEventListener('click', async function(){
 });
 
 /* ---------- download stock report (Excel and PDF, chosen fields) ---------- */
-var DL_F=[['sl','Sl.No.'],['name','Item Name'],['cat','Category'],['src','Source'],['tags','Tags'],['total','Total Qty'],['pur','Purchases'],['sales','Sales'],['dam','Damages'],['xfer','Transfers (net)'],['bal','Bal Qty'],['cp','CP (Cost Price)'],['mcip','MCIP'],['sp','SP (Sale Price)'],['notes','Reasons And Reports']];
+var DL_F=[['sl','Sl.No.'],['name','Item Name'],['cat','Category'],['src','Source'],['tags','Tags'],['dim','Dimensions'],['col','Colour'],['total','Total Qty'],['pur','Purchases'],['sales','Sales'],['dam','Damages'],['xfer','Transfers (net)'],['bal','Bal Qty'],['cp','CP (Cost Price)'],['mcip','MCIP'],['sp','SP (Sale Price)'],['notes','Reasons And Reports']];
 var DL_NUM={total:1,pur:1,sales:1,dam:1,xfer:1,bal:1,cp:1,mcip:1,sp:1};
 function dlSaved(){ try{ var v=JSON.parse(localStorage.getItem('dlFields')||'null'); if(v&&v.length) return v; }catch(e){} return DL_F.map(function(f){ return f[0]; }); }
 function dlPicked(){ return [].slice.call(document.querySelectorAll('#dlFields input')).filter(function(i){ return i.checked; }).map(function(i){ return i.value; }); }
 function dlVal(k,r,i){ var t=xferOf(r);
-  return k==='sl'?i+1:k==='name'?r.name:k==='cat'?(catName(r.cat)||''):k==='src'?(SRC_NAME[r.src]||''):k==='tags'?(r.tags||[]).join(', '):k==='total'?(r.total||0):k==='pur'?(r.purchase||0):k==='sales'?(r.sales||0):k==='dam'?(r.damages||0):k==='xfer'?(t.in-t.out):k==='cp'?(Number(r.cost)||0):k==='mcip'?(Number(r.mcip)||0):k==='sp'?(Number(r.sp)||0):bal(r); }
+  return k==='sl'?i+1:k==='name'?r.name:k==='cat'?(catName(r.cat)||''):k==='src'?(SRC_NAME[r.src]||''):k==='tags'?(r.tags||[]).join(', '):k==='dim'?dimText(r,dimU()):k==='col'?(r.col||''):k==='total'?(r.total||0):k==='pur'?(r.purchase||0):k==='sales'?(r.sales||0):k==='dam'?(r.damages||0):k==='xfer'?(t.in-t.out):k==='cp'?(Number(r.cost)||0):k==='mcip'?(Number(r.mcip)||0):k==='sp'?(Number(r.sp)||0):bal(r); }
 function dlNotes(r){ var out=[], nt=r.notes||{};
   ['purchase','sales','damages'].forEach(function(f){ if(nt[f]&&(nt[f].text||nt[f].reason)) out.push(NOTE_LABELS[f]+' '+(r[f]||0)+': '+[nt[f].reason,nt[f].text].filter(Boolean).join(' - ')); });
   xferEntries(r).forEach(function(e){ out.push('Transferred '+(e.k==='in'?'in ':'out ')+e.q+' '+(e.k==='in'?'from ':'to ')+NURS[e.o||'1']+(e.n?' - '+e.n:'')); });
