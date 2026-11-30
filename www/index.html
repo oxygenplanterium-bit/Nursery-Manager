@@ -40,6 +40,20 @@
 #potSum .pgl{display:flex; justify-content:space-between; gap:8px}
 .potcol{display:grid; grid-template-columns:auto 1fr 90px; gap:8px; align-items:center; margin:4px 0}
 .potcol input[type=checkbox]{width:22px; height:22px; margin:0}
+
+.potcard{border:1px solid var(--line); border-radius:12px; padding:8px 10px; margin-bottom:6px; display:flex; flex-direction:column; gap:6px; background:var(--card)}
+#list .potcard.alt0{background:color-mix(in srgb,var(--loss) 16%,var(--card))}
+#list .potcard.alt1{background:color-mix(in srgb,var(--accent) 14%,var(--card))}
+.potcard .ph{display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+.potcard .ph b{overflow-wrap:anywhere}
+.potcard .pp{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px}
+.potcard .pp label{display:flex; flex-direction:column; font-size:.7rem; color:var(--muted); gap:2px}
+.potcard .pp input{width:100%; min-width:0; padding:4px 6px}
+.potcard .pc{display:grid; grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr)) 38px; gap:4px; align-items:center; font-size:.78rem}
+.potcard .pc input{width:100%; min-width:0; padding:3px 4px; text-align:center}
+.potcard .pc .cl{font-weight:700; overflow-wrap:anywhere}
+.potcard .pc.hd{color:var(--muted); font-size:.68rem; font-weight:600}
+.potcard .pb{display:flex; gap:6px; flex-wrap:wrap}
 </style><script>try{ if(!localStorage.getItem('nurseryRole')) document.documentElement.classList.add('booting'); }catch(e){} setTimeout(function(){ document.documentElement.classList.remove('booting'); },5000);</script></head><body>
 <style>
 /* Layout (from the owner's screenshot): title and formula line, role card with Owner login, date + supervisor card with previous-day picker, Stock / Daily Tasks toggle, panel, then PDF and WhatsApp buttons. Dark green first, light variant follows the viewer. */
@@ -670,7 +684,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 30 Nov 2026, 11:50 PM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 12:20 AM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -2383,17 +2397,94 @@ $('#sortSel').addEventListener('change', function(){
   try{ localStorage.setItem('nurserySort', sortMode); }catch(e){}
   renderAll();
 });
+var potEls=new Map(), POT_LBL={total:'Total',purchase:'Purch.',sales:'Sales',damages:'Dam.'};
+async function potPrice(members,fld,inp){
+  if(!isOwner||!editable()){ return; }
+  var r0=members[0], stored=Number(r0[fld])||0, v=parseFloat(inp.value); if(!(v>0)) v=0; v=Math.round(v*100)/100;
+  if(v===stored){ inp.value=stored?String(stored):''; return; }
+  var patch={rows:{}};
+  members.forEach(function(r){ var id=r._id, o=patch.rows[id]={}; o[fld]=v;
+    if(fld==='mcip'){ if(v>0){ o.mcipAt=Date.now(); o.mcC=Number(r.cost)||0; o.mcS=Number(r.sp)||0; } else { o.mcipAt=0; o.mcC=null; o.mcS=null; } }
+    if((fld==='cost'||fld==='sp')&&(Number(r.mcip)||0)>0&&r.mcipAt){ var kk=Number(r.mcip)*mcipMonths(r); o[fld==='cost'?'mcC':'mcS']=Math.round((v-kk)*100)/100; } });
+  await save(patch);
+}
+function potCardMake(){
+  var el=mk('div','potcard'), P={}; el._p=P; P.lines=new Map();
+  P.head=mk('div','ph'); P.name=mk('b'); P.tot=mk('b'); P.head.append(P.name,P.tot);
+  P.dim=mk('div','rdim'); P.dim.hidden=true;
+  P.pp=mk('div','pp'); P.pi={};
+  [['cost','CP'],['mcip','MCIP'],['sp','SP']].forEach(function(d){
+    if(!isOwner&&d[0]!=='sp') return; var l=mk('label',null,d[1]);
+    if(isOwner&&canWrite){ var i=document.createElement('input'); i.type='number'; i.min='0'; i.step='0.01'; i.inputMode='decimal'; i.placeholder='0.00'; i.addEventListener('change',function(){ potPrice(P.members,d[0],i); }); i.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); i.blur(); } }); l.append(i); P.pi[d[0]]=i; }
+    else{ var v=mk('b'); l.append(v); P.pi[d[0]+'V']=v; }
+    P.pp.append(l);
+  });
+  var al=mk('label',null,'Amt (SP × Bal)'); P.amt=mk('b'); al.append(P.amt); P.pp.append(al);
+  P.pp.style.gridTemplateColumns='repeat('+P.pp.children.length+',minmax(0,1fr))';
+  P.hd=mk('div','pc hd'); ['Colour','Total','Purch.','Sales','Dam.','Bal'].forEach(function(t){ P.hd.append(mk('span',null,t)); });
+  P.body=mk('div'); P.body.style.cssText='display:flex;flex-direction:column;gap:5px';
+  P.foot=mk('div','pb');
+  el.append(P.head,P.dim,P.pp,P.hd,P.body,P.foot);
+  return el;
+}
+function potLineMake(id){
+  var ln=mk('div','pc'), L={}; ln._l=L; ln.dataset.pid=id;
+  L.cl=mk('span','cl'); ln.append(L.cl);
+  FIELDS.forEach(function(f){
+    if(canWrite&&(f!=='total'||isOwner)){ var i=document.createElement('input'); i.type='number'; i.min='0'; i.step='1'; i.inputMode='numeric'; i.placeholder='0'; i.addEventListener('change',function(){ commit(id,f,i); }); i.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); i.blur(); } }); ln.append(i); L[f]=i; }
+    else{ var v=mk('span'); v.style.textAlign='center'; ln.append(v); L[f+'V']=v; }
+  });
+  L.bal=mk('b'); L.bal.style.textAlign='center'; ln.append(L.bal);
+  return ln;
+}
+function potCardUpdate(el,members,n){
+  var P=el._p, r0=members[0], ed=editable(); P.members=members;
+  P.name.textContent=n+'. '+(r0.pn||r0.name);
+  var tq=0, ta=0; members.forEach(function(r){ var b=Math.max(bal(r),0); tq+=b; ta+=b*(Number(r.sp)||0); });
+  P.tot.textContent=fmtN(tq)+' pcs';
+  var dimr=members.filter(function(r){ return r.dm&&Object.keys(r.dm).length; })[0]||r0; potRowUpdate({dim:P.dim},Object.assign({},dimr,{col:''}));
+  ['cost','mcip','sp'].forEach(function(f){ var v=Number(r0[f])||0; if(P.pi[f]){ if(document.activeElement!==P.pi[f]) P.pi[f].value=v?String(v):''; P.pi[f].disabled=!ed; } else if(P.pi[f+'V']) P.pi[f+'V'].textContent=v?'₹'+fmtN(v):'–'; });
+  P.amt.textContent=ta>0?'₹'+fmtN(ta):'–';
+  var seen={}; var sorted=members.slice().sort(function(a,b){ return (a.col||'').localeCompare(b.col||''); });
+  sorted.forEach(function(r,i){
+    var id=r._id; seen[id]=1; var ln=P.lines.get(id); if(!ln){ ln=potLineMake(id); P.lines.set(id,ln); }
+    var L=ln._l; L.cl.textContent=r.col||'No Colour';
+    FIELDS.forEach(function(f){ var v=r[f]||0; if(L[f]){ if(document.activeElement!==L[f]) L[f].value=(v===0&&f!=='total')?'':v; L[f].disabled=!ed; L[f].setAttribute('aria-label',POT_LBL[f]+' for '+r.name); } else L[f+'V'].textContent=(v===0&&f!=='total')?'–':fmtN(v); });
+    var b=bal(r); L.bal.textContent=fmtN(b); L.bal.className=b===0?'zero':'';
+    if(P.body.children[i]!==ln) P.body.insertBefore(ln,P.body.children[i]||null);
+  });
+  P.lines.forEach(function(ln,id){ if(!seen[id]){ ln.remove(); P.lines.delete(id); } });
+  P.foot.textContent='';
+  if(ed){
+    sorted.forEach(function(r){ var row=mk('div','pb'); row.style.cssText='gap:6px;flex-wrap:wrap;align-items:center'; row.append(mk('span','pmeta',(r.col||'No Colour')+':'));
+      if(canWrite){ var xb=mk('button','edit','Transfer'); xb.type='button'; xb.addEventListener('click',function(){ openXfer(r._id); }); row.append(xb); }
+      if(isOwner){ var eb=mk('button','edit','Edit'); eb.type='button'; eb.addEventListener('click',function(){ openEdit('item',r._id); }); row.append(eb); }
+      P.foot.append(row); });
+    if(isOwner){ var ac=mk('button','edit','Add Colour'); ac.type='button'; ac.addEventListener('click',function(){ openPot(r0); }); P.foot.append(ac); }
+  }
+}
 function renderRows(items,serial){
-  var list=$('#list'), q=filter.trim().toLowerCase(), seen=new Set(), pos=0;
+  var list=$('#list'), q=filter.trim().toLowerCase(), seen=new Set(), pos=0, potSeen=new Set(), gm={};
+  items.forEach(function(it){ var r=it[1]; if(r.pot&&r.pg){ var k=(r.nid||'1')+'|'+r.pg; (gm[k]=gm[k]||[]).push(Object.assign({_id:it[0]},r)); } });
   items.forEach(function(it,i){
-    var id=it[0], r=it[1]; seen.add(id);
-    var el=rowEls.get(id); if(!el){ el=makeRow(id); rowEls.set(id,el); }
-    updateRow(el,id,r,serial[id]||i+1);
-    el.hidden = (!!q && (r.name||'').toLowerCase().indexOf(q)===-1) || !rowMatch(r);
-    if(list.children[pos]!==el) list.insertBefore(el, list.children[pos]||null);
+    var id=it[0], r=it[1];
+    if(r.pot&&r.pg){
+      var k=(r.nid||'1')+'|'+r.pg; if(potSeen.has(k)) return; potSeen.add(k);
+      var el=potEls.get(k); if(!el){ el=potCardMake(); potEls.set(k,el); }
+      var ms=gm[k]; potCardUpdate(el,ms,serial[id]||i+1); el.dataset.id=ms[0]._id;
+      el.hidden=!ms.some(function(m){ return (!q||(m.name||'').toLowerCase().indexOf(q)!==-1)&&rowMatch(m); });
+      if(list.children[pos]!==el) list.insertBefore(el, list.children[pos]||null);
+      pos++; return;
+    }
+    seen.add(id);
+    var el2=rowEls.get(id); if(!el2){ el2=makeRow(id); rowEls.set(id,el2); }
+    updateRow(el2,id,r,serial[id]||i+1);
+    el2.hidden = (!!q && (r.name||'').toLowerCase().indexOf(q)===-1) || !rowMatch(r);
+    if(list.children[pos]!==el2) list.insertBefore(el2, list.children[pos]||null);
     pos++;
   });
   rowEls.forEach(function(el,id){ if(!seen.has(id)){ el.remove(); rowEls.delete(id); } });
+  potEls.forEach(function(el,k){ if(!potSeen.has(k)){ el.remove(); potEls.delete(k); } });
   var vis=0; Array.prototype.forEach.call(list.children,function(el){ if(!el.dataset||!el.dataset.id) return; if(el.hidden){ el.classList.remove('alt0','alt1'); return; } el.classList.toggle('alt0',vis%2===0); el.classList.toggle('alt1',vis%2===1); vis++; });
 }
 var totalsBuilt=null;
@@ -2449,7 +2540,7 @@ function renderStock(){
   if(show){
     var serial={}; pool.forEach(function(it,i){ serial[it[0]]=i+1; });
     var sorted=sortItems(pool);
-    renderRows(sorted,serial); try{ potSumCard(items); }catch(er){} renderTotals(q?pool.filter(function(it){ return (it[1].name||'').toLowerCase().indexOf(q)!==-1 && rowMatch(it[1]); }):items);
+    renderRows(sorted,serial); renderTotals(q?pool.filter(function(it){ return (it[1].name||'').toLowerCase().indexOf(q)!==-1 && rowMatch(it[1]); }):items);
     var sa=$('#stockAmt'), tS=0, tC=0; items.forEach(function(it){ var r=it[1], b=Math.max(bal(r),0); tS+=(Number(r.sp)||0)*b; tC+=(Number(r.cost)||0)*b; });
     sa.textContent=''; sa.hidden=false; sa.style.display='flex';
     sa.append(mk('span','pmeta','Total Estimated Amount Of All Stock (SP \u00d7 Bal Qty) \u00b7 '+(NURS[nursery]||'')));
@@ -3826,11 +3917,13 @@ function potColsBuild(){
     r.append(ck,nm,q); box.append(r);
   });
 }
-function openPot(){
-  if(!canWrite||!editable()) return;
+function openPot(addTo){
+  if(!canWrite||!editable()) return; if(addTo&&addTo.preventDefault) addTo=null; potCx.addTo=addTo||null;
   $('#potHead').textContent='Add Pot \u2013 '+NURS[nursery]; $('#potSubmit').textContent=isOwner?'Add Pot':'Send for approval';
   $('#potName').value=''; ['potL','potW','potH','potD','potCP','potMC','potSP'].forEach(function(i){ $('#'+i).value=''; }); $('#potUnit').value=dimU(); $('#potErr').textContent=''; $('#potNewCol').value=''; potCx.extra=[];
-  $('#potCols').textContent=''; potColsBuild(); catFill($('#potCat'),'',true); pickify($('#potCat'),'Category'); $('#potCat')._sync&&$('#potCat')._sync();
+  $('#potCols').textContent=''; potColsBuild(); catFill($('#potCat'),addTo?addTo.cat||'':'',true);
+  ['potName','potUnit','potL','potW','potH','potD','potCP','potMC','potSP'].forEach(function(i){ $('#'+i).disabled=!!addTo; }); var cb0=$('#potCatL .pickbtn'); if(cb0) cb0.disabled=!!addTo;
+  if(addTo){ $('#potHead').textContent='Add Colour \u2013 '+(addTo.pn||addTo.name); $('#potSubmit').textContent=isOwner?'Add Colour':'Send for approval'; $('#potName').value=addTo.pn||addTo.name; var u0=dimU(); $('#potUnit').value=u0; var d0=addTo.dm||{}; [['potL','l'],['potW','w'],['potH','h'],['potD','d']].forEach(function(k){ $('#'+k[0]).value=d0[k[1]]>0?dimNum(d0[k[1]],u0):''; }); $('#potCP').value=addTo.cost>0?addTo.cost:''; $('#potMC').value=addTo.mcip>0?addTo.mcip:''; $('#potSP').value=addTo.sp>0?addTo.sp:''; } pickify($('#potCat'),'Category'); $('#potCat')._sync&&$('#potCat')._sync();
   $('#potPriceBox').hidden=!isOwner; $('#potNote').textContent=isOwner?'Each colour becomes its own stock item with its own quantity. The dimensions and prices are the same for every colour.':'Each colour becomes its own item with its own quantity. The owner approves them before they appear in the register.';
   var d=$('#dlgPot'); if(!d.open) d.showModal();
 }
@@ -3840,18 +3933,18 @@ $('#potNewCol').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.p
 $('#fPot').addEventListener('submit', async function(e){
   e.preventDefault(); if(!canWrite||!editable()) return;
   var er=$('#potErr'); er.textContent='';
-  var nm=$('#potName').value.trim().replace(/\s+/g,' '); if(!nm){ er.textContent='Enter the pot name.'; return; }
+  var AT=potCx.addTo, nm=$('#potName').value.trim().replace(/\s+/g,' '); if(!nm){ er.textContent='Enter the pot name.'; return; }
   if(!$('#potCat').value){ er.textContent=catList().length?'Select a category for this pot.':'Create a category first on the Stock page.'; return; }
-  var u=$('#potUnit').value, dm={}; [['potL','l'],['potW','w'],['potH','h'],['potD','d']].forEach(function(k){ var v=Number($('#'+k[0]).value); if(v>0) dm[k[1]]=Math.round(v*UNIT_CM[u]*100)/100; });
+  var u=$('#potUnit').value, dm={}; if(AT&&AT.dm) dm=Object.assign({},AT.dm); else [['potL','l'],['potW','w'],['potH','h'],['potD','d']].forEach(function(k){ var v=Number($('#'+k[0]).value); if(v>0) dm[k[1]]=Math.round(v*UNIT_CM[u]*100)/100; });
   var picks=[].slice.call($('#potCols').querySelectorAll('.potcol')).filter(function(r){ return r.querySelector('input[type=checkbox]').checked; }).map(function(r){ return {c:r.dataset.c,q:Math.max(0,Math.floor(Number(r.querySelector('input[type=number]').value)||0))}; });
   if(!picks.length){ er.textContent='Tick at least one colour (or No Colour) and enter its quantity.'; return; }
   var ex=existingNames(), rows=(day&&day.rows)||{}, maxO=0; Object.keys(rows).forEach(function(i){ maxO=Math.max(maxO,rows[i].order||0); });
-  var dups=[], patch={rows:{}}, names=[], gid='g'+Date.now().toString(36), now=Date.now(), pn=nm;
-  var cp=Number($('#potCP').value)||0, mc=Number($('#potMC').value)||0, sp=Number($('#potSP').value)||0;
+  var dups=[], patch={rows:{}}, names=[], gid=AT&&AT.pg?AT.pg:'g'+Date.now().toString(36), now=Date.now(), pn=nm;
+  var cp=AT?(Number(AT.cost)||0):(Number($('#potCP').value)||0), mc=AT?(Number(AT.mcip)||0):(Number($('#potMC').value)||0), sp=AT?(Number(AT.sp)||0):(Number($('#potSP').value)||0);
   picks.forEach(function(pk){
     var full=pk.c?nm+' - '+pk.c:nm; if(ex[normName(full)]){ dups.push(full); return; } ex[normName(full)]=1; maxO++;
     var id='i'+now.toString(36)+Math.random().toString(36).slice(2,6);
-    var b={order:maxO,name:full,total:pk.q,purchase:0,sales:0,damages:0,nid:nursery,addedAt:now,cat:$('#potCat').value,pot:1,pn:pn,pg:gid,col:pk.c};
+    var b={order:AT&&AT.order?AT.order:maxO,name:full,total:pk.q,purchase:0,sales:0,damages:0,nid:AT?(AT.nid||'1'):nursery,addedAt:now,cat:$('#potCat').value,pot:1,pn:pn,pg:gid,col:pk.c};
     if(Object.keys(dm).length) b.dm=Object.assign({},dm);
     if(isOwner){ if(cp>0) b.cost=cp; if(sp>0) b.sp=sp; if(mc>0){ b.mcip=mc; b.mcipAt=now; b.mcC=cp; b.mcS=sp; } }
     else{ b.order=0; b.pending=true; b.by=nameNow()||'A supervisor'; b.reqAt=now; names.push(full); }
