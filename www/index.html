@@ -659,7 +659,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 30 Nov 2026, 9:45 AM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 30 Nov 2026, 10:00 AM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -8919,38 +8919,4 @@ boot();
 })();
 </script>
 
-<script>
-/* soft scroll tick for every scrolling list, card and window (not the main page scroll) */
-(function(){
-  var ctx=null, buf=null, loading=false, last=new WeakMap(), lastT=0, lastV=0, STEP=28, chain=null, cur=null;
-  var unlock=function(){ try{ var A=window.AudioContext||window.webkitAudioContext; if(!A) return; if(!ctx) ctx=new A(); if(ctx.state==='suspended') ctx.resume(); load(); }catch(e){} };
-  var load=function(){ if(buf||loading||!ctx) return; loading=true; try{ fetch('tick.wav?v=3').then(function(r){ return r.arrayBuffer(); }).then(function(ab){ return new Promise(function(ok,no){ ctx.decodeAudioData(ab,ok,no); }); }).then(function(b){ buf=b; loading=false; }).catch(function(){ loading=false; }); }catch(e){ loading=false; } };
-  var tick=function(){
-    if(!ctx||!buf) return;
-    try{
-      if(!chain){ var lp=ctx.createBiquadFilter(), g=ctx.createGain(); lp.type='lowpass'; lp.frequency.value=4500; g.gain.value=0.05; lp.connect(g); g.connect(ctx.destination); chain=lp; }
-      if(cur){ try{ cur.stop(); }catch(e){} }
-      var s=ctx.createBufferSource(); s.buffer=buf; s.connect(chain); s.start(0); cur=s;
-    }catch(e){}
-  };
-  ['touchstart','pointerdown','wheel','keydown'].forEach(function(n){ document.addEventListener(n,unlock,{passive:true,capture:true}); });
-  var SEL='.row, .card, .pitem, .arow, .tcard, .bcard, #pickList>*', pend=null, raf=0;
-  var work=function(){
-    raf=0; var t=pend; pend=null; if(!t) return;
-    var isWin=(t===document||t===document.documentElement||t===document.body), x, y, key=isWin?document:t;
-    if(isWin){ x=window.innerWidth/2; y=0; var st=document.querySelector('#paneStock>.xcw')||window.__fzEl; if(st&&st.getBoundingClientRect){ var r0=st.getBoundingClientRect(); if(r0.top<=48&&r0.bottom>0) y=r0.bottom; } }
-    else{ var r=t.getBoundingClientRect(); x=r.left+r.width/2; y=r.top; }
-    var el=document.elementFromPoint(x,y+3), card=el&&el.closest?el.closest(SEL):null;
-    if(card&&!isWin&&!t.contains(card)) card=null;
-    var prev=last.get(key); if(card) last.set(key,card);
-    if(!card||prev===undefined||prev===card) return;
-    var now=Date.now(); tick();
-    if(now-lastV>150){ lastV=now; try{ if(navigator.vibrate) navigator.vibrate(3); }catch(er){} }
-  };
-  document.addEventListener('scroll',function(e){
-    var t=e.target; if(!t||t.nodeType===undefined) return; if(t.nodeType===1&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT')) return;
-    pend=t; if(!raf) raf=requestAnimationFrame(work);
-  },{passive:true,capture:true});
-})();
-</script>
 </body></html>
