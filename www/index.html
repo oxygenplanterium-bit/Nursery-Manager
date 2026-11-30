@@ -633,8 +633,8 @@ select:not([multiple]){pointer-events:none}
 
   <div class="card hdgrp">
   <div class="fdpick">
-    <label class="f card fdnl"><span class="sr">Nursery</span>
-      <select class="nursel" aria-label="Select nursery"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option></select>
+    <label class="f card fdnl"><span class="sr">Branch</span>
+      <select class="nursel" aria-label="Select branch"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option><option value="3">Keshwapur Shop</option></select>
     </label>
     <button type="button" class="btn dayTog" id="dayTog" aria-expanded="false" aria-controls="dayWrap" aria-label="Pick a date for previous days reports and entries"><span>Pick a date</span><b id="dayArr">▾</b></button>
     </div>
@@ -659,7 +659,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 30 Nov 2026, 4:00 PM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 30 Nov 2026, 10:55 PM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -720,8 +720,8 @@ select:not([multiple]){pointer-events:none}
 
   <section class="pane" id="paneStock" role="tabpanel" aria-labelledby="tabStock" data-sub="list">
     <div class="tabs" role="tablist" aria-label="Stock views" id="stockSubs"><button class="tab" id="subPref" type="button" role="tab" aria-selected="false">Preferences</button><button class="tab" id="subList" type="button" role="tab" aria-selected="true">Stock List</button></div>
-    <label class="f card" style="padding:10px 14px"><span>Nursery</span>
-      <select class="nursel" aria-label="Select nursery"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option></select>
+    <label class="f card" style="padding:10px 14px"><span>Branch</span>
+      <select class="nursel" aria-label="Select branch"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option><option value="3">Keshwapur Shop</option></select>
     </label>
     <section class="card pane" id="pendBox" hidden>
       <h2>Waiting for approval</h2>
@@ -731,7 +731,7 @@ select:not([multiple]){pointer-events:none}
     <label for="filter" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search items</label>
     <input type="search" id="filter" placeholder="Search item name">
     <div class="bar" id="stockBar" hidden>
-      <div class="card" id="bothCard" hidden style="padding:10px 14px"><label style="display:flex;align-items:center;gap:10px;margin:0;cursor:pointer"><input type="checkbox" id="bothChk" style="width:22px;height:22px;flex:0 0 22px;margin:0"><span style="flex:1 1 auto;font-weight:600">Search Stock In Both Nurseries</span></label><span class="pmeta" id="bothHint" style="display:block;margin-top:4px" hidden>Type an item name above to see its stock card from both nurseries.</span></div>
+      <div class="card" id="bothCard" hidden style="padding:10px 14px"><label style="display:flex;align-items:center;gap:10px;margin:0;cursor:pointer"><input type="checkbox" id="bothChk" style="width:22px;height:22px;flex:0 0 22px;margin:0"><span style="flex:1 1 auto;font-weight:600">Search Stock In All Branches</span></label><span class="pmeta" id="bothHint" style="display:block;margin-top:4px" hidden>Type an item name above to see its stock card from all branches.</span></div>
       <div id="stockActs">
           <button class="btn small" id="mvAllStock" hidden></button>
           <button class="btn small" id="undoStock" type="button" hidden>Undo move</button>
@@ -779,8 +779,8 @@ select:not([multiple]){pointer-events:none}
   </section>
 
   <section class="pane" id="paneTasks" role="tabpanel" aria-labelledby="tabTasks" hidden>
-    <label class="f card" style="padding:10px 14px"><span>Nursery</span>
-      <select class="nursel" aria-label="Select nursery"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option></select>
+    <label class="f card" style="padding:10px 14px"><span>Branch</span>
+      <select class="nursel" aria-label="Select branch"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option><option value="3">Keshwapur Shop</option></select>
     </label>
     <div class="tabs" role="tablist" aria-label="Task views" id="taskSubs"><button class="tab" id="subDone" type="button" role="tab" aria-selected="false">Tasks Start</button><button class="tab" id="subAllot" type="button" role="tab" aria-selected="true">Tasks Done</button></div>
     <div id="taskAllot" style="display:flex;flex-direction:column;gap:14px">
@@ -845,8 +845,8 @@ select:not([multiple]){pointer-events:none}
   </section>
 
   <section class="pane" id="paneSop" role="tabpanel" aria-labelledby="tabSop" hidden>
-    <label class="f card" style="padding:10px 14px"><span>Nursery</span>
-      <select class="nursel" aria-label="Select nursery"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option></select>
+    <label class="f card" style="padding:10px 14px"><span>Branch</span>
+      <select class="nursel" aria-label="Select branch"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option><option value="3">Keshwapur Shop</option></select>
     </label>
     <div class="tabs" role="tablist" aria-label="SOP views"><button class="tab" id="subSopStart" type="button" role="tab" aria-selected="true">SOP Start</button><button class="tab" id="subSopDone" type="button" role="tab" aria-selected="false">SOP Done</button></div>
     <div id="sopPStart" style="display:flex;flex-direction:column;gap:14px">
@@ -880,8 +880,8 @@ select:not([multiple]){pointer-events:none}
 
   <section class="pane" id="paneAtt" role="tabpanel" aria-labelledby="tabAtt" hidden>
     <div class="fdpick">
-    <label class="f card fdnl"><span class="sr">Nursery</span>
-      <select class="nursel" aria-label="Select nursery"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option></select>
+    <label class="f card fdnl"><span class="sr">Branch</span>
+      <select class="nursel" aria-label="Select branch"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option><option value="3">Keshwapur Shop</option></select>
     </label>
     <select id="attDate" class="attdate" aria-label="Pick a date"></select>
     </div>
@@ -910,8 +910,8 @@ select:not([multiple]){pointer-events:none}
   </section>
 
   <section class="pane" id="paneCs" role="tabpanel" aria-labelledby="tabCs" hidden>
-    <label class="f card" style="padding:10px 14px"><span>Nursery</span>
-      <select class="nursel" aria-label="Select nursery"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option></select>
+    <label class="f card" style="padding:10px 14px"><span>Branch</span>
+      <select class="nursel" aria-label="Select branch"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option><option value="3">Keshwapur Shop</option></select>
     </label>
     <section class="card team" id="csBox" hidden>
       <h2>Customers and sales</h2>
@@ -948,8 +948,8 @@ select:not([multiple]){pointer-events:none}
   </section>
 
   <section class="pane" id="paneInv" role="tabpanel" aria-labelledby="tabInv" hidden>
-    <label class="f card" style="padding:10px 14px"><span>Nursery</span>
-      <select class="nursel" aria-label="Select nursery"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option></select>
+    <label class="f card" style="padding:10px 14px"><span>Branch</span>
+      <select class="nursel" aria-label="Select branch"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option><option value="3">Keshwapur Shop</option></select>
     </label>
     <section class="card team" id="invBox">
       <h2>Invoices</h2>
@@ -975,8 +975,8 @@ select:not([multiple]){pointer-events:none}
   </section>
 
   <section class="pane" id="paneAcc" role="tabpanel" aria-labelledby="tabAcc" hidden>
-    <label class="f card" style="padding:10px 14px"><span>Nursery</span>
-      <select class="nursel" aria-label="Select nursery"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option><option value="both" id="accBothOpt">Both Nurseries Together</option></select>
+    <label class="f card" style="padding:10px 14px"><span>Branch</span>
+      <select class="nursel" aria-label="Select branch"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option><option value="3">Keshwapur Shop</option><option value="both" id="accBothOpt">All Branches Together</option></select>
     </label>
     <label class="f card" style="padding:10px 14px"><span>Period</span>
         <select id="accPeriod" aria-label="Period"><option value="m">This month only</option><option value="day" selected>This day</option><option value="date">Pick a date</option><option value="all">All transactions (all months)</option></select>
@@ -1040,8 +1040,8 @@ select:not([multiple]){pointer-events:none}
     <div id="callBody" style="display:flex;flex-direction:column;gap:10px;margin-top:10px"></div>
   </section>
   <section class="pane" id="paneRes" role="tabpanel" aria-labelledby="tabRes" hidden>
-    <label class="f card" style="padding:10px 14px"><span>Nursery</span>
-      <select class="nursel" aria-label="Select nursery"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option></select>
+    <label class="f card" style="padding:10px 14px"><span>Branch</span>
+      <select class="nursel" aria-label="Select branch"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option><option value="3">Keshwapur Shop</option></select>
     </label>
     <section class="card team" id="resAdd" hidden>
       <h2>Tools and resources</h2>
@@ -1064,8 +1064,8 @@ select:not([multiple]){pointer-events:none}
   </section>
 
   <section class="pane" id="paneSal" role="tabpanel" hidden>
-    <label class="f card" style="padding:10px 14px"><span>Nursery</span>
-      <select class="nursel" aria-label="Select nursery"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option></select>
+    <label class="f card" style="padding:10px 14px"><span>Branch</span>
+      <select class="nursel" aria-label="Select branch"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option><option value="3">Keshwapur Shop</option></select>
     </label>
     <label class="f card" style="padding:10px 14px"><span>Full-attendance bonus (₹, added automatically when present all days of the month)</span><input type="number" id="salBonusCfg" min="0" step="1" inputmode="numeric" placeholder="₹ 0 = no automatic bonus"></label>
     <div class="card salmon" role="group" aria-label="Month"><button class="btn" type="button" id="salPrev" aria-label="Previous month">Prev</button><b id="salMonthLbl"></b><button class="btn" type="button" id="salNext" aria-label="Next month">Next</button></div>
@@ -1079,7 +1079,7 @@ select:not([multiple]){pointer-events:none}
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 id="supHead" style="margin:0">Supervisors</h2><button type="button" class="rsw" id="supTog" role="switch" aria-checked="true" aria-label="Show supervisors"><span class="rswk"></span></button></div>
       <div id="supBody">
       <p class="pmeta">Assign tasks to them. Each supervisor picks their own name at the top of the app.</p>
-      <form class="addtask" id="fSup"><input type="text" id="supIn" maxlength="300" placeholder="Name, or several separated by commas" aria-label="Add supervisors"><input type="number" id="supRate" min="0" step="1" inputmode="numeric" placeholder="₹ per day" aria-label="Per day salary"><select id="supNur" aria-label="Supervisor nursery"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option></select><button class="btn primary" type="submit">Add</button></form>
+      <form class="addtask" id="fSup"><input type="text" id="supIn" maxlength="300" placeholder="Name, or several separated by commas" aria-label="Add supervisors"><input type="number" id="supRate" min="0" step="1" inputmode="numeric" placeholder="₹ per day" aria-label="Per day salary"><select id="supNur" aria-label="Supervisor nursery"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option><option value="3">Keshwapur Shop</option></select><button class="btn primary" type="submit">Add</button></form>
       <p class="pmeta" id="supWarn" style="color:var(--warn)"></p>
       <p class="pmeta" id="supEmpty">No supervisors yet.</p>
       <div class="tl" id="supList"></div>
@@ -1089,7 +1089,7 @@ select:not([multiple]){pointer-events:none}
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 id="staffHead" style="margin:0">Staff</h2><button type="button" class="rsw" id="staffTog" role="switch" aria-checked="true" aria-label="Show staff"><span class="rswk"></span></button></div>
       <div id="staffBody">
       <p class="pmeta">Supervisors mark attendance for these people every day.</p>
-      <form class="addtask" id="fStaff"><input type="text" id="staffIn" maxlength="600" placeholder="Name, or several separated by commas" aria-label="Add staff"><input type="number" id="staffRate" min="0" step="1" inputmode="numeric" placeholder="₹ per day" aria-label="Per day salary"><select id="staffNur" aria-label="Staff nursery"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option></select><button class="btn primary" type="submit">Add</button></form>
+      <form class="addtask" id="fStaff"><input type="text" id="staffIn" maxlength="600" placeholder="Name, or several separated by commas" aria-label="Add staff"><input type="number" id="staffRate" min="0" step="1" inputmode="numeric" placeholder="₹ per day" aria-label="Per day salary"><select id="staffNur" aria-label="Staff nursery"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option><option value="3">Keshwapur Shop</option></select><button class="btn primary" type="submit">Add</button></form>
       <p class="pmeta" id="staffWarn" style="color:var(--warn)"></p>
       <p class="pmeta" id="staffEmpty">No staff yet.</p>
       <div class="tl" id="staffList"></div>
@@ -1120,7 +1120,7 @@ select:not([multiple]){pointer-events:none}
   <div class="dbody">
     <h2>Batches And Losses</h2>
     <div class="seg2"><button type="button" class="btn" id="batTabB" aria-pressed="true">Batches</button><button type="button" class="btn" id="batTabL" aria-pressed="false">Losses</button><button type="button" class="btn" id="batTabR" aria-pressed="false">Report</button></div>
-    <label class="f"><span>Nursery</span><select id="batNurs"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option></select></label>
+    <label class="f"><span>Branch</span><select id="batNurs"><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option><option value="3">Keshwapur Shop</option></select></label>
     <div id="batBody" style="display:flex;flex-direction:column;gap:10px"></div>
     <div class="actions"><button type="button" class="btn primary" id="batClose">Close</button></div>
   </div>
@@ -1205,6 +1205,7 @@ select:not([multiple]){pointer-events:none}
   <form id="fXfer">
     <h2 id="xfHead">Transfer stock</h2>
     <p id="xfInfo" class="pmeta"></p>
+    <label><span>Transfer to</span><select id="xfDest"></select></label>
     <label><span>Quantity to transfer</span>
       <input type="number" id="xfQty" min="1" step="1" inputmode="numeric" required>
     </label>
@@ -1250,7 +1251,7 @@ select:not([multiple]){pointer-events:none}
   <div class="dbody">
     <h2 id="mvAllHead">Move All</h2>
     <p class="pmeta" id="mvAllInfo"></p>
-    <label>Move to nursery<select id="mvAllDest"></select></label>
+    <label>Move to branch<select id="mvAllDest"></select></label>
     <p id="mvAllWarn" style="color:var(--warn);font-weight:600"></p>
     <div class="actions"><button type="button" class="btn" id="mvAllCancel">Cancel</button><button type="button" class="btn primary" id="mvAllGo">Move</button></div>
   </div>
@@ -1260,7 +1261,7 @@ select:not([multiple]){pointer-events:none}
   <div class="dbody">
     <h2>Download Stock Report</h2>
     <p class="pmeta" id="dlSub"></p>
-    <label>Nursery<select id="dlNur"><option value="">Both nurseries</option><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option></select></label>
+    <label>Branch<select id="dlNur"><option value="">All branches</option><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option><option value="3">Keshwapur Shop</option></select></label>
     <p class="pmeta" style="margin:10px 0 4px"><b>Select the fields to include</b></p>
     <div id="dlFields" style="display:grid;grid-template-columns:1fr 1fr;gap:6px 10px"></div>
     <div class="actions" style="margin:8px 0"><button type="button" class="btn small" id="dlAll">Select All</button><button type="button" class="btn small" id="dlNone">Clear All</button></div>
@@ -1489,7 +1490,7 @@ select:not([multiple]){pointer-events:none}
   <form id="fAcc" novalidate>
     <h2 id="accHead">New entry</h2>
     <p id="accNo"></p>
-    <label>Nursery<select id="accNurs"><option value="1">Chalmatti</option><option value="2">Raynal</option></select></label>
+    <label>Branch<select id="accNurs"><option value="1">Chalmatti</option><option value="2">Raynal</option><option value="3">Keshwapur Shop</option></select></label>
     <div class="two" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:end">
       <label style="min-width:0">Date<input type="date" id="accDate" style="display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;height:48px;padding-left:8px;padding-right:2px;font-size:13px;-webkit-appearance:none;appearance:none"></label>
       <label style="min-width:0">Amount (₹)<input type="number" id="accAmt" style="display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;height:48px;padding-left:10px;padding-right:10px;font-size:15px" min="0" step="0.01" inputmode="decimal"></label>
@@ -1686,8 +1687,8 @@ select:not([multiple]){pointer-events:none}
         <button class="btn small" id="repSetBtn" hidden style="grid-column:1/-1">Daily report send</button>
       </div>
     <div class="fdpick">
-    <label class="f card fdnl"><span class="sr">Nursery</span>
-      <select id="fdNurs" aria-label="Select nursery"><option value="all">Both nurseries</option><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option></select>
+    <label class="f card fdnl"><span class="sr">Branch</span>
+      <select id="fdNurs" aria-label="Select branch"><option value="all">All branches</option><option value="1">Chalmatti Nursery</option><option value="2">Raynal Nursery</option><option value="3">Keshwapur Shop</option></select>
     </label>
     </div>
     <details class="card fddrop" id="fdxKpi" hidden>
@@ -1868,7 +1869,7 @@ function cacheSave(){
     }
   }, 800);
 }
-var accBoth=false, nursery='1', NURS={'1':'Chalmatti Nursery','2':'Raynal Nursery'}, sortMode='', team={sup:{},staff:{}}, res={}, resEls=new Map(), sugEls=new Map(), csEls=new Map(), supId='', attEls=new Map(), teamEls=new Map();
+var accBoth=false, nursery='1', NURS={'1':'Chalmatti Nursery','2':'Raynal Nursery','3':'Keshwapur Shop'}, NIDS=['1','2','3'], NCODE={'1':'C','2':'R','3':'K'}, sortMode='', team={sup:{},staff:{}}, res={}, resEls=new Map(), sugEls=new Map(), csEls=new Map(), supId='', attEls=new Map(), teamEls=new Map();
 var noteCtx=null, edCtx=null, edArmed=false, armed={}, selSig='', pendReady=false, seenPend={}, ownerWa='', pendEls=new Map(), pinData=null, pinFails=0, pinLockUntil=0;
 
 function toast(msg,ms){
@@ -1984,7 +1985,7 @@ async function ensureToday(){
       }
     }
     var pn={};
-    if(prev){ try{ var pdd=(await db.doc('days/'+prev).get()).data()||{}; ['1','2'].forEach(function(n){ var x=pdd.pn&&pdd.pn[n]&&pdd.pn[n].next; if(x&&x.t) pn[n]={prev:{t:x.t,by:x.who||''}}; }); }catch(e){} }
+    if(prev){ try{ var pdd=(await db.doc('days/'+prev).get()).data()||{}; NIDS.forEach(function(n){ var x=pdd.pn&&pdd.pn[n]&&pdd.pn[n].next; if(x&&x.t) pn[n]={prev:{t:x.t,by:x.who||''}}; }); }catch(e){} }
     var nd={date:t, closed:false, rows:rows, tasks:tasks, sug:sg, pn:pn}; if(Object.keys(rsNew).length) nd.rs=rsNew;
     await db.doc('days/'+t).set(nd);
     var entry={}; entry[t]={c:Date.now()}; if(prev) entry[prev]={closed:true};
@@ -2119,7 +2120,7 @@ function renderTop(){
 }
 
 /* ---------- stock tab ---------- */
-function otherN(n){ return (n||nursery)==='1'?'2':'1'; }
+function otherN(n){ n=n||nursery; return NIDS.filter(function(k){ return k!==n; })[0]; }
 function moveBtn(label){ var b=mk('button','edit mv',label||'Move'); b.type='button'; return b; }
 function mvLabel(n){ return 'Move to'; }
 function rowHidGet(){ try{ return JSON.parse(localStorage.getItem('nurseryRowHid')||'{}')||{}; }catch(e){ return {}; } }
@@ -2311,7 +2312,7 @@ function sortItems(items){
 document.querySelectorAll('.nursel').forEach(function(sel){
   sel.addEventListener('change', function(){
     if(this.value==='both'){ accBoth=true; renderAll(); return; }
-    accBoth=false; nursery=this.value==='2'?'2':'1';
+    accBoth=false; nursery=NURS[this.value]?this.value:'1';
     if(typeof PADS!=='undefined') Object.keys(PADS).forEach(function(k){ PADS[k].dirty=false; });
     try{ localStorage.setItem('nurseryNo', nursery); }catch(e){}
     filter=''; $('#filter').value='';
@@ -3227,7 +3228,7 @@ $('#fTd').addEventListener('submit', async function(e){
 });
 function pdfTd(doc,sop){
   var y=secStart(doc,sop?'8. SOPs started and time taken':'7. Tasks started and time taken',false), nm=sop?'SOP':'task';
-  ['1','2'].forEach(function(n){
+  NIDS.forEach(function(n){
     var items=tdItems(n).filter(function(it){ return isSopTd(it[1])===!!sop; }).reverse(), tot=0, done=0;
     items.forEach(function(it){ var x=it[1]; if(x.en){ done++; tot+=x.en-(x.st||x.en); } });
     y=nurHead(doc,y,n,items.length+(items.length===1?' '+nm:' '+nm+'s')+' recorded · '+done+' done · Total time '+fmtDur(tot).replace('·','-'));
@@ -3374,7 +3375,7 @@ $('#kpiSave').addEventListener('click', async function(){
   if(ok){ toast('Targets saved'); }
 });
 function fdExtra(sel){
-  var ns=sel==='all'?['1','2']:[sel], mon=selDate.slice(0,7), inN=function(x){ return ns.indexOf((x&&x.nid)||'1')>=0; }, mrs='₹';
+  var ns=sel==='all'?NIDS:[sel], mon=selDate.slice(0,7), inN=function(x){ return ns.indexOf((x&&x.nid)||'1')>=0; }, mrs='₹';
   var monName=new Date(mon+'-01T00:00:00').toLocaleString('en-IN',{month:'long',year:'numeric'});
   $('#fdxKpi').hidden=!isOwner; if(isOwner) kpiRender(ns);
   /* customers */
@@ -3417,7 +3418,7 @@ function renderFull(){
   invSubscribe(); batSubscribe(); if(isOwner) accSubscribe();
   if(day) fdExtra(sel);
   g.textContent=''; nl.textContent=''; ml.textContent='';
-  $('#fdDate').textContent = day ? fmtLong(selDate)+' · '+(sel==='all'?'Both nurseries':NURS[sel]) : (day===undefined?'Loading…':'No report was saved for this date.');
+  $('#fdDate').textContent = day ? fmtLong(selDate)+' · '+(sel==='all'?'All branches':NURS[sel]) : (day===undefined?'Loading…':'No report was saved for this date.');
   if(!day){ $('#fdTk').textContent=''; $('#fdAtt').textContent=''; $('#fdAttNote').textContent=''; $('#fdNewN').textContent=''; $('#fdModN').textContent=''; return; }
   var rows=sortedOf('rows').filter(function(it){ return sel==='all' || (it[1].nid||'1')===sel; });
   var fresh=[], mod=[], qty=0, tCost=0, tAmt=0;
@@ -3434,7 +3435,7 @@ function renderFull(){
     if(bits.length) mod.push([it[0],r,bits]);
   });
   var tg=$('#fdTk'); tg.textContent='';
-  var tasks=(sel==='all'?taskList('1').concat(taskList('2')):taskList(sel)), tdone=[], tpend=[], tnot=[], treas=[];
+  var tasks=(sel==='all'?NIDS.reduce(function(a,n){ return a.concat(taskList(n)); },[]):taskList(sel)), tdone=[], tpend=[], tnot=[], treas=[];
   tasks.forEach(function(it){ var t=it[1]; if(t.status==='done') tdone.push(it); else if(t.status==='notdone'){ tnot.push(it); if(t.reason) treas.push(it); } else tpend.push(it); });
   [['Tasks done',tdone.length],['Pending tasks',tpend.length],['Not done',tnot.length],['Reasons given',treas.length]].forEach(function(c){ var d=mk('div','card fdc'); d.append(mk('span',null,c[0]), mk('b',null,fmtN(c[1]))); tg.append(d); });
   var sb=$('#fdSalBox'); sb.hidden=!isOwner; var sg=$('#fdSal'); sg.textContent='';
@@ -3442,7 +3443,7 @@ function renderFull(){
     salSubscribe(); loadSalAtt();
     var vm=todayKey().slice(0,7), t0=new Date(), ws=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()-t0.getDay()), wd=[], q;
     for(q=0;q<7;q++) wd.push(keyOf(new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+q)));
-    var people=(sel==='all'?['1','2']:[sel]).reduce(function(a,n){ return a.concat(teamList('staff').filter(function(it){ return (it[1].nid||'1')===n; }).map(function(it){ return [it[0],'staff']; }), teamList('sup').filter(function(it){ return (it[1].nid||'1')===n; }).map(function(it){ return [it[0],'sup']; })); },[]);
+    var people=(sel==='all'?NIDS:[sel]).reduce(function(a,n){ return a.concat(teamList('staff').filter(function(it){ return (it[1].nid||'1')===n; }).map(function(it){ return [it[0],'staff']; }), teamList('sup').filter(function(it){ return (it[1].nid||'1')===n; }).map(function(it){ return [it[0],'sup']; })); },[]);
     var mS=0,wS=0,tD=0,tA=0;
     people.forEach(function(p){
       var info=salCalc(p[0],p[1],vm)[vm]; if(!info) return;
@@ -3456,7 +3457,7 @@ function renderFull(){
     $('#fdSalNote').textContent='Monthly: '+mn+' · Weekly: '+fmtShort(new Date(ws))+' to '+fmtShort(new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+6))+'. Salary is after absent and half-day deductions. Deductions include absent days; advances include amounts carried from last month.';
   }
   var ag=$('#fdAtt'); ag.textContent='';
-  var staff=(sel==='all'?attList('1').concat(attList('2')):attList(sel)), ac=attCounts(staff), pay=0, noRate=0;
+  var staff=(sel==='all'?NIDS.reduce(function(a,n){ return a.concat(attList(n)); },[]):attList(sel)), ac=attCounts(staff), pay=0, noRate=0;
   if(isOwner){ salSubscribe(); staff.forEach(function(it){ var w=(it[1].s==='P'?1:it[1].s==='H'?0.5:0); if(!w) return; var r=rateOf(it[0]); if(!r) noRate++; pay+=r*w; }); }
   var acards=[['Presents',fmtN(ac.P)],['Absents',fmtN(ac.A)],['Half days',fmtN(ac.H)]];
   if(isOwner) acards.push(['Salary for today','₹'+fmtN(Math.round(pay))]);
@@ -3542,7 +3543,7 @@ function mcipAllCard(){
   swl.addEventListener('click',function(){ tog(!mcShow); }); tt.addEventListener('click',function(){ tog(!mcShow); });
   th.append(swl); c.append(th);
   if(!mcShow) return;
-  c.append(mk('span','pmeta','Type the monthly cost increase for a size and tap Apply. It is set on every stock title of that size in both nurseries. CP and SP then each increase by it on the 1st of every month. Enter 0 to remove it.'));
+  c.append(mk('span','pmeta','Type the monthly cost increase for a size and tap Apply. It is set on every stock title of that size in all branches. CP and SP then each increase by it on the 1st of every month. Enter 0 to remove it.'));
   var boxes=[];
   all.forEach(function(z,i){
     var rw=mk('div'); rw.style.cssText='display:flex;gap:6px;align-items:center';
@@ -4052,7 +4053,7 @@ function mvAllOpen(what,count,fn,o){
   var sel=$('#mvAllDest'); sel.textContent='';
   Object.keys(NURS).forEach(function(k){ var o=mk('option',null,NURS[k]); o.value=k; sel.append(o); });
   armed.mvall=false; $('#mvAllGo').textContent='Move';
-  sel.value=otherN(mvAllFrom); $('#mvAllWarn').textContent=''; pickify(sel,'Move to nursery'); sel._sync();
+  sel.value=otherN(mvAllFrom); $('#mvAllWarn').textContent=''; pickify(sel,'Move to branch'); sel._sync();
   var d=$('#dlgMvAll'); if(!d.open) d.showModal();
 }
 $('#mvAllCancel').addEventListener('click', function(){ $('#dlgMvAll').close(); });
@@ -4101,11 +4102,12 @@ function openXfer(id){
   if(!canWrite||!editable()) return;
   if(needSup()){ toast('Choose your name at the top first.'); return; }
   var r=day&&day.rows&&day.rows[id]; if(!r||r.removed) return;
-  var from=r.nid||'1', dest=otherN(from), b=bal(r);
+  var from=r.nid||'1', b=bal(r);
   xfCtx={id:id};
   $('#xfHead').textContent='Transfer '+r.name;
-  var dr=destRow(r,dest), db_=dr?bal(dr[1]):null;
-  $('#xfInfo').textContent='From '+NURS[from]+' to '+NURS[dest]+'. Available: '+fmtN(b)+'. '+(dr?'Now in '+NURS[dest]+': '+fmtN(db_)+'.':'It will be added to '+NURS[dest]+' as a new item.');
+  var xs=$('#xfDest'); xs.textContent=''; NIDS.filter(function(k){ return k!==from; }).forEach(function(k){ var o=mk('option',null,NURS[k]); o.value=k; xs.append(o); });
+  function xfInfoSync(){ var dest=xs.value, dr=destRow(r,dest), db_=dr?bal(dr[1]):null; $('#xfInfo').textContent='From '+NURS[from]+' to '+NURS[dest]+'. Available: '+fmtN(b)+'. '+(dr?'Now in '+NURS[dest]+': '+fmtN(db_)+'.':'It will be added to '+NURS[dest]+' as a new item.'); }
+  xs.onchange=xfInfoSync; xfInfoSync();
   $('#xfQty').value=''; $('#xfQty').max=String(b); $('#xfNote').value=''; $('#xfErr').textContent='';
   var d=$('#dlgXfer'); if(!d.open) d.showModal();
 }
@@ -4124,7 +4126,7 @@ $('#fXfer').addEventListener('submit', async function(e){
   if(!canWrite||!editable()||!xfCtx) return;
   if(needSup()){ toast('Choose your name at the top first.'); return; }
   var id=xfCtx.id, r=day&&day.rows&&day.rows[id]; if(!r||r.removed) return;
-  var from=r.nid||'1', dest=otherN(from), q=Math.floor(num($('#xfQty').value)), avail=bal(r), err=$('#xfErr');
+  var from=r.nid||'1', dest=$('#xfDest').value||otherN(from), q=Math.floor(num($('#xfQty').value)), avail=bal(r), err=$('#xfErr');
   if(!(q>0)){ err.textContent='Enter a quantity of 1 or more.'; return; }
   if(q>avail){ err.textContent='Only '+fmtN(avail)+' available in '+NURS[from]+'.'; return; }
   var dr=destRow(r,dest);
@@ -4291,7 +4293,7 @@ async function addTeam(kind,raw){
     var k=normName(n); if(have[k]){ dups.push(n); return; }
     have[k]=1; maxO++; added++;
     var id=(kind==='sup'?'s':'w')+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    patch.team[kind][id]={n:n, o:maxO}; if(rateV>0) rp.b[id]=rateV; patch.team[kind][id].nid=$('#'+(kind==='sup'?'supNur':'staffNur')).value==='2'?'2':'1';
+    patch.team[kind][id]={n:n, o:maxO}; if(rateV>0) rp.b[id]=rateV; patch.team[kind][id].nid=(function(v){ return NURS[v]?v:'1'; })($('#'+(kind==='sup'?'supNur':'staffNur')).value);
   });
   if(!added){ toast(dups.length ? 'Already added: '+dups.join(', ') : 'Enter a name first.'); return false; }
   if(await saveSettings(patch)){
@@ -4335,9 +4337,9 @@ function makeTeam(kind,id){
   rin.addEventListener('change', function(){ var v=Math.round(Number(rin.value)||0), p={b:{}}; p.b[id]=v>0?v:null; salSave(p); });
   var nsel=null;
   {
-    nsel=document.createElement('select'); nsel.setAttribute('aria-label','Nursery');
+    nsel=document.createElement('select'); nsel.setAttribute('aria-label','Branch');
     nsel.style.cssText='flex:1 1 140px; width:auto; padding:8px 6px';
-    nsel.innerHTML='<option value="1">'+NURS['1']+'</option><option value="2">'+NURS['2']+'</option>';
+    nsel.innerHTML=NIDS.map(function(k){ return '<option value="'+k+'">'+NURS[k]+'</option>'; }).join('');
     nsel.addEventListener('change', function(){ var p={team:{}}; p.team[kind]={}; p.team[kind][id]={nid:nsel.value}; saveSettings(p); });
     var cb=null;
     if(kind==='sup'){ cb=mk('button','btn small','Add chat'); cb.type='button'; cb.addEventListener('click', function(){ var on=!!(team.sup[id]&&team.sup[id].chat), p={team:{sup:{}}}; p.team.sup[id]={chat:on?null:true}; saveSettings(p); }); }
@@ -4890,7 +4892,7 @@ function homeUpd(){
   if(!ts.length) ln('No tasks for this day.');
   else{ if(td) ln('Closed by: '+cnt(by)); if(tn) ln('Not done, marked by: '+cnt(byN)); if(!td&&!tn) ln('No task has been updated yet.'); }
   /* customers */
-  var cs=csItems('1').concat(csItems('2')).sort(function(a,b){ return (a[1].at||0)-(b[1].at||0); }), ct=0;
+  var cs=NIDS.reduce(function(a,n){ return a.concat(csItems(n)); },[]).sort(function(a,b){ return (a[1].at||0)-(b[1].at||0); }), ct=0;
   cs.forEach(function(it){ ct+=Number(it[1].amt)||0; });
   sec('Customers',cs.length+(cs.length===1?' entry':' entries')+' · ₹'+fmtMoney(ct));
   if(!cs.length) ln('No customers entered yet.');
@@ -5092,7 +5094,7 @@ function invCalc(lines,gst,dt,dv,sh){
   return {sub:sub, disc:disc, gst:g, ship:ship, total:Math.round((taxable+g+ship)*100)/100};
 }
 function invTitle(x){ return x.ty==='E' ? 'Estimate - '+(x.tier||'Gold') : (x.ty==='S'?'Sales':'Purchase'); }
-function invLabel(x){ return (x.ty==='S'?'SI':x.ty==='E'?'EST':'PI')+'-'+(x.nid==='2'?'R':'C')+'-'+('000'+(x.no||0)).slice(-4); }
+function invLabel(x){ return (x.ty==='S'?'SI':x.ty==='E'?'EST':'PI')+'-'+(NCODE[x.nid]||'C')+'-'+('000'+(x.no||0)).slice(-4); }
 function invNext(ty){
   var m=0, o=invData.i||{}; Object.keys(o).forEach(function(id){ var x=o[id]; if(x&&x.ty===ty&&(x.nid||'1')===nursery&&(x.no||0)>m) m=x.no; });
   return m+1;
@@ -5577,7 +5579,7 @@ function accDue(invId,except){
   return Math.round((invCalc(x.l,x.g,x.dt,x.dv,x.sh).total-accPaid(invId,except))*100)/100;
 }
 var accEditId='';
-function accLabel(x){ return ({rc:'RC',py:'PY'})[x.k]?({rc:'RC',py:'PY'})[x.k]+'-'+(x.nid==='2'?'R':'C')+'-'+('000'+(x.no||0)).slice(-4):''; }
+function accLabel(x){ return ({rc:'RC',py:'PY'})[x.k]?({rc:'RC',py:'PY'})[x.k]+'-'+(NCODE[x.nid]||'C')+'-'+('000'+(x.no||0)).slice(-4):''; }
 function accNext(k,nid){
   nid=nid||nursery; var m=0, o=accData.e||{}; Object.keys(o).forEach(function(id){ var x=o[id]; if(x&&x.k===k&&(x.nid||'1')===nid&&(x.no||0)>m) m=x.no; });
   return m+1;
@@ -5612,7 +5614,7 @@ function makeAcc(id){
 }
 function updateAcc(el,x){
   var R=el._r, inv=x.inv?(invData.i||{})[x.inv]:null;
-  R.t.textContent=(accBoth?(x.nid==='2'?'Raynal · ':'Chalmatti · '):'')+(x.auto?'Salary '+x.sub.toLowerCase()+' · '+(x.party||'-'):(accLabel(x)?accLabel(x)+' · ':'')+ACC_T[x.k]+' · '+(x.k==='rc'||x.k==='py'?(x.party||'-'):(x.cat||'-')));
+  R.t.textContent=(accBoth?((NURS[x.nid]||NURS['1']).replace(/ (Nursery)$/,'')+' · '):'')+(x.auto?'Salary '+x.sub.toLowerCase()+' · '+(x.party||'-'):(accLabel(x)?accLabel(x)+' · ':'')+ACC_T[x.k]+' · '+(x.k==='rc'||x.k==='py'?(x.party||'-'):(x.cat||'-')));
   R.dt.textContent=fmtIso(x.d); R.am.textContent='₹'+fmtMoney(x.amt);
   R.meta.textContent=[({cash:'Cash',upi:'UPI',bank:'Bank'})[x.mode]||'',inv?'Against '+invLabel(inv):'',x.note||''].filter(Boolean).join(' · ');
   R.pdf.hidden=!(x.k==='rc'||x.k==='py'); R.ed.hidden=!!x.auto; R.del.hidden=!!x.auto;
@@ -5625,7 +5627,7 @@ function renderAcc(){
   $('#accDayL').hidden=pv!=='date';
   if(allP){ $('#accMonthLbl').textContent=pv==='all'?'All months':(dk?new Date(dk+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}):'Choose a date'); }
   $('#accPrev').disabled=pv==='all'||(pv==='date'&&!dk); $('#accNext').disabled=pv==='all'||(pv==='date'&&!dk); $('#accPrev').setAttribute('aria-label',allP?'Previous day':'Previous month'); $('#accNext').setAttribute('aria-label',allP?'Next day':'Next month');
-  var items=accMonthItems(), S=accSums(items), op=accBoth?(function(a,b){ return {rec:a.rec+b.rec,pay:a.pay+b.pay}; })(accOpen('1'),accOpen('2')):accOpen(nursery), f=$('#accFilter').value, list=$('#accList'), seen=new Set(), pos=0;
+  var items=accMonthItems(), S=accSums(items), op=accBoth?NIDS.reduce(function(a,n){ var b=accOpen(n); return {rec:a.rec+b.rec,pay:a.pay+b.pay}; },{rec:0,pay:0}):accOpen(nursery), f=$('#accFilter').value, list=$('#accList'), seen=new Set(), pos=0;
   var g=$('#accCards'); g.textContent='';
   var net=S.rc+S.in-S.py-S.ex-S.sl;
   [['Receipts',S.rc],['Payments',S.py],['Income',S.in],['Expenses',S.ex],['Salary advances and bonuses',S.sl],['Net (receipts + income − payments − expenses − salary)',net],['To receive (open sales invoices)',op.rec],['To pay (open purchase invoices)',op.pay],['Cash balance'+(pv==='m'?' this month':''),S.cash],['UPI balance'+(pv==='m'?' this month':''),S.upi],['Bank balance'+(pv==='m'?' this month':''),S.bank]].forEach(function(c){
@@ -5803,9 +5805,9 @@ $('#accPdf').addEventListener('click', async function(){
   var items=accMonthItems(true).slice().reverse(), S=accSums(items), ym=accMonth.split('-'), mon=new Date(+ym[0],+ym[1]-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
   var doc=new J({unit:'pt',format:'a4'}), y=letterhead(doc)+26, M={cash:'Cash',upi:'UPI',bank:'Bank'};
   doc.setFontSize(15); doc.setFont(undefined,'bold'); doc.text('ACCOUNTS STATEMENT - '+mon.toUpperCase(), 36, y); doc.setFont(undefined,'normal'); doc.setFontSize(10);
-  doc.text(accBoth?'Both nurseries (Chalmatti and Raynal)':NURS[nursery], 36, y+16);
+  doc.text(accBoth?'All branches (Chalmatti, Raynal and Keshwapur Shop)':NURS[nursery], 36, y+16);
   var body=items.map(function(it){ var x=it[1], inn=(x.k==='rc'||x.k==='in'), nm=x.auto?(x.party||''):(accLabel(x)?accLabel(x)+' ':'')+(x.k==='rc'||x.k==='py'?(x.party||''):(x.cat||''));
-    if(accBoth) nm=(x.nid==='2'?'Raynal - ':'Chalmatti - ')+nm;
+    if(accBoth) nm=(NURS[x.nid]||NURS['1']).replace(/ Nursery$/,'')+' - '+nm;
     return [fmtIso(x.d), x.auto?'Salary '+x.sub.toLowerCase():ACC_T[x.k], nm+(x.note?' ('+x.note+')':''), M[x.mode]||'', inn?'Rs. '+fmtMoney(x.amt):'', inn?'':'Rs. '+fmtMoney(x.amt)]; });
   var inT=S.rc+S.in, outT=S.py+S.ex+S.sl;
   doc.autoTable({startY:y+26, theme:'grid', styles:{fontSize:9,cellPadding:4}, head:[['Date','Type','Details','Mode','In','Out']], body:body.length?body:[['','','No entries this month.','','','']],
@@ -5815,7 +5817,7 @@ $('#accPdf').addEventListener('click', async function(){
   doc.text('Receipts Rs. '+fmtMoney(S.rc)+'   Payments Rs. '+fmtMoney(S.py)+'   Income Rs. '+fmtMoney(S.in)+'   Expenses Rs. '+fmtMoney(S.ex)+'   Salary Rs. '+fmtMoney(S.sl), 36, yy);
   doc.text('Cash Rs. '+fmtMoney(S.cash)+'   UPI Rs. '+fmtMoney(S.upi)+'   Bank Rs. '+fmtMoney(S.bank), 36, yy+13);
   var buf=doc.output('arraybuffer');
-  try{ await downloads.save({filename:'accounts-'+accMonth+'-'+(nursery==='2'?'raynal':'chalmatti')+'.pdf', data:buf}); }
+  try{ await downloads.save({filename:'accounts-'+accMonth+'-'+String(NURS[nursery]||'').replace(/ Nursery$/,'').toLowerCase().replace(/\s+/g,'-')+'.pdf', data:buf}); }
   catch(e){ if(!e||e.code!=='declined') toast('The PDF could not be saved here.'); }
 });
 
@@ -6087,13 +6089,13 @@ async function weeklyPdf(startKey,W){
   if(!window.jspdf) await ensurePdf();
   var J=window.jspdf&&window.jspdf.jsPDF; if(!J) return null;
   var w=W||await loadWeek(startKey), dates=w.dates, keysW=w.keysW, today=w.today, docs=w.docs;
-  var by={'1':{names:{},order:[]},'2':{names:{},order:[]}};
-  teamList('staff').concat(teamList('sup')).forEach(function(it){ var g=by[it[1].nid==='2'?'2':'1']; g.names[it[0]]=it[1].n; g.order.push(it[0]); });
-  var known={}; ['1','2'].forEach(function(n){ by[n].order.forEach(function(id){ known[id]=1; }); });
+  var by={}; NIDS.forEach(function(n){ by[n]={names:{},order:[]}; });
+  teamList('staff').concat(teamList('sup')).forEach(function(it){ var g=by[NURS[it[1].nid]?it[1].nid:'1']; g.names[it[0]]=it[1].n; g.order.push(it[0]); });
+  var known={}; NIDS.forEach(function(n){ by[n].order.forEach(function(id){ known[id]=1; }); });
   keysW.forEach(function(k){
     var a=(docs[k]&&docs[k].att)||{};
     Object.keys(a).forEach(function(id){
-      if(a[id]&&a[id].s&&!known[id]){ var g=by[a[id].nid==='2'?'2':'1']; g.names[id]=a[id].n||'Former staff'; g.order.push(id); known[id]=1; }
+      if(a[id]&&a[id].s&&!known[id]){ var g=by[NURS[a[id].nid]?a[id].nid:'1']; g.names[id]=a[id].n||'Former staff'; g.order.push(id); known[id]=1; }
     });
   });
   var doc=new J({unit:'pt',format:'a4',orientation:'landscape'}); letterhead(doc);
@@ -6103,7 +6105,7 @@ async function weeklyPdf(startKey,W){
   var DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], CODE={P:'P',H:'H',A:'A'};
   var head=[['Sl.No.','Staff'].concat(dates.map(function(d,i){ return DN[i]+' '+pad(d.getDate())+'/'+pad(d.getMonth()+1); }),['Present','Half day','Absent','Days worked'])];
   var y=72+70;
-  ['1','2'].forEach(function(n){
+  NIDS.forEach(function(n){
     var g=by[n];
     if(y>440){ doc.addPage(); y=50; }
     doc.setFontSize(12); doc.text(NURS[n], 40, y); doc.setFontSize(10);
@@ -6217,8 +6219,9 @@ function renderAtt(){
   $('#asum').textContent=c.P+' present · '+c.H+' half day · '+c.A+' absent · '+c.N+' not marked';
   $('#attAll').hidden=!(ed&&c.N>0);
   $('#attReset').hidden=!(isOwner&&ed&&(c.P+c.H+c.A)>0);
-  var other=nursery==='1'?'2':'1', oSup=teamList('sup').filter(function(it){ return (it[1].nid||'1')===other; }).length, oSt=teamList('staff').filter(function(it){ return (it[1].nid||'1')===other; }).length, ao=$('#attOther');
-  ao.hidden=!(oSup||oSt); ao.textContent=(oSup||oSt)?'Also in '+NURS[other]+': '+oSt+(oSt===1?' staff':' staff')+' and '+oSup+(oSup===1?' supervisor':' supervisors')+'. Switch the nursery above to mark them.':'';
+  var ao=$('#attOther'), oparts=[];
+  NIDS.filter(function(k){ return k!==nursery; }).forEach(function(k){ var oSup=teamList('sup').filter(function(it){ return (it[1].nid||'1')===k; }).length, oSt=teamList('staff').filter(function(it){ return (it[1].nid||'1')===k; }).length; if(oSup||oSt) oparts.push(NURS[k]+': '+oSt+' staff and '+oSup+(oSup===1?' supervisor':' supervisors')); });
+  ao.hidden=!oparts.length; ao.textContent=oparts.length?'Also in '+oparts.join('; ')+'. Switch the branch above to mark them.':'';
   var s=$('#astate'); s.hidden=items.length>0;
   s.textContent = day===undefined ? 'Loading attendance…' : (day===null ? 'No report was saved for this date.' : (selDate!==latest() ? 'No attendance was marked on this date.' : (isOwner ? 'No staff yet. Add staff in the Team tab.' : 'No staff yet. The owner adds staff in the Team tab.')));
   items.forEach(function(it,i){
@@ -6483,7 +6486,7 @@ var rstMode='';
 function openRst(m){
   rstMode=m;
   $('#rstHead').textContent = m==='all' ? 'Reset All' : m==='inv' ? 'Reset All Invoices' : m==='acc' ? 'Reset All Accounts Entries' : 'Reset All Transactions';
-  $('#rstWhat').textContent = m==='inv' ? 'Deletes every sales invoice, purchase invoice and estimate for both nurseries, so invoice numbers start again from 0001. Your terms and conditions stay. Receipts and payments in Accounts stay, but their link to an invoice is removed.' : m==='acc' ? 'Deletes every receipt, payment, income and expense entry for both nurseries, so receipt and payment numbers start again from 0001. Your income and expense categories stay. Salary advances and bonuses shown in Accounts come from the Salary tab and are not touched.' : m==='all'
+  $('#rstWhat').textContent = m==='inv' ? 'Deletes every sales invoice, purchase invoice and estimate for all branches, so invoice numbers start again from 0001. Your terms and conditions stay. Receipts and payments in Accounts stay, but their link to an invoice is removed.' : m==='acc' ? 'Deletes every receipt, payment, income and expense entry for all branches, so receipt and payment numbers start again from 0001. Your income and expense categories stay. Salary advances and bonuses shown in Accounts come from the Salary tab and are not touched.' : m==='all'
     ? 'Deletes EVERYTHING: all saved days, invoices, stock items and quantities, tasks, attendance, resources, customers and sales, team (supervisors and staff), per-day salaries, advances, deductions, bonuses and notepads. Only the owner login, owner PIN, company details and owner WhatsApp number are kept. The app starts fresh with an empty register.'
     : 'Clears on every saved day: customers and sales, all invoices, attendance marks, task done / not-done marks and reasons, and resource checks. Also clears all salary entries and data (advances, deductions, bonuses, paid marks and carried-forward balances) and all invoices, so invoice numbers start again from 0001. Per-person daily rates stay. Stock items and quantities, tasks, resources, team and per-day salaries stay.';
   $('#rstIn').value=''; $('#rstErr').textContent='';
@@ -6635,7 +6638,7 @@ function pdfStock(d0,first){
   var doc=d0||pdfBase('Stock Report'); if(!doc) return null;
   var y=d0 ? secStart(doc,'1. Stock',first) : 94+70;
   var R=function(){ return {halign:'right'}; };
-  ['1','2'].forEach(function(n){
+  NIDS.forEach(function(n){
     var items=rowsOf(n), s=sums(items);
     if(y>690){ doc.addPage(); y=50; }
     doc.setFontSize(12); doc.text(NURS[n], 40, y); doc.setFontSize(10);
@@ -6679,7 +6682,7 @@ function nurHead(doc,y,n,line){
 function pdfTasks(d0,first){
   var doc=d0||pdfBase('Daily Tasks'); if(!doc) return null;
   var y=d0 ? secStart(doc,'2. Daily Tasks',first) : 94+70;
-  ['1','2'].forEach(function(n){
+  NIDS.forEach(function(n){
     var items=visibleTasksOf(n), c=taskCounts(items);
     y=nurHead(doc,y,n,c.done+' done, '+c.notdone+' not done, '+c.pending+' pending');
     if(!items.length){ y+=14; }
@@ -6699,7 +6702,7 @@ function pdfTasks(d0,first){
 function pdfAtt(d0,first){
   var doc=d0||pdfBase('Attendance'); if(!doc) return null;
   var y=d0 ? secStart(doc,'3. Attendance',first) : 94+70;
-  ['1','2'].forEach(function(n){
+  NIDS.forEach(function(n){
     var items=attShown(n), c=attCounts(items);
     y=nurHead(doc,y,n,c.P+' present, '+c.H+' half day, '+c.A+' absent, '+c.N+' not marked');
     if(!items.length){ y+=14; return; }
@@ -6715,7 +6718,7 @@ function pdfAtt(d0,first){
 }
 function pdfRes(doc){
   var y=secStart(doc,'4. Tools and Resources',false);
-  ['1','2'].forEach(function(n){
+  NIDS.forEach(function(n){
     var items=resShown(n), c=resCounts(items);
     y=nurHead(doc,y,n,c.yes+' available, '+c.no+' not available, '+c.none+' not checked');
     if(!items.length){ y+=14; return; }
@@ -6737,7 +6740,7 @@ function invList_(n){
 }
 function pdfInv(doc){
   var y=secStart(doc,'6. Sales and Purchase Invoices',false);
-  ['1','2'].forEach(function(n){
+  NIDS.forEach(function(n){
     var items=invForDay(n), st=0, pt=0;
     items.forEach(function(it){ var x=it[1]; if(x.void) return; var c=invCalc(x.l,x.g,x.dt,x.dv,x.sh); if(x.ty==='S') st+=c.total; else pt+=c.total; });
     y=nurHead(doc,y,n,items.length+(items.length===1?' invoice':' invoices')+' · Sales Rs. '+fmtMoney(st)+' · Purchases Rs. '+fmtMoney(pt));
@@ -6753,7 +6756,7 @@ function pdfInv(doc){
 }
 function pdfCs(doc){
   var y=secStart(doc,'5. Customers and Sales',false);
-  ['1','2'].forEach(function(n){
+  NIDS.forEach(function(n){
     var items=csItems(n), total=0;
     items.forEach(function(it){ total+=Number(it[1].amt)||0; });
     y=nurHead(doc,y,n,items.length+' sales, total Rs. '+fmtMoney(total));
@@ -6771,7 +6774,7 @@ function pdfCs(doc){
 }
 function pdfLow(doc){
   var y=secStart(doc,'9. Low stock',false), l=lowItems();
-  ['1','2'].forEach(function(n){
+  NIDS.forEach(function(n){
     var it=l.filter(function(x){ return x.nid===n; });
     y=nurHead(doc,y,n,it.length+(it.length===1?' item':' items')+' at or below the minimum');
     if(!it.length){ doc.text('No item is low on stock.', 40, y+14); y+=36; return; }
@@ -6781,7 +6784,7 @@ function pdfLow(doc){
 }
 function pdfBat(doc){
   var y=secStart(doc,'10. Batches and losses',false);
-  ['1','2'].forEach(function(n){
+  NIDS.forEach(function(n){
     var b=Object.keys(batData.b||{}).map(function(id){ return batData.b[id]; }).filter(function(x){ return x&&(x.nid||'1')===n&&x.d===selDate; });
     var l=Object.keys(batData.l||{}).map(function(id){ return batData.l[id]; }).filter(function(x){ return x&&(x.nid||'1')===n&&x.d===selDate; });
     y=nurHead(doc,y,n,b.length+' batches started, '+l.length+' losses recorded on this day');
@@ -6792,7 +6795,7 @@ function pdfBat(doc){
 }
 function pdfAcc(doc){
   var y=secStart(doc,'11. Accounts',false), KN={rc:'Receipt',py:'Payment','in':'Income',ex:'Expense'};
-  ['1','2'].forEach(function(n){
+  NIDS.forEach(function(n){
     var it=Object.keys(accData.e||{}).map(function(id){ return accData.e[id]; }).filter(function(x){ return x&&(x.nid||'1')===n&&x.d===selDate; });
     var tin=0, tout=0; it.forEach(function(x){ var a=Number(x.amt)||0; if(x.k==='rc'||x.k==='in') tin+=a; else tout+=a; });
     y=nurHead(doc,y,n,it.length+' entries · In Rs. '+fmtMoney(tin)+' · Out Rs. '+fmtMoney(tout));
@@ -6809,7 +6812,7 @@ function pdfAll(){
 $('#pdfBtn').addEventListener('click', async function(){
   if(!day) return;
   if(!isOwner && selDate===latest()){
-    var left=resShown('1').concat(resShown('2')).filter(function(it){ return it[1].v===null; });
+    var left=NIDS.reduce(function(a,n){ return a.concat(resShown(n)); },[]).filter(function(it){ return it[1].v===null; });
     if(left.length){
       tab='res'; renderAll();
       toast('Mark every tool and resource (tick it, or tap Not available with me) before generating the full report. '+left.length+(left.length===1?' item is':' items are')+' still unchecked.', 6000);
@@ -6830,7 +6833,7 @@ $('#homeBackup').addEventListener('click', function(){ $('#backupBtn').click(); 
 $('#homeRestore').addEventListener('click', function(){ $('#importBtn').click(); });
 $('#attPdfBtn').addEventListener('click', async function(){
   if(!day){ toast('Data not available: no report was saved for this date.'); return; }
-  var any=attShown('1').concat(attShown('2')).some(function(it){ return it[1].s; });
+  var any=NIDS.reduce(function(a,n){ return a.concat(attShown(n)); },[]).some(function(it){ return it[1].s; });
   if(!any && selDate!==latest()){ toast('Data not available: no attendance was saved for this date.'); return; }
   var buf=null;
   try{ buf=pdfAtt(); }catch(e){ buf=null; }
@@ -7091,7 +7094,7 @@ function renderSalAdvAll(){
     });
     if(blocks.length){ body.append(mk('h2','salh',g[1])); blocks.forEach(function(c){ body.append(c); }); }
   });
-  $('#salAdvNote').textContent=any?('Both nurseries · Every advance entry that is not yet settled by a paid salary. Total ₹'+fmtN(grand)+'.'):('Both nurseries · No unpaid advances.');
+  $('#salAdvNote').textContent=any?('All branches · Every advance entry that is not yet settled by a paid salary. Total ₹'+fmtN(grand)+'.'):('All branches · No unpaid advances.');
 }
 $('#salAdvAll').addEventListener('click', function(){ renderSalAdvAll(); var d=$('#dlgSalAdv'); if(!d.open) d.showModal(); });
 $('#salAdvHist').addEventListener('change', renderSalAdvAll);
@@ -7306,7 +7309,7 @@ function mkIn(type,ph,v){ var i=document.createElement('input'); i.type=type; if
 /* low stock */
 function lowItems(){
   var out=[];
-  ['1','2'].forEach(function(n){ rowsOf(n).forEach(function(it){ var mn=Number(minMap[it[0]])||0, b=bal(it[1]); if(mn>0&&b<=mn) out.push({id:it[0],name:it[1].name,nid:n,bal:b,min:mn}); }); });
+  NIDS.forEach(function(n){ rowsOf(n).forEach(function(it){ var mn=Number(minMap[it[0]])||0, b=bal(it[1]); if(mn>0&&b<=mn) out.push({id:it[0],name:it[1].name,nid:n,bal:b,min:mn}); }); });
   return out.sort(function(a,b){ return (a.bal-a.min)-(b.bal-b.min); });
 }
 var lowSeen=false;
@@ -7350,7 +7353,7 @@ function renderLow(){
     var setAll=function(v,onlyEmpty){
       lowDirty=false;
       var pt={min:{}}, n=0;
-      ['1','2'].forEach(function(nn){ rowsOf(nn).forEach(function(it){ if(onlyEmpty&&Number(minMap[it[0]])>0) return; pt.min[it[0]]=v>0?v:null; n++; }); });
+      NIDS.forEach(function(nn){ rowsOf(nn).forEach(function(it){ if(onlyEmpty&&Number(minMap[it[0]])>0) return; pt.min[it[0]]=v>0?v:null; n++; }); });
       if(!n){ toast('No items to update.'); return; }
       saveSettings(pt).then(function(ok){ if(ok) toast(v>0?'Minimum '+v+' set for '+n+(n===1?' item':' items'):'Minimum cleared for '+n+(n===1?' item':' items')); });
     };
@@ -7360,8 +7363,8 @@ function renderLow(){
     bc.addEventListener('click', function(){ arm(bc,'minClr','Clear All',function(){ setAll(0,false); }); });
     var bh=mk('div','brow'); bh.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch'; bi.placeholder='Qty'; bi.style.cssText='width:100%;min-width:0;text-align:center;box-sizing:border-box'; bc.style.width='100%';
     br.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch'; ba.style.width='100%'; bo.style.width='100%'; bh.append(bc, bi); br.append(ba,bo);
-    bk.append(bh, br, mk('div','pmeta','Applies to every item in both nurseries. You can still change any single item below.')); body.append(bk);
-    ['1','2'].forEach(function(n){
+    bk.append(bh, br, mk('div','pmeta','Applies to every item in all branches. You can still change any single item below.')); body.append(bk);
+    NIDS.forEach(function(n){
       var rs=rowsOf(n); if(!rs.length) return;
       var nsw=lowSw('stock'+n,NURS[n]+' stock list');
       var nb=mk('div','bcard'); nb.style.cssText='border:1px solid var(--line);border-radius:12px;padding:8px;gap:6px';
@@ -8332,7 +8335,7 @@ $('#dlBtn').addEventListener('click', function(){ if(!day){ toast('Data not avai
 $('#dlClose').addEventListener('click', function(){ $('#dlgDl').close(); });
 $('#dlAll').addEventListener('click', function(){ document.querySelectorAll('#dlFields input').forEach(function(i){ i.checked=true; }); });
 $('#dlNone').addEventListener('click', function(){ document.querySelectorAll('#dlFields input').forEach(function(i){ i.checked=false; }); });
-function dlNurs(){ var v=$('#dlNur').value; return v?[v]:['1','2']; }
+function dlNurs(){ var v=$('#dlNur').value; return v?[v]:NIDS; }
 $('#dlPdf').addEventListener('click', async function(){
   var keys=dlKeys(); if(!keys) return;
   if(!window.jspdf) await ensurePdf(); var J=window.jspdf&&window.jspdf.jsPDF;
@@ -8807,7 +8810,7 @@ async function boot(){
   setTimeout(ensurePdf,2500);
   if(cache.idx) index=cache.idx;
   applyCachedMeta();
-  try{ supName=localStorage.getItem('nurserySupervisor')||''; supId=localStorage.getItem('nurserySupId')||''; sortMode=localStorage.getItem('nurserySort')||''; nursery=localStorage.getItem('nurseryNo')==='2'?'2':'1'; }catch(e){}
+  try{ supName=localStorage.getItem('nurserySupervisor')||''; supId=localStorage.getItem('nurserySupId')||''; sortMode=localStorage.getItem('nurserySort')||''; nursery=NURS[localStorage.getItem('nurseryNo')]?localStorage.getItem('nurseryNo'):'1'; }catch(e){}
   document.querySelectorAll('.nursel').forEach(function(sel){ sel.value=nursery; });
   $('#supName').value=supName;
   try{ var rc=JSON.parse(localStorage.getItem('nurseryRole')||'null'); if(rc&&rc.a){ var sm0=localStorage.getItem('nurseryMode')||''; accountOwner=true; canWrite=true; isOwner=sm0!=='supervisor'&&!rc.p; } }catch(e){}
