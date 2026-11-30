@@ -71,6 +71,7 @@
 .potcard .padd{width:100%; padding:9px 10px; border:1.5px dashed var(--accent); border-radius:12px; background:transparent; color:var(--accent); font-weight:800; font-size:.9rem; cursor:pointer}
 .potcard.pcol .pbody,.potcard.pcol .rdim{display:none}
 .potcard .ptop{transition:none}
+.potcard .pedit{border:1.5px solid #fff; background:transparent; color:#fff; font-weight:800; border-radius:10px; padding:3px 12px; font-size:.82rem; cursor:pointer; margin-left:auto; margin-right:4px}
 </style><script>try{ if(!localStorage.getItem('nurseryRole')) document.documentElement.classList.add('booting'); }catch(e){} setTimeout(function(){ document.documentElement.classList.remove('booting'); },5000);</script></head><body>
 <style>
 /* Layout (from the owner's screenshot): title and formula line, role card with Owner login, date + supervisor card with previous-day picker, Stock / Daily Tasks toggle, panel, then PDF and WhatsApp buttons. Dark green first, light variant follows the viewer. */
@@ -701,7 +702,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 1:30 AM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 1:45 AM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -1435,6 +1436,17 @@ select:not([multiple]){pointer-events:none}
       <button type="button" class="btn" id="addCancel">Cancel</button>
       <button class="btn primary" type="submit" id="addSubmit">Add to register</button>
     </div>
+  </form>
+</dialog>
+
+<dialog id="dlgPotEd">
+  <form id="fPotEd">
+    <h2>Edit Pot</h2>
+    <label>Pot name<input type="text" id="pedName" maxlength="100" autocomplete="off"></label>
+    <label id="pedCatL">Category<select id="pedCat"></select></label>
+    <p class="pmeta">The new name is applied to every colour of this pot. Each colour keeps its colour at the end of the name, for example "Pot Name - Beige".</p>
+    <p id="pedErr" style="color:var(--warn);min-height:1.2em"></p>
+    <div class="actions"><button type="button" class="btn" id="pedCancel">Cancel</button><button class="btn primary" type="submit">Save</button></div>
   </form>
 </dialog>
 
@@ -2427,6 +2439,25 @@ async function potPrice(members,fld,inp){
 }
 var POT_HEX={terracotta:'#c8693f',white:'#ffffff',black:'#222222',grey:'#9aa0a6',gray:'#9aa0a6',brown:'#7b4a2d',red:'#d33a3a',green:'#2e9e5b',blue:'#2f6fd0',yellow:'#f2c230',cream:'#f3e8c8',orange:'#f08a24',pink:'#f08fb1',beige:'#d9c3a0',maroon:'#7a1f2b',purple:'#7a4fb5',silver:'#c0c4c8',gold:'#d4af37',golden:'#d4af37',copper:'#b87333',peach:'#f6b99a',olive:'#808000',navy:'#1f2f5c'};
 function potHex(c){ var k=String(c||'').toLowerCase().trim(); if(POT_HEX[k]) return POT_HEX[k]; var w=k.split(/\s+/).filter(function(x){ return POT_HEX[x]; })[0]; return w?POT_HEX[w]:'transparent'; }
+var potEdCtx=null;
+function potEdOpen(members){
+  if(!isOwner||!editable()||!members||!members.length) return; var r0=members[0]; potEdCtx={pg:r0.pg,nid:r0.nid||'1',old:r0.pn||r0.name};
+  $('#pedName').value=r0.pn||r0.name; $('#pedErr').textContent=''; catFill($('#pedCat'),r0.cat||'');
+  var d=$('#dlgPotEd'); if(!d.open) d.showModal();
+}
+$('#pedCancel').addEventListener('click',function(){ $('#dlgPotEd').close(); });
+$('#fPotEd').addEventListener('submit',async function(e){
+  e.preventDefault(); if(!potEdCtx||!isOwner||!editable()) return;
+  var nm=$('#pedName').value.trim().replace(/\s+/g,' '), er=$('#pedErr'); if(!nm){ er.textContent='Enter the pot name.'; return; }
+  var rows=(day&&day.rows)||{}, mem=Object.keys(rows).filter(function(i){ var r=rows[i]; return r&&r.pot&&!r.removed&&r.pg===potEdCtx.pg; });
+  var memSet={}; mem.forEach(function(i){ memSet[i]=1; });
+  var taken={}; Object.keys(rows).forEach(function(i){ var r=rows[i]; if(!r||r.removed||memSet[i]) return; taken[(r.nid||'1')+'|'+normName(r.name)]=1; });
+  var patch={rows:{}}, cat=$('#pedCat').value||'', clash='';
+  mem.forEach(function(i){ var r=rows[i], full=r.col?nm+' - '+r.col:nm, k=(r.nid||'1')+'|'+normName(full); if(taken[k]) clash=full; taken[k]=1; patch.rows[i]={name:full,pn:nm,cat:cat,modAt:Date.now()}; });
+  if(clash){ er.textContent=clash+' is already in the list.'; return; }
+  $('#dlgPotEd').close();
+  if(await save(patch)) toast('Pot renamed to '+nm);
+});
 function potCardMake(){
   var el=mk('div','potcard'), P={}; el._p=P; P.lines=new Map();
   var top=mk('div','ptop'), hd=mk('div','ph'); P.name=mk('b'); P.name.style.cursor='pointer'; P.name.style.flex='1 1 auto'; P.tot=mk('span','ptot');
@@ -2434,7 +2465,7 @@ function potCardMake(){
   P.apply=function(){ var h=!!rowHidGet()[P.key]; el.classList.toggle('pcol',h); tg.setAttribute('aria-checked',h?'false':'true'); tg.title=h?'Show details':'Hide details'; tg.setAttribute('aria-label',(h?'Show':'Hide')+' details of '+(P.name.textContent||'this pot')); };
   P.flip=function(){ var o=rowHidGet(); if(o[P.key]) delete o[P.key]; else o[P.key]=1; rowHidSet(o); P.apply(); };
   tg.addEventListener('click',P.flip); P.name.addEventListener('click',P.flip);
-  hd.append(P.name); var r3=mk('div'); r3.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px'; r3.append(P.tot,tg); P.r3=r3;
+  hd.append(P.name); var r3=mk('div'); r3.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px'; P.eb=mk('button','pedit','Edit Pot'); P.eb.type='button'; P.eb.addEventListener('click',function(){ potEdOpen(P.members); }); r3.append(P.tot,P.eb,tg); P.r3=r3;
   P.dim=mk('div','rdim'); P.dim.hidden=true; top.append(hd,P.dim,r3);
   var bd=mk('div','pbody'); P.pp=mk('div','pp'); P.pi={};
   [['cost','CP (Cost)'],['mcip','MCIP'],['sp','SP (Sales)']].forEach(function(d){
@@ -2470,6 +2501,7 @@ function potLineMake(id){
 function potCardUpdate(el,members,n){
   var P=el._p, r0=members[0], ed=editable(); P.members=members; P.key='pot_'+(r0.nid||'1')+'_'+(r0.pg||r0.name); P.apply();
   P.name.textContent=n+'. '+(r0.pn||r0.name);
+  P.eb.hidden=!(isOwner&&ed);
   var tq=0, ta=0; members.forEach(function(r){ var b=Math.max(bal(r),0); tq+=b; ta+=b*(Number(r.sp)||0); });
   P.tot.textContent=fmtN(tq)+' pcs';
   var dimr=members.filter(function(r){ return r.dm&&Object.keys(r.dm).length; })[0]||r0; potRowUpdate({dim:P.dim},Object.assign({},dimr,{col:''}));
