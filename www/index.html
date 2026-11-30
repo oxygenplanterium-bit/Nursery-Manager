@@ -68,6 +68,8 @@
 .potcard .pact{display:flex; gap:8px}
 .potcard .pact button{flex:1 1 0; padding:6px 8px; border:1px solid var(--line); border-radius:9px; background:var(--card); color:var(--ink); font-weight:700; font-size:.8rem; cursor:pointer}
 .potcard .padd{width:100%; padding:9px 10px; border:1.5px dashed var(--accent); border-radius:12px; background:transparent; color:var(--accent); font-weight:800; font-size:.9rem; cursor:pointer}
+.potcard.pcol .pbody,.potcard.pcol .rdim{display:none}
+.potcard .ptop{transition:none}
 </style><script>try{ if(!localStorage.getItem('nurseryRole')) document.documentElement.classList.add('booting'); }catch(e){} setTimeout(function(){ document.documentElement.classList.remove('booting'); },5000);</script></head><body>
 <style>
 /* Layout (from the owner's screenshot): title and formula line, role card with Owner login, date + supervisor card with previous-day picker, Stock / Daily Tasks toggle, panel, then PDF and WhatsApp buttons. Dark green first, light variant follows the viewer. */
@@ -698,7 +700,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 12:45 AM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 1:00 AM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -2426,7 +2428,12 @@ var POT_HEX={terracotta:'#c8693f',white:'#ffffff',black:'#222222',grey:'#9aa0a6'
 function potHex(c){ var k=String(c||'').toLowerCase().trim(); if(POT_HEX[k]) return POT_HEX[k]; var w=k.split(/\s+/).filter(function(x){ return POT_HEX[x]; })[0]; return w?POT_HEX[w]:'transparent'; }
 function potCardMake(){
   var el=mk('div','potcard'), P={}; el._p=P; P.lines=new Map();
-  var top=mk('div','ptop'), hd=mk('div','ph'); P.name=mk('b'); P.tot=mk('span','ptot'); hd.append(P.name,P.tot);
+  var top=mk('div','ptop'), hd=mk('div','ph'); P.name=mk('b'); P.name.style.cursor='pointer'; P.name.style.flex='1 1 auto'; P.tot=mk('span','ptot');
+  var tg=mk('button','rsw rtg'); tg.type='button'; tg.setAttribute('role','switch'); tg.append(mk('span','rswk')); P.tg=tg;
+  P.apply=function(){ var h=!!rowHidGet()[P.key]; el.classList.toggle('pcol',h); tg.setAttribute('aria-checked',h?'false':'true'); tg.title=h?'Show details':'Hide details'; tg.setAttribute('aria-label',(h?'Show':'Hide')+' details of '+(P.name.textContent||'this pot')); };
+  P.flip=function(){ var o=rowHidGet(); if(o[P.key]) delete o[P.key]; else o[P.key]=1; rowHidSet(o); P.apply(); };
+  tg.addEventListener('click',P.flip); P.name.addEventListener('click',P.flip);
+  var rt=mk('div'); rt.style.cssText='display:flex;align-items:center;gap:10px;flex:0 0 auto'; rt.append(P.tot,tg); hd.append(P.name,rt);
   P.dim=mk('div','rdim'); P.dim.hidden=true; top.append(hd,P.dim);
   var bd=mk('div','pbody'); P.pp=mk('div','pp'); P.pi={};
   [['cost','CP (Cost)'],['mcip','MCIP'],['sp','SP (Sales)']].forEach(function(d){
@@ -2460,7 +2467,7 @@ function potLineMake(id){
   return ln;
 }
 function potCardUpdate(el,members,n){
-  var P=el._p, r0=members[0], ed=editable(); P.members=members;
+  var P=el._p, r0=members[0], ed=editable(); P.members=members; P.key='pot_'+(r0.nid||'1')+'_'+(r0.pg||r0.name); P.apply();
   P.name.textContent=n+'. '+(r0.pn||r0.name);
   var tq=0, ta=0; members.forEach(function(r){ var b=Math.max(bal(r),0); tq+=b; ta+=b*(Number(r.sp)||0); });
   P.tot.textContent=fmtN(tq)+' pcs';
