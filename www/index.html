@@ -41,19 +41,33 @@
 .potcol{display:grid; grid-template-columns:auto 1fr 90px; gap:8px; align-items:center; margin:4px 0}
 .potcol input[type=checkbox]{width:22px; height:22px; margin:0}
 
-.potcard{border:1px solid var(--line); border-radius:12px; padding:8px 10px; margin-bottom:6px; display:flex; flex-direction:column; gap:6px; background:var(--card)}
-#list .potcard.alt0{background:color-mix(in srgb,var(--loss) 16%,var(--card))}
-#list .potcard.alt1{background:color-mix(in srgb,var(--accent) 14%,var(--card))}
-.potcard .ph{display:flex; justify-content:space-between; align-items:baseline; gap:8px}
-.potcard .ph b{overflow-wrap:anywhere}
-.potcard .pp{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px}
-.potcard .pp label{display:flex; flex-direction:column; font-size:.7rem; color:var(--muted); gap:2px}
-.potcard .pp input{width:100%; min-width:0; padding:4px 6px}
-.potcard .pc{display:grid; grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr)) 38px; gap:4px; align-items:center; font-size:.78rem}
-.potcard .pc input{width:100%; min-width:0; padding:3px 4px; text-align:center}
-.potcard .pc .cl{font-weight:700; overflow-wrap:anywhere}
-.potcard .pc.hd{color:var(--muted); font-size:.68rem; font-weight:600}
-.potcard .pb{display:flex; gap:6px; flex-wrap:wrap}
+.potcard{border:1px solid var(--line); border-radius:14px; margin-bottom:10px; display:flex; flex-direction:column; background:var(--card); overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.potcard .ptop{background:var(--accent); color:#fff; padding:10px 12px; display:flex; flex-direction:column; gap:6px}
+.potcard .ph{display:flex; justify-content:space-between; align-items:flex-start; gap:10px}
+.potcard .ph b{font-size:1.02rem; line-height:1.25; overflow-wrap:anywhere}
+.potcard .ptot{flex:0 0 auto; background:rgba(255,255,255,.2); border-radius:10px; padding:2px 10px; font-weight:800; white-space:nowrap}
+.potcard .rdim{color:#fff; margin:0; font-size:.78rem}
+.potcard .rdim .cchip{background:#fff; color:var(--accent)}
+.potcard .rdim .du button{border-color:rgba(255,255,255,.65); color:#fff}
+.potcard .rdim .du button[aria-pressed="true"]{background:#fff; color:var(--accent); border-color:#fff}
+.potcard .pbody{padding:10px 12px; display:flex; flex-direction:column; gap:10px}
+.potcard .pp{display:grid; gap:8px}
+.potcard .pp label{display:flex; flex-direction:column; font-size:.68rem; font-weight:700; letter-spacing:.03em; text-transform:uppercase; color:var(--muted); gap:3px}
+.potcard .pp input{width:100%; min-width:0; padding:6px 8px; text-align:center; font-size:.95rem}
+.potcard .pp .pv{min-height:34px; display:flex; align-items:center; justify-content:center; border:1px dashed var(--line); border-radius:10px; font-size:.95rem; color:var(--ink); font-weight:800}
+.potcard .pcl{border:1px solid var(--line); border-radius:12px; padding:8px 10px; display:flex; flex-direction:column; gap:8px; background:color-mix(in srgb,var(--accent) 5%,var(--card))}
+.potcard .pct{display:flex; align-items:center; gap:8px}
+.potcard .sw{width:16px; height:16px; border-radius:50%; border:1px solid rgba(0,0,0,.25); flex:0 0 16px}
+.potcard .cl{font-weight:800; flex:1 1 auto; overflow-wrap:anywhere}
+.potcard .bch{flex:0 0 auto; border-radius:10px; padding:1px 10px; font-weight:800; background:color-mix(in srgb,var(--accent) 16%,var(--card)); font-size:.85rem}
+.potcard .bch.zero{background:color-mix(in srgb,var(--loss) 20%,var(--card))}
+.potcard .pq{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px}
+.potcard .pq label{display:flex; flex-direction:column; font-size:.64rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); gap:2px}
+.potcard .pq input,.potcard .pq .qv{width:100%; min-width:0; padding:5px 2px; text-align:center; font-size:.95rem}
+.potcard .pq .qv{font-weight:700; border:1px dashed var(--line); border-radius:10px; min-height:32px; display:flex; align-items:center; justify-content:center}
+.potcard .pact{display:flex; gap:8px}
+.potcard .pact button{flex:1 1 0; padding:6px 8px; border:1px solid var(--line); border-radius:9px; background:var(--card); color:var(--ink); font-weight:700; font-size:.8rem; cursor:pointer}
+.potcard .padd{width:100%; padding:9px 10px; border:1.5px dashed var(--accent); border-radius:12px; background:transparent; color:var(--accent); font-weight:800; font-size:.9rem; cursor:pointer}
 </style><script>try{ if(!localStorage.getItem('nurseryRole')) document.documentElement.classList.add('booting'); }catch(e){} setTimeout(function(){ document.documentElement.classList.remove('booting'); },5000);</script></head><body>
 <style>
 /* Layout (from the owner's screenshot): title and formula line, role card with Owner login, date + supervisor card with previous-day picker, Stock / Daily Tasks toggle, panel, then PDF and WhatsApp buttons. Dark green first, light variant follows the viewer. */
@@ -684,7 +698,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 12:20 AM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 12:45 AM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -2397,7 +2411,7 @@ $('#sortSel').addEventListener('change', function(){
   try{ localStorage.setItem('nurserySort', sortMode); }catch(e){}
   renderAll();
 });
-var potEls=new Map(), POT_LBL={total:'Total',purchase:'Purch.',sales:'Sales',damages:'Dam.'};
+var potEls=new Map(), POT_LBL={total:'Total',purchase:'Purchases',sales:'Sales',damages:'Damages'};
 async function potPrice(members,fld,inp){
   if(!isOwner||!editable()){ return; }
   var r0=members[0], stored=Number(r0[fld])||0, v=parseFloat(inp.value); if(!(v>0)) v=0; v=Math.round(v*100)/100;
@@ -2408,33 +2422,41 @@ async function potPrice(members,fld,inp){
     if((fld==='cost'||fld==='sp')&&(Number(r.mcip)||0)>0&&r.mcipAt){ var kk=Number(r.mcip)*mcipMonths(r); o[fld==='cost'?'mcC':'mcS']=Math.round((v-kk)*100)/100; } });
   await save(patch);
 }
+var POT_HEX={terracotta:'#c8693f',white:'#ffffff',black:'#222222',grey:'#9aa0a6',gray:'#9aa0a6',brown:'#7b4a2d',red:'#d33a3a',green:'#2e9e5b',blue:'#2f6fd0',yellow:'#f2c230',cream:'#f3e8c8',orange:'#f08a24',pink:'#f08fb1',beige:'#d9c3a0',maroon:'#7a1f2b',purple:'#7a4fb5',silver:'#c0c4c8',gold:'#d4af37',golden:'#d4af37',copper:'#b87333',peach:'#f6b99a',olive:'#808000',navy:'#1f2f5c'};
+function potHex(c){ var k=String(c||'').toLowerCase().trim(); if(POT_HEX[k]) return POT_HEX[k]; var w=k.split(/\s+/).filter(function(x){ return POT_HEX[x]; })[0]; return w?POT_HEX[w]:'transparent'; }
 function potCardMake(){
   var el=mk('div','potcard'), P={}; el._p=P; P.lines=new Map();
-  P.head=mk('div','ph'); P.name=mk('b'); P.tot=mk('b'); P.head.append(P.name,P.tot);
-  P.dim=mk('div','rdim'); P.dim.hidden=true;
-  P.pp=mk('div','pp'); P.pi={};
-  [['cost','CP'],['mcip','MCIP'],['sp','SP']].forEach(function(d){
+  var top=mk('div','ptop'), hd=mk('div','ph'); P.name=mk('b'); P.tot=mk('span','ptot'); hd.append(P.name,P.tot);
+  P.dim=mk('div','rdim'); P.dim.hidden=true; top.append(hd,P.dim);
+  var bd=mk('div','pbody'); P.pp=mk('div','pp'); P.pi={};
+  [['cost','CP (Cost)'],['mcip','MCIP'],['sp','SP (Sales)']].forEach(function(d){
     if(!isOwner&&d[0]!=='sp') return; var l=mk('label',null,d[1]);
     if(isOwner&&canWrite){ var i=document.createElement('input'); i.type='number'; i.min='0'; i.step='0.01'; i.inputMode='decimal'; i.placeholder='0.00'; i.addEventListener('change',function(){ potPrice(P.members,d[0],i); }); i.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); i.blur(); } }); l.append(i); P.pi[d[0]]=i; }
-    else{ var v=mk('b'); l.append(v); P.pi[d[0]+'V']=v; }
+    else{ var v=mk('div','pv'); l.append(v); P.pi[d[0]+'V']=v; }
     P.pp.append(l);
   });
-  var al=mk('label',null,'Amt (SP × Bal)'); P.amt=mk('b'); al.append(P.amt); P.pp.append(al);
+  var al=mk('label',null,'Amount'); P.amt=mk('div','pv'); al.append(P.amt); P.pp.append(al);
   P.pp.style.gridTemplateColumns='repeat('+P.pp.children.length+',minmax(0,1fr))';
-  P.hd=mk('div','pc hd'); ['Colour','Total','Purch.','Sales','Dam.','Bal'].forEach(function(t){ P.hd.append(mk('span',null,t)); });
-  P.body=mk('div'); P.body.style.cssText='display:flex;flex-direction:column;gap:5px';
-  P.foot=mk('div','pb');
-  el.append(P.head,P.dim,P.pp,P.hd,P.body,P.foot);
+  P.body=mk('div'); P.body.style.cssText='display:flex;flex-direction:column;gap:8px';
+  P.foot=mk('div');
+  bd.append(P.pp,P.body,P.foot); el.append(top,bd);
   return el;
 }
 function potLineMake(id){
-  var ln=mk('div','pc'), L={}; ln._l=L; ln.dataset.pid=id;
-  L.cl=mk('span','cl'); ln.append(L.cl);
+  var ln=mk('div','pcl'), L={}; ln._l=L; ln.dataset.pid=id;
+  var t=mk('div','pct'); L.sw=mk('span','sw'); L.cl=mk('span','cl'); L.bal=mk('span','bch'); t.append(L.sw,L.cl,L.bal); ln.append(t);
+  var q=mk('div','pq');
   FIELDS.forEach(function(f){
-    if(canWrite&&(f!=='total'||isOwner)){ var i=document.createElement('input'); i.type='number'; i.min='0'; i.step='1'; i.inputMode='numeric'; i.placeholder='0'; i.addEventListener('change',function(){ commit(id,f,i); }); i.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); i.blur(); } }); ln.append(i); L[f]=i; }
-    else{ var v=mk('span'); v.style.textAlign='center'; ln.append(v); L[f+'V']=v; }
+    var l=mk('label',null,POT_LBL[f]);
+    if(canWrite&&(f!=='total'||isOwner)){ var i=document.createElement('input'); i.type='number'; i.min='0'; i.step='1'; i.inputMode='numeric'; i.placeholder='0'; i.addEventListener('change',function(){ commit(id,f,i); }); i.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); i.blur(); } }); l.append(i); L[f]=i; }
+    else{ var v=mk('div','qv'); l.append(v); L[f+'V']=v; }
+    q.append(l);
   });
-  L.bal=mk('b'); L.bal.style.textAlign='center'; ln.append(L.bal);
+  ln.append(q);
+  L.act=mk('div','pact');
+  if(canWrite){ var xb=mk('button',null,'Transfer'); xb.type='button'; xb.addEventListener('click',function(){ openXfer(id); }); L.act.append(xb); }
+  if(isOwner){ var eb=mk('button',null,'Edit'); eb.type='button'; eb.addEventListener('click',function(){ openEdit('item',id); }); L.act.append(eb); }
+  if(L.act.children.length) ln.append(L.act);
   return ln;
 }
 function potCardUpdate(el,members,n){
@@ -2445,23 +2467,18 @@ function potCardUpdate(el,members,n){
   var dimr=members.filter(function(r){ return r.dm&&Object.keys(r.dm).length; })[0]||r0; potRowUpdate({dim:P.dim},Object.assign({},dimr,{col:''}));
   ['cost','mcip','sp'].forEach(function(f){ var v=Number(r0[f])||0; if(P.pi[f]){ if(document.activeElement!==P.pi[f]) P.pi[f].value=v?String(v):''; P.pi[f].disabled=!ed; } else if(P.pi[f+'V']) P.pi[f+'V'].textContent=v?'₹'+fmtN(v):'–'; });
   P.amt.textContent=ta>0?'₹'+fmtN(ta):'–';
-  var seen={}; var sorted=members.slice().sort(function(a,b){ return (a.col||'').localeCompare(b.col||''); });
+  var seen={}, sorted=members.slice().sort(function(a,b){ return (a.col||'').localeCompare(b.col||''); });
   sorted.forEach(function(r,i){
     var id=r._id; seen[id]=1; var ln=P.lines.get(id); if(!ln){ ln=potLineMake(id); P.lines.set(id,ln); }
-    var L=ln._l; L.cl.textContent=r.col||'No Colour';
+    var L=ln._l; L.cl.textContent=r.col||'No Colour'; L.sw.style.background=potHex(r.col); L.sw.hidden=!r.col;
     FIELDS.forEach(function(f){ var v=r[f]||0; if(L[f]){ if(document.activeElement!==L[f]) L[f].value=(v===0&&f!=='total')?'':v; L[f].disabled=!ed; L[f].setAttribute('aria-label',POT_LBL[f]+' for '+r.name); } else L[f+'V'].textContent=(v===0&&f!=='total')?'–':fmtN(v); });
-    var b=bal(r); L.bal.textContent=fmtN(b); L.bal.className=b===0?'zero':'';
+    var b=bal(r); L.bal.textContent='Bal '+fmtN(b); L.bal.className='bch'+(b===0?' zero':'');
+    L.act.hidden=!ed;
     if(P.body.children[i]!==ln) P.body.insertBefore(ln,P.body.children[i]||null);
   });
   P.lines.forEach(function(ln,id){ if(!seen[id]){ ln.remove(); P.lines.delete(id); } });
   P.foot.textContent='';
-  if(ed){
-    sorted.forEach(function(r){ var row=mk('div','pb'); row.style.cssText='gap:6px;flex-wrap:wrap;align-items:center'; row.append(mk('span','pmeta',(r.col||'No Colour')+':'));
-      if(canWrite){ var xb=mk('button','edit','Transfer'); xb.type='button'; xb.addEventListener('click',function(){ openXfer(r._id); }); row.append(xb); }
-      if(isOwner){ var eb=mk('button','edit','Edit'); eb.type='button'; eb.addEventListener('click',function(){ openEdit('item',r._id); }); row.append(eb); }
-      P.foot.append(row); });
-    if(isOwner){ var ac=mk('button','edit','Add Colour'); ac.type='button'; ac.addEventListener('click',function(){ openPot(r0); }); P.foot.append(ac); }
-  }
+  if(ed&&isOwner){ var ac=mk('button','padd','+ Add Colour'); ac.type='button'; ac.addEventListener('click',function(){ openPot(r0); }); P.foot.append(ac); }
 }
 function renderRows(items,serial){
   var list=$('#list'), q=filter.trim().toLowerCase(), seen=new Set(), pos=0, potSeen=new Set(), gm={};
