@@ -702,7 +702,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 11:10 AM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 11:25 AM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -8891,7 +8891,7 @@ $('#cedSave').addEventListener('click', async function(){
   if(!v){ err.textContent='Enter a name.'; return; }
   var dp=catDup(v,cedId,np); if(dp){ err.textContent='"'+dp[1].n+'" already exists'+(dp[1].p?' under '+catMap[dp[1].p].n:' as a main category')+'.'; return; }
   var ch={n:v}; if((c.p||'')!==np){ ch.p=np||null; ch.o=(np?catSubs(np):catPrimaries()).length+1; }
-  var p={cats:{}}; p.cats[cedId]=ch, mvSubs=[];
+  var p={cats:{}}, mvSubs=[]; p.cats[cedId]=ch;
   if(np&&!c.p){ mvSubs=catSubs(cedId); var oo=catSubs(np).length+1; if(mvSubs.length){ for(var q=0;q<mvSubs.length;q++){ var sd=catDup(mvSubs[q][1].n,mvSubs[q][0],np); if(sd){ err.textContent='Sub-category "'+mvSubs[q][1].n+'" already exists under '+catMap[np].n+'.'; return; } } ch.o=oo; mvSubs.forEach(function(x,k){ p.cats[x[0]]={p:np,o:oo+1+k}; }); } }
   if(await saveSettings(p)){ c.n=v; if('p' in ch){ if(ch.p) c.p=ch.p; else delete c.p; c.o=ch.o; if(np) catOpen[np]=true; mvSubs.forEach(function(x,k){ x[1].p=np; x[1].o=ch.o+1+k; }); } $('#dlgCatEd').close(); catsRender(); renderAll(); toast('Category updated'); }
 });
