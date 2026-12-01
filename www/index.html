@@ -725,7 +725,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 6:05 PM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 7:30 PM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -2662,18 +2662,20 @@ function attData(path){
 }
 /* enhance a photo: trim blank margins, centre, enlarge, stretch contrast and sharpen so text reads clearly */
 /* analyse a small RGBA copy: strip edge bars, find background and the separate content bands */
+/* analyse a small RGBA copy: strip edge bars, find background and the separate content bands */
 function attPlan(d,sw,sh){
   function px(x,y){ var i=(y*sw+x)*4; return [d[i],d[i+1],d[i+2]]; }
   var qh={}, best=0, bgq='', i, x, y;
-  for(i=0;i<sw*sh;i++){ var o=i*4, kq=(d[o]>>4)+','+(d[o+1]>>4)+','+(d[o+2]>>4); qh[kq]=(qh[kq]||0)+1; }
+  var qs={};
+  for(i=0;i<sw*sh;i++){ var o=i*4, kq=(d[o]>>4)+','+(d[o+1]>>4)+','+(d[o+2]>>4); qh[kq]=(qh[kq]||0)+1; var sq=qs[kq]||(qs[kq]=[0,0,0]); sq[0]+=d[o]; sq[1]+=d[o+1]; sq[2]+=d[o+2]; }
   Object.keys(qh).forEach(function(k){ if(qh[k]>best){ best=qh[k]; bgq=k; } });
-  var bq=bgq.split(',').map(Number), bg=[bq[0]*16+8,bq[1]*16+8,bq[2]*16+8];
+  var bg=[0,1,2].map(function(c){ return Math.round(qs[bgq][c]/best); });
   function dist(p){ return Math.abs(p[0]-bg[0])+Math.abs(p[1]-bg[1])+Math.abs(p[2]-bg[2]); }
-  function lineStat(isCol,k){ var n=isCol?sh:sw, m=[0,0,0], v=0, p, j; for(j=0;j<n;j++){ p=isCol?px(k,j):px(j,k); m[0]+=p[0]; m[1]+=p[1]; m[2]+=p[2]; } m=m.map(function(z){ return z/n; }); for(j=0;j<n;j++){ p=isCol?px(k,j):px(j,k); v+=Math.abs(p[0]-m[0])+Math.abs(p[1]-m[1])+Math.abs(p[2]-m[2]); } return {m:m,sd:v/n/3,d:dist(m)}; }
-  function isBar(isCol,k){ var s=lineStat(isCol,k); return s.sd<22&&s.d>60; }
-  var L=0,R=sw-1,T=0,B=sh-1, maxx=Math.round(sw*0.12), maxy=Math.round(sh*0.12);
-  while(L<maxx&&isBar(true,L)) L++; while(sw-1-R<maxx&&isBar(true,R)) R--; while(T<maxy&&isBar(false,T)) T++; while(sh-1-B<maxy&&isBar(false,B)) B--;
-  L+=L?1:0; R-=(sw-1-R)?1:0; T+=T?1:0; B-=(sh-1-B)?1:0;
+  function lineInfo(isCol,k){ var n=isCol?sh:sw, r=[],g=[],bb=[], j, p; for(j=0;j<n;j++){ p=isCol?px(k,j):px(j,k); r.push(p[0]); g.push(p[1]); bb.push(p[2]); } var f=function(a){ return a.slice().sort(function(u,v){ return u-v; })[n>>1]; }, m=[f(r),f(g),f(bb)], ok=0; for(j=0;j<n;j++) if(Math.abs(r[j]-m[0])+Math.abs(g[j]-m[1])+Math.abs(bb[j]-m[2])<45) ok++; return {u:ok>=n*0.9,d:dist(m)}; }
+  function cutOf(isCol,fromEnd,maxn){ var last=-1, tot=isCol?sw:sh, k, s; for(k=0;k<maxn;k++){ s=lineInfo(isCol,fromEnd?tot-1-k:k); if(!s.u) break; if(s.d>12) last=k; } return last+1; }
+  var maxx=Math.round(sw*0.15), maxy=Math.round(sh*0.15);
+  var cl=cutOf(true,false,maxx), cr=cutOf(true,true,maxx), ct=cutOf(false,false,maxy), cb=cutOf(false,true,maxy);
+  var L=cl?cl+1:0, R=sw-1-(cr?cr+1:0), T=ct?ct+1:0, B=sh-1-(cb?cb+1:0);
   var thr=40, rowHas=[], colHas=[];
   for(y=T;y<=B;y++){ var c=0; for(x=L;x<=R;x++) if(dist(px(x,y))>thr) c++; rowHas[y]=c>=Math.max(1,(R-L+1)*0.004); }
   var bands=[], y0=-1, gap=0, minGap=Math.max(3,Math.round((B-T+1)*0.018));
