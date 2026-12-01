@@ -45,6 +45,7 @@
 .potcard .ptop{background:var(--accent); color:#fff; padding:10px 12px; display:flex; flex-direction:column; gap:6px}
 .potcard .ph{display:flex; justify-content:space-between; align-items:flex-start; gap:10px}
 .potcard .ph b{font-size:1.02rem; line-height:1.25; overflow-wrap:anywhere}
+.potcard .ppath{font-size:.82rem; font-weight:700; letter-spacing:.02em; background:rgba(255,255,255,.18); border-radius:8px; padding:3px 9px; align-self:flex-start; overflow-wrap:anywhere}
 .potcard .ptot{flex:0 0 auto; background:rgba(255,255,255,.2); border-radius:10px; padding:2px 10px; font-weight:800; white-space:nowrap}
 .potcard .rdim{color:#fff; margin:0; font-size:1rem; font-weight:600; gap:4px 10px}
 .potcard .rdim .du button{font-size:.8rem !important; padding:1px 9px !important}
@@ -705,7 +706,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 12:55 PM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 1:15 PM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -2487,7 +2488,7 @@ function potCardMake(){
   P.flip=function(){ var o=rowHidGet(); if(o[P.key]) delete o[P.key]; else o[P.key]=1; rowHidSet(o); P.apply(); };
   tg.addEventListener('click',P.flip); P.name.addEventListener('click',P.flip);
   hd.append(P.name); var r3=mk('div'); r3.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px'; P.eb=mk('button','pedit','Edit Pot'); P.eb.type='button'; P.eb.addEventListener('click',function(){ potEdOpen(P.members); }); r3.append(P.tot,P.eb,tg); P.r3=r3;
-  P.dim=mk('div','rdim'); P.dim.hidden=true; top.append(hd,P.dim,r3);
+  P.dim=mk('div','rdim'); P.dim.hidden=true; P.path=mk('div','ppath'); P.path.hidden=true; top.append(hd,P.path,P.dim,r3);
   var bd=mk('div','pbody'); P.pp=mk('div','pp'); P.pi={};
   [['cost','CP (Cost)'],['mcip','MCIP'],['sp','SP (Sales)']].forEach(function(d){
     if(!isOwner&&d[0]!=='sp') return; var l=mk('label',null,d[1]);
@@ -2521,7 +2522,7 @@ function potLineMake(id){
 }
 function potCardUpdate(el,members,n){
   var P=el._p, r0=members[0], ed=editable(); P.members=members; P.key='pot_'+(r0.nid||'1')+'_'+(r0.pg||r0.name); P.apply();
-  P.name.textContent=n+'. '+(r0.pn||r0.name);
+  P.name.textContent=n+'. '+(r0.pn||r0.name); var cpn=catName(r0.cat); P.path.textContent=cpn; P.path.hidden=!cpn;
   P.eb.hidden=!(isOwner&&ed);
   var tq=0, ta=0; members.forEach(function(r){ var b=Math.max(bal(r),0); tq+=b; ta+=b*(Number(r.sp)||0); });
   P.tot.textContent=fmtN(tq)+' pcs';
