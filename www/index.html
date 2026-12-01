@@ -702,7 +702,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 10:55 AM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 11:10 AM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -1409,7 +1409,7 @@ select:not([multiple]){pointer-events:none}
     <h2 id="cedHead">Edit Category</h2>
     <label class="f"><span>Name</span><input type="text" id="cedName" maxlength="40" autocomplete="off"></label>
     <label class="f" id="cedParL"><span>Under</span><select id="cedPar"></select></label>
-    <p class="pmeta" id="cedNote" hidden>This main category has sub-categories, so it cannot be moved under another category. Move or delete its sub-categories first.</p>
+    <p class="pmeta" id="cedNote" hidden></p>
     <div class="sline" style="display:flex;gap:8px"><button type="button" class="btn small" id="cedUp">Move up</button><button type="button" class="btn small" id="cedDown">Move down</button></div>
     <p class="pmeta" id="cedErr" style="color:var(--warn)"></p>
     <div class="actions"><button type="button" class="btn" id="cedCancel">Cancel</button><button type="button" class="btn primary" id="cedSave">Save</button></div>
@@ -8864,15 +8864,16 @@ $('#srcsAdd').addEventListener('click', async function(){
 $('#srcsClose').addEventListener('click', function(){ $('#dlgSrcs').close(); });
 $('#srcBtn').addEventListener('click', function(){ if(!isOwner) return; srcsRender(); var d=$('#dlgSrcs'); if(!d.open) d.showModal(); });
 
-var cedId='';
+var cedId='', cedHasSubs=false;
+function cedNoteUpd(){ var n=$('#cedNote'), np=$('#cedPar').value, k=catSubs(cedId).length; n.hidden=!(cedHasSubs&&np); if(!n.hidden) n.textContent='Its '+k+' sub-categor'+(k===1?'y':'ies')+' will move under the new category along with it, and the items stay assigned.'; }
 function catEdOpen(id){
   var c=catMap[id]; if(!c) return; cedId=id;
   $('#cedHead').textContent='Edit '+(c.p?'Sub-Category':'Category'); $('#cedName').value=c.n; $('#cedErr').textContent='';
   var par=$('#cedPar'), hasSubs=!c.p&&catSubs(id).length>0; par.textContent='';
   var o0=mk('option',null,'Nothing (main category)'); o0.value=''; par.append(o0);
   catPrimaries().forEach(function(x){ if(x[0]!==id){ var o=mk('option',null,x[1].n); o.value=x[0]; par.append(o); } });
-  par.value=c.p||''; par.disabled=hasSubs; $('#cedNote').hidden=!hasSubs;
-  pickify(par,'Under'); par._sync(); var pb=$('#cedParL .pickbtn'); if(pb) pb.disabled=hasSubs;
+  par.value=c.p||''; cedHasSubs=hasSubs; par.onchange=cedNoteUpd; cedNoteUpd();
+  pickify(par,'Under'); par._sync();
   var d=$('#dlgCatEd'); if(!d.open) d.showModal();
 }
 function catSibs(id){ var c=catMap[id]; return c.p?catSubs(c.p):catPrimaries(); }
@@ -8890,8 +8891,9 @@ $('#cedSave').addEventListener('click', async function(){
   if(!v){ err.textContent='Enter a name.'; return; }
   var dp=catDup(v,cedId,np); if(dp){ err.textContent='"'+dp[1].n+'" already exists'+(dp[1].p?' under '+catMap[dp[1].p].n:' as a main category')+'.'; return; }
   var ch={n:v}; if((c.p||'')!==np){ ch.p=np||null; ch.o=(np?catSubs(np):catPrimaries()).length+1; }
-  var p={cats:{}}; p.cats[cedId]=ch;
-  if(await saveSettings(p)){ c.n=v; if('p' in ch){ if(ch.p) c.p=ch.p; else delete c.p; c.o=ch.o; if(np) catOpen[np]=true; } $('#dlgCatEd').close(); catsRender(); renderAll(); toast('Category updated'); }
+  var p={cats:{}}; p.cats[cedId]=ch, mvSubs=[];
+  if(np&&!c.p){ mvSubs=catSubs(cedId); var oo=catSubs(np).length+1; if(mvSubs.length){ for(var q=0;q<mvSubs.length;q++){ var sd=catDup(mvSubs[q][1].n,mvSubs[q][0],np); if(sd){ err.textContent='Sub-category "'+mvSubs[q][1].n+'" already exists under '+catMap[np].n+'.'; return; } } ch.o=oo; mvSubs.forEach(function(x,k){ p.cats[x[0]]={p:np,o:oo+1+k}; }); } }
+  if(await saveSettings(p)){ c.n=v; if('p' in ch){ if(ch.p) c.p=ch.p; else delete c.p; c.o=ch.o; if(np) catOpen[np]=true; mvSubs.forEach(function(x,k){ x[1].p=np; x[1].o=ch.o+1+k; }); } $('#dlgCatEd').close(); catsRender(); renderAll(); toast('Category updated'); }
 });
 $('#catBtn').addEventListener('click', function(){ if(!isOwner) return; catsRender(); $('#catsNew').value=''; var d=$('#dlgCats'); if(!d.open) d.showModal(); });
 $('#catsClose').addEventListener('click', function(){ $('#dlgCats').close(); });
