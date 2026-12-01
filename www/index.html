@@ -713,7 +713,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 1:50 PM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 2:05 PM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -2539,7 +2539,7 @@ function potCardUpdate(el,members,n){
   var seen={}, sorted=members.slice().sort(function(a,b){ return (a.col||'').localeCompare(b.col||''); });
   sorted.forEach(function(r,i){
     var id=r._id; seen[id]=1; var ln=P.lines.get(id); if(!ln){ ln=potLineMake(id); P.lines.set(id,ln); }
-    var L=ln._l; L.cl.textContent=r.col||'No Colour'; L.sw.style.background=potHex(r.col); L.sw.hidden=!r.col;
+    var L=ln._l; L.cl.textContent=r.col||'No Colour'; L.sw.style.background=potHex(r.col); L.sw.hidden=!r.col; var ph=potHex(r.col); ln.style.background=ph==='transparent'?'':'color-mix(in srgb,'+ph+' 30%,var(--card))'; ln.style.borderColor=ph==='transparent'?'':'color-mix(in srgb,'+ph+' 55%,var(--line))';
     FIELDS.forEach(function(f){ var v=r[f]||0; if(L[f]){ if(document.activeElement!==L[f]) L[f].value=(v===0&&f!=='total')?'':v; L[f].disabled=!ed; L[f].setAttribute('aria-label',POT_LBL[f]+' for '+r.name); } else L[f+'V'].textContent=(v===0&&f!=='total')?'–':fmtN(v); });
     var b=bal(r); L.bal.textContent='Bal '+fmtN(b); L.bal.className='bch'+(b===0?' zero':'');
     L.act.hidden=!ed;
