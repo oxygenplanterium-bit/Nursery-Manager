@@ -702,7 +702,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 12:05 PM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 12:40 PM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -1411,7 +1411,7 @@ select:not([multiple]){pointer-events:none}
     <label class="f" id="cedParL"><span>Under</span><select id="cedPar"></select></label>
     <p class="pmeta" id="cedNote" hidden></p>
     <div class="sline" style="display:flex;gap:8px"><button type="button" class="btn small" id="cedUp">Move up</button><button type="button" class="btn small" id="cedDown">Move down</button></div>
-    <div id="cedCopy" hidden style="margin:10px 0"><span style="display:block;font-weight:700;margin-bottom:6px">Copy Its Sub-Categories To</span><div id="cedCopyList" style="display:flex;flex-direction:column;gap:6px"></div><button type="button" class="btn small" id="cedCopyBtn" style="margin-top:8px">Copy Sub-Categories</button><p class="pmeta">Adds the same sub-categories under each ticked category. Names already there are skipped.</p></div>
+    <div id="cedCopy" hidden style="margin:10px 0"><span style="display:block;font-weight:700;margin-bottom:6px">Copy Its Sub-Categories To (With Everything Under Them)</span><div id="cedCopyList" style="display:flex;flex-direction:column;gap:6px"></div><button type="button" class="btn small" id="cedCopyBtn" style="margin-top:8px">Copy Sub-Categories</button><p class="pmeta">Adds the same sub-categories, and the ones under them, below each ticked category. Names already there are skipped.</p></div>
     <p class="pmeta" id="cedErr" style="color:var(--warn)"></p>
     <div class="actions"><button type="button" class="btn" id="cedCancel">Cancel</button><button type="button" class="btn primary" id="cedSave">Save</button></div>
   </div>
@@ -6042,18 +6042,21 @@ function openPick(sel,title,done){
     parent.append(b); return b; };
   if(sel.dataset.cat){
     var opts=Array.prototype.slice.call(sel.options);
+    var catPickNode=function(o,host,dep){
+      var subs=opts.filter(function(x){ var cx=catMap[x.value]; return cx&&cx.p===o.value; }), lab=dep?catMap[o.value].n:o.textContent;
+      if(!subs.length||sel.dataset.primOnly){ var g0=mk('div','pgrp'); optBtn(o,lab,g0); host.append(g0); return; }
+      var g=mk('div','pgrp'), row=mk('div','prow'), ar=mk('button','parr','\u25b8'), sb=mk('div','psubs');
+      optBtn(o,lab,row); ar.type='button'; row.append(ar); g.append(row,sb);
+      subs.forEach(function(x){ catPickNode(x,sb,dep+1); });
+      var open=function chk(id){ return catSubs(id).some(function(x){ return x[0]===sel.value||chk(x[0]); }); }(o.value);
+      var setOpen=function(v){ sb.hidden=!v; ar.textContent=v?'\u25be':'\u25b8'; ar.setAttribute('aria-expanded',v?'true':'false'); ar.setAttribute('aria-label',(v?'Hide':'Show')+' sub-categories of '+o.textContent); };
+      ar.addEventListener('click', function(){ setOpen(sb.hidden); }); setOpen(open); host.append(g);
+    };
     opts.forEach(function(o){
       var c=catMap[o.value];
       if(!c){ optBtn(o,o.textContent,box); return; }
       if(c.p) return;
-      var subs=opts.filter(function(x){ var cx=catMap[x.value]; return cx&&cx.p===o.value; });
-      if(!subs.length||sel.dataset.primOnly){ var g0=mk('div','pgrp'); optBtn(o,o.textContent,g0); box.append(g0); return; }
-      var g=mk('div','pgrp'), row=mk('div','prow'), ar=mk('button','parr','\u25b8'), sb=mk('div','psubs');
-      optBtn(o,o.textContent,row); ar.type='button'; row.append(ar); g.append(row,sb);
-      subs.forEach(function(x){ optBtn(x,catMap[x.value].n,sb); });
-      var open=subs.some(function(x){ return x.value===sel.value; });
-      var setOpen=function(v){ sb.hidden=!v; ar.textContent=v?'\u25be':'\u25b8'; ar.setAttribute('aria-expanded',v?'true':'false'); ar.setAttribute('aria-label',(v?'Hide':'Show')+' sub-categories of '+o.textContent); };
-      ar.addEventListener('click', function(){ setOpen(sb.hidden); }); setOpen(open); box.append(g);
+      catPickNode(o,box,0);
     });
   } else Array.prototype.forEach.call(sel.options,function(o){ optBtn(o,o.textContent,box); });
   if(!box.children.length) box.append(mk('p','pmeta','Nothing to choose from yet.'));
@@ -8624,7 +8627,7 @@ function grpData(by){
     var r=it[1];
     if(by==='src'){ put(SRC_NAME[r.src]||'Source not set',r); }
     else if(by==='tag'){ if(r.tags&&r.tags.length) r.tags.forEach(function(t){ put(t,r); }); else put('No tags',r); }
-    else{ var c=catMap[r.cat], nm=catName(r.cat); if(by==='main'&&c&&c.p) nm=catName(c.p); put(nm||'No category',r); }
+    else{ var c=catMap[r.cat], nm=catName(r.cat); if(by==='main'&&c&&c.p) nm=catName(catRoot(r.cat)); put(nm||'No category',r); }
   });
   var rows=order.map(function(k){ return g[k]; }).sort(function(a,b){ return a.n.localeCompare(b.n); });
   var tot={n:'Total',items:items.length,total:0,bal:0,val:0,cost:0}; items.forEach(function(it){ var r=it[1], b=bal(r); tot.total+=r.total||0; tot.bal+=b; tot.val+=b*(Number(r.sp)||0); tot.cost+=b*(Number(r.cost)||0); });
@@ -8751,16 +8754,18 @@ function catDup(name,exceptId,parentId){ var k=String(name||'').trim().replace(/
 function catAll(){ return Object.keys(catMap||{}).filter(function(id){ return catMap[id]&&catMap[id].n; }).map(function(id){ return [id,catMap[id]]; }); }
 function catPrimaries(){ return catAll().filter(function(c){ return !c[1].p; }).sort(catSort); }
 function catSubs(pid){ return catAll().filter(function(c){ return c[1].p===pid; }).sort(catSort); }
-function catList(){ var out=[]; catPrimaries().forEach(function(c){ out.push(c); catSubs(c[0]).forEach(function(x){ out.push(x); }); }); return out; }
+function catList(){ var out=[]; function walk(pid,d){ if(d>8) return; catSubs(pid).forEach(function(c){ out.push(c); walk(c[0],d+1); }); } catPrimaries().forEach(function(c){ out.push(c); walk(c[0],1); }); return out; }
+function catDesc(id){ var out=[]; function walk(pid,d){ if(d>8) return; catSubs(pid).forEach(function(c){ out.push(c); walk(c[0],d+1); }); } walk(id,0); return out; }
+function catDepth(id){ var d=0, c=catMap[id]; while(c&&c.p&&d<9){ d++; c=catMap[c.p]; } return d; }
+function catRoot(id){ var c=catMap[id], k=id, g=0; while(c&&c.p&&catMap[c.p]&&g<9){ k=c.p; c=catMap[k]; g++; } return k; }
 function catName(id){
-  var c=id&&catMap&&catMap[id]; if(!c||!c.n) return '';
-  if(c.p){ var pp=catMap[c.p]; if(!pp||!pp.n) return ''; return pp.n+' \u203a '+c.n; }
-  return c.n;
+  var c=id&&catMap&&catMap[id]; if(!c||!c.n) return ''; var parts=[c.n], g=0;
+  while(c.p&&g<9){ var pp=catMap[c.p]; if(!pp||!pp.n) return ''; parts.unshift(pp.n); c=pp; g++; }
+  return parts.join(' \u203a ');
 }
 function catMatch(r){
   if(!catFilter) return true; if(catFilter==='-') return !catName(r.cat);
-  if(r.cat===catFilter) return !!catName(r.cat);
-  var c=catMap[r.cat]; return !!(c&&c.p===catFilter&&catName(r.cat));
+  if(!catName(r.cat)) return false; var k=r.cat, g=0; while(k&&g<10){ if(k===catFilter) return true; var c=catMap[k]; k=c&&c.p; g++; } return false;
 }
 function pickify(sel,title){
   if(sel._sync) return; sel.style.display='none';
@@ -8789,9 +8794,9 @@ function catsRender(){
   var box=$('#catsList'); box.textContent='';
   var prim=catPrimaries(); if(!prim.length) box.append(mk('p','pmeta','No categories yet.'));
   var curGrp=null;
-  function line(c,sub,parent,hasSubs){
-    var row=mk('div','sline'), inp=document.createElement('input'), del=mk('button','delx'), dt=null;
-    row.style.cssText='display:flex;gap:8px;align-items:center'+(sub?';margin-left:20px':'');
+  function line(c,depth,hasSubs){
+    var sub=depth>0, row=mk('div','sline'), inp=document.createElement('input'), del=mk('button','delx'), dt=null;
+    row.style.cssText='display:flex;gap:8px;align-items:center'+';margin-left:'+(Math.min(depth,4)*16)+'px';
     inp.type='text'; inp.maxLength=40; inp.value=c[1].n; inp.style.cssText='flex:1;min-width:0;min-height:48px;background:'+(sub?'color-mix(in srgb,#a0724a 26%,var(--card))':'color-mix(in srgb,#4caf50 24%,var(--card))'); inp.setAttribute('aria-label',sub?'Sub-category name':'Category name'); inp.readOnly=true; inp.style.cursor='pointer'; var eb=mk('button','btn small','Edit'); eb.type='button'; eb.style.cssText='flex:0 0 auto;min-height:44px'; eb.setAttribute('aria-label','Edit '+c[1].n); var openEd=function(){ catEdOpen(c[0]); }; eb.addEventListener('click', openEd); inp.addEventListener('click', openEd);
     inp.addEventListener('change', async function(){ var v=inp.value.trim().replace(/\s+/g,' '); if(!v){ inp.value=c[1].n; return; } var dp=catDup(v,c[0],c[1].p); if(dp){ toast('"'+dp[1].n+'" already exists'+(dp[1].p?' under '+catMap[dp[1].p].n:' as a main category')+'.',4000); inp.value=c[1].n; return; } var p={cats:{}}; p.cats[c[0]]={n:v}; if(await saveSettings(p)){ catMap[c[0]].n=v; renderAll(); catsRender(); } });
     del.type='button'; del.setAttribute('aria-label','Delete '+c[1].n); del.style.cssText='min-width:44px;min-height:44px;justify-content:center'; del.innerHTML=CAT_BIN+'<span class="delt" hidden>Tap again</span>';
@@ -8800,11 +8805,11 @@ function catsRender(){
       if(!del.classList.contains('on')){ del.classList.add('on'); t.hidden=false; dt=setTimeout(function(){ del.classList.remove('on'); t.hidden=true; },4000); return; }
       clearTimeout(dt);
       (async function(){
-        var p={cats:{}}; p.cats[c[0]]=null; if(!sub) catSubs(c[0]).forEach(function(x){ p.cats[x[0]]=null; });
+        var p={cats:{}}; p.cats[c[0]]=null; catDesc(c[0]).forEach(function(x){ p.cats[x[0]]=null; });
         if(await saveSettings(p)){ Object.keys(p.cats).forEach(function(k){ delete catMap[k]; }); catsRender(); renderAll(); toast('Category deleted'); }
       })();
     });
-    if(!sub&&hasSubs){
+    if(hasSubs){
       var ar=mk('button','parr catar',catOpen[c[0]]?'\u25be':'\u25b8'); ar.type='button'; ar.style.cssText='flex:0 0 56px';
       ar.setAttribute('aria-expanded',catOpen[c[0]]?'true':'false'); ar.setAttribute('aria-label',(catOpen[c[0]]?'Hide':'Show')+' sub-categories of '+c[1].n);
       ar.addEventListener('click', function(){ catOpen[c[0]]=!catOpen[c[0]]; catsRender(); });
@@ -8812,11 +8817,12 @@ function catsRender(){
     } else row.append(inp,eb,del);
     (curGrp||box).append(row);
   }
-  prim.forEach(function(c){ var subs=catSubs(c[0]); curGrp=mk('div','cgrp'); box.append(curGrp); line(c,false,null,subs.length>0); if(catOpen[c[0]]) subs.forEach(function(x){ line(x,true,c[0],false); }); });
+  function walkLines(c,d){ var subs=catSubs(c[0]); line(c,d,subs.length>0); if(catOpen[c[0]]) subs.forEach(function(x){ walkLines(x,d+1); }); }
+  prim.forEach(function(c){ curGrp=mk('div','cgrp'); box.append(curGrp); walkLines(c,0); });
   var ps=$('#catsParent'), cur=ps.value; ps.textContent='';
   var o0=mk('option',null,'Nothing (main category)'); o0.value=''; ps.append(o0);
-  prim.forEach(function(c){ var o=mk('option',null,c[1].n); o.value=c[0]; ps.append(o); });
-  ps.value=catMap[cur]&&!catMap[cur].p?cur:''; pickify(ps,'Add under'); ps._sync();
+  catList().forEach(function(c){ if(catDepth(c[0])>=5) return; var o=mk('option',null,catName(c[0])); o.value=c[0]; ps.append(o); });
+  ps.value=catMap[cur]?cur:''; pickify(ps,'Add under'); ps._sync();
 }
 var sedId='';
 function srcUse(id){ var n=0; ((day&&day.rows)?Object.keys(day.rows):[]).forEach(function(k){ if(day.rows[k]&&day.rows[k].src===id&&!day.rows[k].removed) n++; }); Object.keys(batData.b||{}).forEach(function(k){ var x=batData.b[k]; if(x&&(x.src||'C')===id) n++; }); return n; }
@@ -8865,17 +8871,17 @@ $('#srcsAdd').addEventListener('click', async function(){
 $('#srcsClose').addEventListener('click', function(){ $('#dlgSrcs').close(); });
 $('#srcBtn').addEventListener('click', function(){ if(!isOwner) return; srcsRender(); var d=$('#dlgSrcs'); if(!d.open) d.showModal(); });
 
-var cedId='', cedHasSubs=false;
-function cedNoteUpd(){ var n=$('#cedNote'), np=$('#cedPar').value, k=catSubs(cedId).length; n.hidden=!(cedHasSubs&&np); if(!n.hidden) n.textContent='Its '+k+' sub-categor'+(k===1?'y':'ies')+' will move under the new category along with it, and the items stay assigned. A sub-category with the same name as one already there is merged into it.'; }
+var cedId='';
 function catEdOpen(id){
   var c=catMap[id]; if(!c) return; cedId=id;
   $('#cedHead').textContent='Edit '+(c.p?'Sub-Category':'Category'); $('#cedName').value=c.n; $('#cedErr').textContent='';
-  var par=$('#cedPar'), hasSubs=!c.p&&catSubs(id).length>0; par.textContent='';
-  var o0=mk('option',null,'Nothing (main category)'); o0.value=''; par.append(o0);
-  catPrimaries().forEach(function(x){ if(x[0]!==id){ var o=mk('option',null,x[1].n); o.value=x[0]; par.append(o); } });
-  var cp=$('#cedCopy'), cl=$('#cedCopyList'); cl.textContent=''; cp.hidden=!hasSubs; if(hasSubs) catPrimaries().forEach(function(x){ if(x[0]===id) return; var lb=mk('label'); lb.style.cssText='display:flex;align-items:center;gap:10px;min-height:40px'; var ck=document.createElement('input'); ck.type='checkbox'; ck.value=x[0]; ck.style.cssText='width:22px;height:22px'; lb.append(ck,mk('span',null,x[1].n)); cl.append(lb); });
-  par.value=c.p||''; cedHasSubs=hasSubs; par.onchange=cedNoteUpd; cedNoteUpd();
-  pickify(par,'Under'); par._sync();
+  var par=$('#cedPar'), ds={}; catDesc(id).forEach(function(x){ ds[x[0]]=1; }); par.textContent=''; $('#cedNote').hidden=true;
+  var o0=mk('option',null,'Nothing (Main Category)'); o0.value=''; par.append(o0);
+  catList().forEach(function(x){ if(x[0]===id||ds[x[0]]||catDepth(x[0])>=5) return; var o=mk('option',null,catName(x[0])); o.value=x[0]; par.append(o); });
+  var hasSubs=catSubs(id).length>0, cp=$('#cedCopy'), cl=$('#cedCopyList'); cl.textContent=''; cp.hidden=!hasSubs;
+  if(hasSubs) catList().forEach(function(x){ if(x[0]===id||ds[x[0]]) return; var lb=mk('label'); lb.style.cssText='display:flex;align-items:center;gap:10px;min-height:40px'; var ck=document.createElement('input'); ck.type='checkbox'; ck.value=x[0]; ck.style.cssText='width:22px;height:22px;flex:0 0 auto'; lb.append(ck,mk('span',null,catName(x[0]))); cl.append(lb); });
+  par.value=c.p||''; if(!par.value) par.value='';
+  if(par._sync) par._sync(); else pickify(par,'Under'); par._sync();
   var d=$('#dlgCatEd'); if(!d.open) d.showModal();
 }
 function catSibs(id){ var c=catMap[id]; return c.p?catSubs(c.p):catPrimaries(); }
@@ -8887,10 +8893,11 @@ async function catMove(dir){
 $('#cedUp').addEventListener('click', function(){ catMove(-1); });
 $('#cedDown').addEventListener('click', function(){ catMove(1); });
 $('#cedCopyBtn').addEventListener('click', async function(){
-  var src=catSubs(cedId), tg=Array.prototype.filter.call($('#cedCopyList').querySelectorAll('input'),function(i){ return i.checked; }).map(function(i){ return i.value; }), err=$('#cedErr'); err.textContent='';
+  var tg=Array.prototype.filter.call($('#cedCopyList').querySelectorAll('input'),function(i){ return i.checked; }).map(function(i){ return i.value; }), err=$('#cedErr'); err.textContent='';
   if(!tg.length){ err.textContent='Tick at least one category to copy to.'; return; }
   var p={cats:{}}, n=0, add=[];
-  tg.forEach(function(t){ var o=catSubs(t).length; src.forEach(function(x){ if(catDup(x[1].n,'',t)) return; var id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)+n; n++; o++; p.cats[id]={n:x[1].n,p:t,o:o}; add.push(id); }); });
+  function cp(srcId,tid,isNew){ var o=isNew?0:catSubs(tid).length; catSubs(srcId).forEach(function(x){ var ex=isNew?null:catDup(x[1].n,'',tid), nid; if(ex){ nid=ex[0]; cp(x[0],nid,false); return; } nid='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)+n; n++; o++; p.cats[nid]={n:x[1].n,p:tid,o:o}; add.push(nid); cp(x[0],nid,true); }); }
+  tg.forEach(function(t){ cp(cedId,t,false); });
   if(!n){ err.textContent='All of those categories already have these sub-categories.'; return; }
   if(await saveSettings(p)){ add.forEach(function(id){ catMap[id]=p.cats[id]; }); tg.forEach(function(t){ catOpen[t]=true; }); $('#dlgCatEd').close(); catsRender(); renderAll(); toast(n+' sub-categories added'); }
 });
@@ -8901,10 +8908,8 @@ $('#cedSave').addEventListener('click', async function(){
   if(!v){ err.textContent='Enter a name.'; return; }
   var dp=catDup(v,cedId,np); if(dp){ err.textContent='"'+dp[1].n+'" already exists'+(dp[1].p?' under '+catMap[dp[1].p].n:' as a main category')+'.'; return; }
   var ch={n:v}; if((c.p||'')!==np){ ch.p=np||null; ch.o=(np?catSubs(np):catPrimaries()).length+1; }
-  var p={cats:{}}, mvSubs=[], merges=[]; p.cats[cedId]=ch;
-  if(np&&!c.p){ mvSubs=catSubs(cedId); var oo=catSubs(np).length+1, keep=[]; mvSubs.forEach(function(x){ var sd=catDup(x[1].n,x[0],np); if(sd){ merges.push([x[0],sd[0]]); p.cats[x[0]]=null; } else keep.push(x); }); mvSubs=keep; ch.o=oo; mvSubs.forEach(function(x,k){ p.cats[x[0]]={p:np,o:oo+1+k}; }); }
-  if(merges.length){ var rw=(day&&day.rows)||{}, rp={rows:{}}, any=false; Object.keys(rw).forEach(function(i){ var rr=rw[i]; merges.forEach(function(m){ if(rr&&rr.cat===m[0]){ rp.rows[i]={cat:m[1]}; any=true; } }); }); if(any&&!(await save(rp))){ err.textContent='Could not move the items. Try again.'; return; } }
-  if(await saveSettings(p)){ c.n=v; if('p' in ch){ if(ch.p) c.p=ch.p; else delete c.p; c.o=ch.o; if(np) catOpen[np]=true; mvSubs.forEach(function(x,k){ x[1].p=np; x[1].o=ch.o+1+k; }); merges.forEach(function(m){ delete catMap[m[0]]; }); } $('#dlgCatEd').close(); catsRender(); renderAll(); toast('Category updated'); }
+  var p={cats:{}}; p.cats[cedId]=ch;
+  if(await saveSettings(p)){ c.n=v; if('p' in ch){ if(ch.p) c.p=ch.p; else delete c.p; c.o=ch.o; if(np){ var k=np,g=0; while(k&&g<9){ catOpen[k]=true; k=catMap[k]&&catMap[k].p; g++; } } } $('#dlgCatEd').close(); catsRender(); renderAll(); toast('Category updated'); }
 });
 $('#catBtn').addEventListener('click', function(){ if(!isOwner) return; catsRender(); $('#catsNew').value=''; var d=$('#dlgCats'); if(!d.open) d.showModal(); });
 $('#catsClose').addEventListener('click', function(){ $('#dlgCats').close(); });
