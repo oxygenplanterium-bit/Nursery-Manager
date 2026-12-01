@@ -524,6 +524,9 @@ html,body{max-width:100%; overflow-x:hidden; overflow-x:clip}
 .psubs[hidden]{display:none}
 .pickopt.pmain:not([aria-pressed="true"]){background:color-mix(in srgb,#4caf50 24%,var(--card))}
 .pickopt.psub:not([aria-pressed="true"]){background:color-mix(in srgb,#a0724a 26%,var(--card))}
+.pickopt.pd2:not([aria-pressed="true"]){background:color-mix(in srgb,#2f80c0 24%,var(--card))}
+.pickopt.pd3:not([aria-pressed="true"]){background:color-mix(in srgb,#8e5bb5 24%,var(--card))}
+.pickopt.pd4:not([aria-pressed="true"]){background:color-mix(in srgb,#d98a1f 26%,var(--card))}
 .rcat{font-size:.72rem; font-weight:600; color:var(--accent); margin-top:2px}
 .rsw{position:relative; width:34px; height:20px; padding:0; border-radius:20px; border:1.5px solid #fff; background:var(--line); cursor:pointer; flex:0 0 auto; vertical-align:middle; transition:background .15s}
 .rsw .rswk{position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.35); transition:transform .15s}
@@ -702,7 +705,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 12:40 PM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 12:55 PM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -6026,7 +6029,7 @@ function openAcc(k,eid){
 }
 function openPick(sel,title,done){
   var box=$('#pickList'); box.textContent=''; $('#pickHead').textContent=title;
-  var optBtn=function(o,label,parent){ var b=mk('button','pickopt',label); b.type='button'; b.dataset.full=o.textContent; var cc=sel.dataset.cat&&catMap[o.value]; if(cc) b.classList.add(cc.p?'psub':'pmain'); if(o.value===sel.value) b.setAttribute('aria-pressed','true'); b.addEventListener('click', function(){ sel.value=o.value; $('#dlgPick').close(); sel.dispatchEvent(new Event('change',{bubbles:true})); if(done) done(); });
+  var optBtn=function(o,label,parent){ var b=mk('button','pickopt',label); b.type='button'; b.dataset.full=o.textContent; var cc=sel.dataset.cat&&catMap[o.value]; if(cc){ b.classList.add(cc.p?'psub':'pmain'); var dd=catDepth(o.value); if(dd>=2) b.classList.add('pd'+Math.min(dd,4)); } if(o.value===sel.value) b.setAttribute('aria-pressed','true'); b.addEventListener('click', function(){ sel.value=o.value; $('#dlgPick').close(); sel.dispatchEvent(new Event('change',{bubbles:true})); if(done) done(); });
     if(sel.id==='srcSel'&&isOwner&&srcMap[o.value]){
       var sr=mk('div','prow trow'), se=mk('button','btn small','Edit'), sd=mk('button','btn small danger','Delete'); se.type=sd.type='button'; se.style.flex=sd.style.flex='0 0 auto';
       se.addEventListener('click', function(){ $('#dlgPick').close(); srcEdOpen(o.value); });
@@ -8789,7 +8792,7 @@ function catSync(){
 }
 $('#catSel').addEventListener('change', function(){ catFilter=this.value; renderAll(); });
 $('#addCat').addEventListener('change', function(){ $('#addCatErr').hidden=true; var b=$('#addCatL .pickbtn'); if(b) b.style.borderColor=''; });
-var catOpen={}, CAT_BIN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg>';
+var CAT_COL=['#4caf50','#a0724a','#2f80c0','#8e5bb5','#d98a1f'], catOpen={}, CAT_BIN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg>';
 function catsRender(){
   var box=$('#catsList'); box.textContent='';
   var prim=catPrimaries(); if(!prim.length) box.append(mk('p','pmeta','No categories yet.'));
@@ -8797,7 +8800,7 @@ function catsRender(){
   function line(c,depth,hasSubs){
     var sub=depth>0, row=mk('div','sline'), inp=document.createElement('input'), del=mk('button','delx'), dt=null;
     row.style.cssText='display:flex;gap:8px;align-items:center'+';margin-left:'+(Math.min(depth,4)*16)+'px';
-    inp.type='text'; inp.maxLength=40; inp.value=c[1].n; inp.style.cssText='flex:1;min-width:0;min-height:48px;background:'+(sub?'color-mix(in srgb,#a0724a 26%,var(--card))':'color-mix(in srgb,#4caf50 24%,var(--card))'); inp.setAttribute('aria-label',sub?'Sub-category name':'Category name'); inp.readOnly=true; inp.style.cursor='pointer'; var eb=mk('button','btn small','Edit'); eb.type='button'; eb.style.cssText='flex:0 0 auto;min-height:44px'; eb.setAttribute('aria-label','Edit '+c[1].n); var openEd=function(){ catEdOpen(c[0]); }; eb.addEventListener('click', openEd); inp.addEventListener('click', openEd);
+    inp.type='text'; inp.maxLength=40; inp.value=c[1].n; inp.style.cssText='flex:1;min-width:0;min-height:48px;background:color-mix(in srgb,'+CAT_COL[Math.min(depth,4)]+' 26%,var(--card))'; inp.setAttribute('aria-label',sub?'Sub-category name':'Category name'); inp.readOnly=true; inp.style.cursor='pointer'; var eb=mk('button','btn small','Edit'); eb.type='button'; eb.style.cssText='flex:0 0 auto;min-height:44px'; eb.setAttribute('aria-label','Edit '+c[1].n); var openEd=function(){ catEdOpen(c[0]); }; eb.addEventListener('click', openEd); inp.addEventListener('click', openEd);
     inp.addEventListener('change', async function(){ var v=inp.value.trim().replace(/\s+/g,' '); if(!v){ inp.value=c[1].n; return; } var dp=catDup(v,c[0],c[1].p); if(dp){ toast('"'+dp[1].n+'" already exists'+(dp[1].p?' under '+catMap[dp[1].p].n:' as a main category')+'.',4000); inp.value=c[1].n; return; } var p={cats:{}}; p.cats[c[0]]={n:v}; if(await saveSettings(p)){ catMap[c[0]].n=v; renderAll(); catsRender(); } });
     del.type='button'; del.setAttribute('aria-label','Delete '+c[1].n); del.style.cssText='min-width:44px;min-height:44px;justify-content:center'; del.innerHTML=CAT_BIN+'<span class="delt" hidden>Tap again</span>';
     del.addEventListener('click', function(){
@@ -8810,7 +8813,7 @@ function catsRender(){
       })();
     });
     if(hasSubs){
-      var ar=mk('button','parr catar',catOpen[c[0]]?'\u25be':'\u25b8'); ar.type='button'; ar.style.cssText='flex:0 0 56px';
+      var ar=mk('button','parr catar',catOpen[c[0]]?'\u25be':'\u25b8'); ar.type='button'; ar.style.cssText='flex:0 0 56px;background:color-mix(in srgb,'+CAT_COL[Math.min(depth+1,4)]+' 55%,var(--card))';
       ar.setAttribute('aria-expanded',catOpen[c[0]]?'true':'false'); ar.setAttribute('aria-label',(catOpen[c[0]]?'Hide':'Show')+' sub-categories of '+c[1].n);
       ar.addEventListener('click', function(){ catOpen[c[0]]=!catOpen[c[0]]; catsRender(); });
       row.append(inp,ar,eb,del);
