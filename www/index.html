@@ -46,6 +46,8 @@
 .potcard .ph{display:flex; justify-content:space-between; align-items:flex-start; gap:10px}
 .potcard .ph b{font-size:1.02rem; line-height:1.25; overflow-wrap:anywhere}
 .potcard .ppath{font-size:.82rem; font-weight:700; letter-spacing:.02em; background:rgba(255,255,255,.18); border-radius:8px; padding:3px 9px; align-self:flex-start; overflow-wrap:anywhere}
+.pothead{margin:14px 2px 8px; padding:8px 12px; border-radius:10px; background:color-mix(in srgb,#a0724a 22%,var(--card)); border-left:6px solid #a0724a; font-weight:800; font-size:.95rem; overflow-wrap:anywhere}
+.pothead[hidden]{display:none}
 .potcard .ptot{flex:0 0 auto; background:rgba(255,255,255,.2); border-radius:10px; padding:2px 10px; font-weight:800; white-space:nowrap}
 .potcard .rdim{color:#fff; margin:0; font-size:1rem; font-weight:600; gap:4px 10px}
 .potcard .rdim .du button{font-size:.8rem !important; padding:1px 9px !important}
@@ -706,7 +708,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 1:15 PM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 1:35 PM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -2545,10 +2547,17 @@ function potCardUpdate(el,members,n){
 function renderRows(items,serial){
   var list=$('#list'), q=filter.trim().toLowerCase(), seen=new Set(), pos=0, potSeen=new Set(), gm={}, cn=0;
   items.forEach(function(it){ var r=it[1]; if(r.pot&&r.pg){ var k=(r.nid||'1')+'|'+r.pg; (gm[k]=gm[k]||[]).push(Object.assign({_id:it[0]},r)); } });
-  items.forEach(function(it,i){
+  var firstPot={}, plain=[], potIt=[];
+  items.forEach(function(it){ var r=it[1]; if(r.pot&&r.pg){ var k=(r.nid||'1')+'|'+r.pg; if(!firstPot[k]){ firstPot[k]=1; potIt.push(it); } } else plain.push(it); });
+  potIt=potIt.map(function(it,i){ return [it,i,catName(it[1].cat)]; }).sort(function(a,b){ if(!a[2]!==!b[2]) return a[2]?-1:1; return a[2].localeCompare(b[2])||a[1]-b[1]; });
+  var ordered=plain.concat(potIt.map(function(x){ return x[0]; })), potHead={}; potIt.forEach(function(x){ potHead[x[0][0]]=x[2]||'No category'; });
+  var lastHead=null, heads=new Map(); if(!window._potHeads) window._potHeads=new Map();
+  ordered.forEach(function(it,i){
     var id=it[0], r=it[1];
     if(r.pot&&r.pg){
       var k=(r.nid||'1')+'|'+r.pg; if(potSeen.has(k)) return; potSeen.add(k);
+      var hn=potHead[id];
+      if(hn!==lastHead){ lastHead=hn; var he=window._potHeads.get(hn); if(!he){ he=mk('div','pothead'); he.textContent=hn; window._potHeads.set(hn,he); } heads.set(hn,he); if(list.children[pos]!==he) list.insertBefore(he, list.children[pos]||null); pos++; }
       var el=potEls.get(k); if(!el){ el=potCardMake(); potEls.set(k,el); }
       var ms=gm[k]; potCardUpdate(el,ms,++cn); el.dataset.id=ms[0]._id;
       el.hidden=!ms.some(function(m){ return (!q||(m.name||'').toLowerCase().indexOf(q)!==-1)&&rowMatch(m); });
@@ -2564,6 +2573,8 @@ function renderRows(items,serial){
   });
   rowEls.forEach(function(el,id){ if(!seen.has(id)){ el.remove(); rowEls.delete(id); } });
   potEls.forEach(function(el,k){ if(!potSeen.has(k)){ el.remove(); potEls.delete(k); } });
+  window._potHeads.forEach(function(he,hn){ if(!heads.has(hn)){ he.remove(); window._potHeads.delete(hn); } });
+  (function(){ var cur=null, any=false; Array.prototype.forEach.call(list.children,function(el){ if(el.classList.contains('pothead')){ if(cur) cur.hidden=!any; cur=el; any=false; } else if(el.dataset&&el.dataset.id){ if(!el.hidden) any=true; if(!el.classList.contains('potcard')&&cur){ cur.hidden=!any; cur=null; } } }); if(cur) cur.hidden=!any; })();
   var vis=0; Array.prototype.forEach.call(list.children,function(el){ if(!el.dataset||!el.dataset.id) return; if(el.hidden){ el.classList.remove('alt0','alt1'); return; } el.classList.toggle('alt0',vis%2===0); el.classList.toggle('alt1',vis%2===1); vis++; });
 }
 var totalsBuilt=null;
