@@ -702,7 +702,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 10:35 AM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 10:55 AM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -1447,6 +1447,23 @@ select:not([multiple]){pointer-events:none}
     <p class="pmeta">The new name is applied to every colour of this pot. Each colour keeps its colour at the end of the name, for example "Pot Name - Beige".</p>
     <p id="pedErr" style="color:var(--warn);min-height:1.2em"></p>
     <div class="actions"><button type="button" class="btn" id="pedCancel">Cancel</button><button class="btn primary" type="submit">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgPotBulk">
+  <form id="fPotBulk">
+    <h2 id="pbHead">Add Many Pots</h2>
+    <p class="pmeta">One pot per line: the name, a comma, then the opening quantity. A line with no quantity starts at 0. You can add the colours, dimensions and prices to each pot afterwards.</p>
+    <input type="file" id="pbFile" accept=".csv,.xlsx,.xls,text/csv" hidden>
+    <button type="button" class="btn" id="pbFileBtn" style="width:100%">Upload CSV or Excel file</button>
+    <p id="pbFileInfo" style="color:var(--muted); font-size:.85rem; margin:6px 0 10px">Columns: Pot Name, then Total Qty. A header row and a Sl.No. column are fine.</p>
+    <label id="pbCatL">Category (required)<select id="pbCat"></select></label>
+    <label>Pots
+      <textarea id="pbText" rows="8" placeholder="Roto Pot Round 8 Inch, 40&#10;Gift Pot Small, 120&#10;Self Watering Pot, 60"></textarea>
+    </label>
+    <p id="pbCount"></p>
+    <p id="pbErr" style="color:var(--warn);min-height:1.2em"></p>
+    <div class="actions"><button type="button" class="btn" id="pbCancel">Cancel</button><button class="btn primary" type="submit" id="pbSubmit">Add Pots</button></div>
   </form>
 </dialog>
 
@@ -2573,7 +2590,7 @@ function renderStock(){
   $('#ledger').hidden=!show; if(!show){ var sa0=$('#stockAmt'); if(sa0) sa0.hidden=true; }
   $('#stockBar').hidden=!(show || (day && ((canWrite && editable()) || isOwner)));
   $('#filter').hidden=!show; $('#sortSel').hidden=!show; if($('#sortSel').value!==sortMode) $('#sortSel').value=sortMode;
-  $('#addBtn').hidden=!(canWrite && editable()); (function(){ var pb=$('#addPotBtn'); if(!pb){ pb=mk('button',$('#addBtn').className,'Add Pot'); pb.id='addPotBtn'; pb.type='button'; pb.addEventListener('click',openPot); $('#addBtn').after(pb); } pb.hidden=$('#addBtn').hidden; })();
+  $('#addBtn').hidden=!(canWrite && editable()); (function(){ var pb=$('#addPotBtn'); if(!pb){ pb=mk('button',$('#addBtn').className,'Add Pot'); pb.id='addPotBtn'; pb.type='button'; pb.addEventListener('click',openPot); $('#addBtn').after(pb); } pb.hidden=$('#addBtn').hidden; var pm=$('#addPotManyBtn'); if(!pm){ pm=mk('button',$('#addBtn').className,'Add Many Pots'); pm.id='addPotManyBtn'; pm.type='button'; pm.addEventListener('click',openPotBulk); pb.after(pm); } pm.hidden=pb.hidden; })();
   $('#addBtn').textContent = 'Add New Item';
   bulkSync(); var ma=$('#mvAllStock'); ma.hidden=!(isOwner&&editable()&&items.length); ma.textContent='Move all'; undoSync();
   $('#waSetBtn').hidden=!isOwner; $('#repSetBtn').hidden=!isOwner; $('#coBtn').hidden=!isOwner; $('#fdReset').hidden=!isOwner;
@@ -3962,6 +3979,46 @@ function openAdd(){
   $('#addFileInfo').style.color='var(--muted)'; $('#addFileInfo').textContent='Columns: Item Name, then Total Qty. A header row and a Sl.No. column are fine.';
   var d=$('#dlgAdd'); if(!d.open) d.showModal();
 }
+function pbParse(){
+  var out=[], seen={};
+  $('#pbText').value.split('\n').forEach(function(line){ line=line.trim(); if(!line) return; var m=line.match(/^(.*?)\s*[,\t]\s*(\d+)\s*$/), cl=function(x){ return x.trim().replace(/\s+/g,' '); };
+    var it=m?{name:cl(m[1]),qty:parseInt(m[2],10)}:{name:cl(line.replace(/[,\t]+$/,'')),qty:0}; if(!it.name) return; var k=normName(it.name); if(seen[k]) return; seen[k]=1; out.push(it); });
+  return out;
+}
+function openPotBulk(){
+  if(!canWrite||!editable()) return;
+  $('#pbHead').textContent='Add Many Pots \u2013 '+NURS[nursery]; $('#pbSubmit').textContent=isOwner?'Add Pots':'Send for approval';
+  $('#pbText').value=''; $('#pbCount').textContent=''; $('#pbErr').textContent=''; $('#pbFileInfo').style.color='var(--muted)'; $('#pbFileInfo').textContent='Columns: Pot Name, then Total Qty. A header row and a Sl.No. column are fine.';
+  catFill($('#pbCat'),'',true); var d=$('#dlgPotBulk'); if(!d.open) d.showModal();
+}
+$('#pbText').addEventListener('input',function(){ var n=pbParse().length; $('#pbCount').textContent=n?n+(n===1?' pot':' pots')+' to add':''; });
+$('#pbCancel').addEventListener('click',function(){ $('#dlgPotBulk').close(); });
+$('#pbFileBtn').addEventListener('click',function(){ $('#pbFile').value=''; $('#pbFile').click(); });
+$('#pbFile').addEventListener('change',async function(){
+  var f=this.files&&this.files[0]; if(!f) return; var info=$('#pbFileInfo'); info.style.color='var(--muted)'; info.textContent='Reading '+f.name+'\u2026';
+  try{ var rows;
+    if(/\.(xlsx|xls)$/i.test(f.name)){ await ensureXlsx(); if(!window.XLSX) throw new Error('xlsx'); var wb=XLSX.read(await f.arrayBuffer(),{type:'array'}); rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''}); }
+    else rows=csvRows(await f.text());
+    var items=rowsToItems(rows);
+    if(!items.length){ info.style.color='var(--warn)'; info.textContent='No pots found in '+f.name+'. Put pot names in the first column and quantities in the second.'; return; }
+    var cur=$('#pbText').value.trim(); $('#pbText').value=(cur?cur+'\n':'')+items.map(function(x){ return x.name+', '+x.qty; }).join('\n'); $('#pbText').dispatchEvent(new Event('input'));
+    info.textContent=items.length+(items.length===1?' pot':' pots')+' read from '+f.name+'. Check the list below, then add.';
+  }catch(e){ info.style.color='var(--warn)'; info.textContent=/\.(xlsx|xls)$/i.test(f.name)?'Could not read the Excel file. Save it as .csv and try again.':'Could not read that file.'; }
+});
+$('#fPotBulk').addEventListener('submit',async function(e){
+  e.preventDefault(); if(!canWrite||!editable()) return; var er=$('#pbErr'); er.textContent='';
+  var list=pbParse(); if(!list.length){ er.textContent='Enter at least one pot.'; return; }
+  if(!$('#pbCat').value){ er.textContent=catList().length?'Select a category for these pots.':'Create a category first on the Stock page.'; return; }
+  var ex=existingNames(), rows=(day&&day.rows)||{}, maxO=0, now=Date.now(), patch={rows:{}}, dups=[], names=[];
+  Object.keys(rows).forEach(function(i){ maxO=Math.max(maxO,rows[i].order||0); });
+  list.forEach(function(it,n){ if(ex[normName(it.name)]){ dups.push(it.name); return; } ex[normName(it.name)]=1; maxO++;
+    var id='i'+now.toString(36)+Math.random().toString(36).slice(2,6)+n, b={order:maxO,name:it.name,total:it.qty,purchase:0,sales:0,damages:0,nid:nursery,addedAt:now,cat:$('#pbCat').value,pot:1,pn:it.name,pg:'g'+now.toString(36)+n,col:''};
+    if(!isOwner){ b.order=0; b.pending=true; b.by=nameNow()||'A supervisor'; b.reqAt=now; names.push(it.name); }
+    patch.rows[id]=b; });
+  var cnt=Object.keys(patch.rows).length; if(!cnt){ er.textContent='Already in the list: '+dups.join(', '); return; }
+  $('#dlgPotBulk').close();
+  if(await save(patch)){ if(isOwner) toast(cnt+(cnt===1?' pot added':' pots added')+(dups.length?'. Skipped duplicates: '+dups.join(', '):''),4000); else showSent(names,dups); }
+});
 var potCx={cols:[],extra:[]};
 function potColsBuild(){
   var box=$('#potCols'); var keep={}; [].slice.call(box.querySelectorAll('.potcol')).forEach(function(r){ var c=r.querySelector('input[type=checkbox]'); keep[r.dataset.c]={on:c.checked,q:r.querySelector('input[type=number]').value}; });
