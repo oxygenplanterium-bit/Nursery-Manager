@@ -702,7 +702,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 11:40 AM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 1 Dec 2026, 12:05 PM</p>
   </div>
 
   <section class="card" id="homeUpd" hidden style="display:flex;flex-direction:column;gap:8px;padding:12px 14px"></section>
@@ -1411,6 +1411,7 @@ select:not([multiple]){pointer-events:none}
     <label class="f" id="cedParL"><span>Under</span><select id="cedPar"></select></label>
     <p class="pmeta" id="cedNote" hidden></p>
     <div class="sline" style="display:flex;gap:8px"><button type="button" class="btn small" id="cedUp">Move up</button><button type="button" class="btn small" id="cedDown">Move down</button></div>
+    <div id="cedCopy" hidden style="margin:10px 0"><span style="display:block;font-weight:700;margin-bottom:6px">Copy Its Sub-Categories To</span><div id="cedCopyList" style="display:flex;flex-direction:column;gap:6px"></div><button type="button" class="btn small" id="cedCopyBtn" style="margin-top:8px">Copy Sub-Categories</button><p class="pmeta">Adds the same sub-categories under each ticked category. Names already there are skipped.</p></div>
     <p class="pmeta" id="cedErr" style="color:var(--warn)"></p>
     <div class="actions"><button type="button" class="btn" id="cedCancel">Cancel</button><button type="button" class="btn primary" id="cedSave">Save</button></div>
   </div>
@@ -8872,6 +8873,7 @@ function catEdOpen(id){
   var par=$('#cedPar'), hasSubs=!c.p&&catSubs(id).length>0; par.textContent='';
   var o0=mk('option',null,'Nothing (main category)'); o0.value=''; par.append(o0);
   catPrimaries().forEach(function(x){ if(x[0]!==id){ var o=mk('option',null,x[1].n); o.value=x[0]; par.append(o); } });
+  var cp=$('#cedCopy'), cl=$('#cedCopyList'); cl.textContent=''; cp.hidden=!hasSubs; if(hasSubs) catPrimaries().forEach(function(x){ if(x[0]===id) return; var lb=mk('label'); lb.style.cssText='display:flex;align-items:center;gap:10px;min-height:40px'; var ck=document.createElement('input'); ck.type='checkbox'; ck.value=x[0]; ck.style.cssText='width:22px;height:22px'; lb.append(ck,mk('span',null,x[1].n)); cl.append(lb); });
   par.value=c.p||''; cedHasSubs=hasSubs; par.onchange=cedNoteUpd; cedNoteUpd();
   pickify(par,'Under'); par._sync();
   var d=$('#dlgCatEd'); if(!d.open) d.showModal();
@@ -8884,6 +8886,14 @@ async function catMove(dir){
 }
 $('#cedUp').addEventListener('click', function(){ catMove(-1); });
 $('#cedDown').addEventListener('click', function(){ catMove(1); });
+$('#cedCopyBtn').addEventListener('click', async function(){
+  var src=catSubs(cedId), tg=Array.prototype.filter.call($('#cedCopyList').querySelectorAll('input'),function(i){ return i.checked; }).map(function(i){ return i.value; }), err=$('#cedErr'); err.textContent='';
+  if(!tg.length){ err.textContent='Tick at least one category to copy to.'; return; }
+  var p={cats:{}}, n=0, add=[];
+  tg.forEach(function(t){ var o=catSubs(t).length; src.forEach(function(x){ if(catDup(x[1].n,'',t)) return; var id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)+n; n++; o++; p.cats[id]={n:x[1].n,p:t,o:o}; add.push(id); }); });
+  if(!n){ err.textContent='All of those categories already have these sub-categories.'; return; }
+  if(await saveSettings(p)){ add.forEach(function(id){ catMap[id]=p.cats[id]; }); tg.forEach(function(t){ catOpen[t]=true; }); $('#dlgCatEd').close(); catsRender(); renderAll(); toast(n+' sub-categories added'); }
+});
 $('#cedCancel').addEventListener('click', function(){ $('#dlgCatEd').close(); });
 $('#cedSave').addEventListener('click', async function(){
   var c=catMap[cedId]; if(!c) return;
