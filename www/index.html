@@ -98,13 +98,22 @@
 .potcard.pcol .pbody,.potcard.pcol .rdim{display:none}
 .potcard .ptop{transition:none}
 .potcard .pedit{border:1.5px solid #fff; background:transparent; color:#fff; font-weight:800; border-radius:10px; padding:3px 12px; font-size:.82rem; cursor:pointer; margin-left:auto; margin-right:4px}
+#list .row .pedit{display:none}
 @media (max-width:640px){
-#list .row>.id{background:var(--accent); color:#fff; margin:-12px -12px 4px; padding:10px 12px; border-radius:13px 13px 0 0; align-items:center}
+#list .row>.id{background:var(--accent); color:#fff; margin:-12px -12px 4px; padding:10px 12px; border-radius:13px 13px 0 0; display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:10px; row-gap:6px; align-items:center}
+#list .row>.id .nm, #list .row>.id .nmtop{display:contents}
+#list .row>.id .sl{grid-row:1; grid-column:1}
+#list .row>.id .name{grid-row:1; grid-column:2}
+#list .row>.id .rcat{grid-row:2; grid-column:1 / -1; justify-self:start; margin-top:0}
+#list .row>.id .rdim{display:none}
+#list .row>.id .rswc{grid-row:3; grid-column:1 / -1; margin:0; display:flex; align-items:center; justify-content:flex-end; gap:8px}
+#list .row .pedit{display:inline-flex; align-items:center; background:transparent; color:#fff; border:2px solid #fff; border-radius:12px; padding:5px 16px; font-weight:800; font-size:1rem}
+#list .row .ed1{display:none!important}
 #list .row.rhid>.id{margin-top:-9px; margin-bottom:0}
 #list .row>.id .sl{color:rgba(255,255,255,.85)}
 #list .row>.id .name{color:#fff; font-size:1.02rem; line-height:1.25; font-weight:700}
 #list .row>.id .rcat{display:inline-block; background:rgba(255,255,255,.18); color:#fff; border-radius:8px; padding:3px 9px; font-size:.82rem; font-weight:700; margin-top:6px}
-#list .row.rhid .rqty{position:static; transform:none; order:-1; margin-right:8px; background:rgba(255,255,255,.2); color:#fff; border-radius:10px; padding:2px 10px; font-weight:800; font-size:.9rem}
+#list .row.rhid .rqty{position:static; transform:none; order:-1; margin-right:auto; background:rgba(255,255,255,.2); color:#fff; border-radius:10px; padding:2px 10px; font-weight:800; font-size:.9rem}
 #list .row.rhid .rqty::after{content:" Pcs"}
 #list .row.rhid{padding-bottom:9px}
 #list .row.rhid>.rimg:not([hidden]){margin-top:0; margin-bottom:-9px}
@@ -742,7 +751,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 3 Dec 2026, 1:15 AM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 3 Dec 2026, 1:40 AM</p>
     <p class="pmeta" id="ownNote" style="margin:4px 0 0;text-align:center;font-size:.62rem;line-height:1.3;text-transform:none">© 2026 Oxygen Planterium. All Rights Reserved. Copying, Sharing Or Reselling This Software Without Written Permission Is Not Allowed.</p>
   </div>
 
@@ -2323,7 +2332,7 @@ function makeRow(id){
   var R0={name:name};
   var hidApply=function(){ var h=!!rowHidGet()[id]; el.classList.toggle('rhid',h); tg.setAttribute('aria-checked',h?'false':'true'); tg.title=h?'Show details':'Hide details'; tg.setAttribute('aria-label','Show details of '+(R0.name.textContent||'this item')); };
   tg.addEventListener('click', function(){ var o=rowHidGet(); if(o[id]) delete o[id]; else o[id]=1; rowHidSet(o); hidApply(); hideAllLabel(); fitAll(); });
-  el._hid=hidApply; var qt=mk('span','rqty'), swc=mk('div','rswc'); swc.append(tg,qt); top.append(swc); hidApply();
+  el._hid=hidApply; var qt=mk('span','rqty'), swc=mk('div','rswc'); if(edit){ var eb=mk('button','pedit','Edit'); eb.type='button'; eb.addEventListener('click',function(e){ e.stopPropagation(); openEdit('item',id); }); swc.append(eb); } swc.append(tg,qt); top.append(swc); hidApply();
   var lpFired=false; name.style.cursor='pointer';
   name.addEventListener('click', function(){ if(lpFired){ lpFired=false; return; } tg.click(); });
   var catEl=mk('div','rcat'); catEl.hidden=true; var tgEl=mk('div','rtags'); tgEl.hidden=true; var dimEl=mk('div','rdim'); dimEl.hidden=true; nm.append(top,catEl,dimEl); idw.append(sl,nm); el.append(idw);
