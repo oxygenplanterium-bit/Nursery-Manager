@@ -726,7 +726,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 2 Dec 2026, 12:40 PM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 2 Dec 2026, 9:20 PM</p>
     <p class="pmeta" id="ownNote" style="margin:4px 0 0;text-align:center;font-size:.62rem;line-height:1.3;text-transform:none">© 2026 Oxygen Planterium. All Rights Reserved. Copying, Sharing Or Reselling This Software Without Written Permission Is Not Allowed.</p>
   </div>
 
@@ -824,7 +824,7 @@ select:not([multiple]){pointer-events:none}
         <select id="catSel" aria-label="Filter by category" hidden></select>
         <select id="tagSel" aria-label="Filter by tag" hidden></select>
         <select id="srcSel" aria-label="Filter by source"></select>
-        <div id="stockTools"><button class="btn small" id="catBtn" type="button" hidden>Sub Categories</button><button class="btn small" id="srcBtn" type="button" hidden>Sources</button><button class="btn small" id="grpBtn" type="button">Group Report</button><button class="btn small" id="dlBtn" type="button">Download Stock Report</button></div>
+        <div id="stockTools"><button class="btn small" id="catBtn" type="button" hidden>Sub Categories</button><button class="btn small" id="srcBtn" type="button" hidden>Sources</button><button class="btn small" id="potGrpBtn" type="button" hidden>Group Into Cards</button><button class="btn small" id="grpBtn" type="button">Group Report</button><button class="btn small" id="dlBtn" type="button">Download Stock Report</button></div>
 
       </div>
       <div id="addBox"><button class="btn primary addwide" id="addBtn" hidden>Add New Item</button>
@@ -8986,7 +8986,7 @@ function catFill(sel,val,req){
 }
 function catSync(){
   var sel=$('#catSel'), list=catList(), show=!!day&&list.length>0; sel.dataset.cat='1';
-  sel.hidden=!show; $('#catBtn').hidden=!(isOwner&&day); $('#srcBtn').hidden=!(isOwner&&day);
+  sel.hidden=!show; $('#catBtn').hidden=!(isOwner&&day); try{ potGrpSync(); }catch(e){} $('#srcBtn').hidden=!(isOwner&&day);
   if(catFilter&&catFilter!=='-'&&!catName(catFilter)) catFilter='';
   sel.textContent=''; var o=mk('option',null,'All categories'); o.value=''; sel.append(o);
   list.forEach(function(c){ var x=mk('option',null,catName(c[0])); x.value=c[0]; sel.append(x); });
@@ -9115,6 +9115,24 @@ $('#cedSave').addEventListener('click', async function(){
   var ch={n:v}; if((c.p||'')!==np){ ch.p=np||null; ch.o=(np?catSubs(np):catPrimaries()).length+1; }
   var p={cats:{}}; p.cats[cedId]=ch;
   if(await saveSettings(p)){ c.n=v; if('p' in ch){ if(ch.p) c.p=ch.p; else delete c.p; c.o=ch.o; if(np){ var k=np,g=0; while(k&&g<9){ catOpen[k]=true; k=catMap[k]&&catMap[k].p; g++; } } } $('#dlgCatEd').close(); catsRender(); renderAll(); toast('Category updated'); }
+});
+/* group plain items named "<Pot> - <Colour>" into pot cards (owner) */
+var potGrpArm=null;
+function potGrpPlan(){
+  var rows=(day&&day.rows)||{}, g={}, out=[];
+  Object.keys(rows).forEach(function(id){ var r=rows[id]; if(!r||r.removed||r.pending||r.pot||!r.name) return; var nm=String(r.name), k=nm.lastIndexOf(' - '); if(k<2) return; var pn=nm.slice(0,k).trim(), col=nm.slice(k+3).trim(); if(!pn||!col||col.length>22||col.split(/\s+/).length>3) return; var key=(r.nid||'1')+'|'+normName(pn)+'|'+(r.cat||''); (g[key]=g[key]||[]).push({id:id,pn:pn,col:col}); });
+  Object.keys(g).forEach(function(k){ if(g[k].length>=2) out.push(g[k]); });
+  return out;
+}
+function potGrpSync(){ var b=$('#potGrpBtn'); if(!b) return; var pl=(isOwner&&day&&editable())?potGrpPlan():[]; b.hidden=!pl.length; if(!potGrpArm) b.textContent='Group Into Cards'; }
+$('#potGrpBtn').addEventListener('click', async function(){
+  var b=this, pl=potGrpPlan(); if(!pl.length){ toast('Nothing to group'); potGrpSync(); return; }
+  var n=pl.reduce(function(a,x){ return a+x.length; },0);
+  if(!potGrpArm){ b.textContent='Tap Again To Group '+n+' Items Into '+pl.length+' Cards'; potGrpArm=setTimeout(function(){ potGrpArm=null; b.textContent='Group Into Cards'; },6000); return; }
+  clearTimeout(potGrpArm); potGrpArm=null; b.textContent='Group Into Cards';
+  var patch={rows:{}}, now=Date.now();
+  pl.forEach(function(m,i){ var gid='g'+now.toString(36)+i; m.forEach(function(x){ patch.rows[x.id]={pot:1,pn:x.pn,pg:gid,col:x.col,modAt:now}; }); });
+  if(await save(patch)) toast(n+' items grouped into '+pl.length+' cards');
 });
 $('#catBtn').addEventListener('click', function(){ if(!isOwner) return; catsRender(); $('#catsNew').value=''; var d=$('#dlgCats'); if(!d.open) d.showModal(); });
 $('#catsClose').addEventListener('click', function(){ $('#dlgCats').close(); });
