@@ -726,7 +726,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 2 Dec 2026, 9:50 PM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 2 Dec 2026, 10:20 PM</p>
     <p class="pmeta" id="ownNote" style="margin:4px 0 0;text-align:center;font-size:.62rem;line-height:1.3;text-transform:none">© 2026 Oxygen Planterium. All Rights Reserved. Copying, Sharing Or Reselling This Software Without Written Permission Is Not Allowed.</p>
   </div>
 
@@ -2731,9 +2731,26 @@ function attOpen(key,title){
   attCtx={key:key,title:title}; $('#attHead').textContent=(title||'Item')+' - Photos And Files'; $('#attMsg').textContent='';
   $('#attAdd').hidden=!editable(); attDraw(); var d=$('#dlgAtt'); if(!d.open) d.showModal();
 }
+function attOrph(box,key){
+  try{
+    if(!isOwner||!editable()||!/^p/.test(key)) return;
+    var known={}, rows=(day&&day.rows)||{}; Object.keys(rows).forEach(function(id){ known[id]=1; var r=rows[id]; if(r&&r.pg) known['p'+r.pg]=1; }); known[key]=1;
+    var ks=Object.keys(attIdx).filter(function(k){ return !known[k]&&(attIdx[k]||[]).length; }); if(!ks.length) return;
+    var sec=mk('div'); sec.style.cssText='margin-top:14px;display:flex;flex-direction:column;gap:8px'; sec.append(mk('b',null,'Other Photos Found, Not Linked To Any Card'));
+    ks.forEach(function(k){ attIdx[k].forEach(function(it){
+      var r=mk('div'); r.style.cssText='border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card);display:flex;flex-direction:column;gap:8px';
+      var hd=mk('div'); hd.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px'; var nm=mk('b',null,it.n); nm.style.cssText='overflow-wrap:anywhere;flex:1'; hd.append(nm);
+      var mb=mk('button','btn small primary','Use Here'); mb.type='button';
+      mb.addEventListener('click',async function(){ mb.disabled=true; try{ var d=await attData(it.path); var np='photos/pa_'+key+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,4); await db.doc(np).set({d:d.d,n:it.n,at:Date.now()}); attDataC[np]=d; await db.doc(it.path).delete(); delete attDataC[it.path]; attIdx[k]=attIdx[k].filter(function(z){ return z.path!==it.path; }); if(!attIdx[k].length) delete attIdx[k]; (attIdx[key]=attIdx[key]||[]).push({path:np,n:it.n}); attDraw(); renderAll(); toast('Photo added to this card'); }catch(e){ mb.disabled=false; toast('Could not move the photo.'); } });
+      hd.append(mb); r.append(hd);
+      if(attIsImg(it.n)){ attData(it.path).then(function(d){ if(!d.d) return; var im=document.createElement('img'); im.src=d.d; im.alt=it.n; im.style.cssText='width:100%;height:auto;display:block;border-radius:8px;background:#fff'; r.append(im); },function(){}); }
+      sec.append(r); }); });
+    box.append(sec);
+  }catch(e){}
+}
 function attDraw(){
   var box=$('#attList'), key=attCtx&&attCtx.key; if(!key) return; box.textContent='';
-  var l=attIdx[key]||[]; if(!l.length){ box.append(mk('p','pmeta','Nothing added yet.')); return; }
+  var l=attIdx[key]||[]; if(!l.length){ box.append(mk('p','pmeta','Nothing added yet.')); attOrph(box,key); return; }
   l.forEach(function(it){
     var row=mk('div'); row.style.cssText='border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card);display:flex;flex-direction:column;gap:8px';
     var hd=mk('div'); hd.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px'; var nm=mk('b',null,it.n); nm.style.cssText='overflow-wrap:anywhere;flex:1'; hd.append(nm);
@@ -2743,6 +2760,7 @@ function attDraw(){
     else { var ob=mk('button','btn','Open File'); ob.type='button'; ob.addEventListener('click',async function(){ try{ var d=await attData(it.path); if(!d.d) return; var a=document.createElement('a'); a.href=d.d; a.download=it.n; a.target='_blank'; document.body.append(a); a.click(); a.remove(); }catch(e){ toast('Could not open the file.'); } }); row.append(ob); }
     box.append(row);
   });
+  attOrph(box,key);
 }
 $('#attAdd').addEventListener('click',function(){ $('#attFile').click(); });
 $('#attClose').addEventListener('click',function(){ $('#dlgAtt').close(); });
