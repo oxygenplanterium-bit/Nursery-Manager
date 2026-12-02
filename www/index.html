@@ -60,6 +60,9 @@
 .potcard:not(.pcol) .pimg2.on{display:block}
 .potcard.pcol .pimg2{display:none!important}
 .potcard .pimg img{width:100%; height:auto; display:block; margin:0 auto}
+.rimg{background:#fff; padding:6px 4px 8px; text-align:center; cursor:zoom-in; border-radius:10px; margin-top:8px}
+.rimg img{width:100%; height:auto; display:block; margin:0 auto}
+.rimg .pimgh{display:block; font-size:.75rem; color:#555; margin-top:4px}
 .potcard .pimgh{display:block; font-size:.75rem; color:var(--muted); margin-top:4px}
 #potZoom{position:fixed; inset:0; z-index:100000; background:rgba(0,0,0,.92); display:flex; flex-direction:column}
 #potZoom .zbar{display:flex; gap:10px; justify-content:flex-end; padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px}
@@ -726,7 +729,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 2 Dec 2026, 10:20 PM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 2 Dec 2026, 10:40 PM</p>
     <p class="pmeta" id="ownNote" style="margin:4px 0 0;text-align:center;font-size:.62rem;line-height:1.3;text-transform:none">© 2026 Oxygen Planterium. All Rights Reserved. Copying, Sharing Or Reselling This Software Without Written Permission Is Not Allowed.</p>
   </div>
 
@@ -2355,6 +2358,7 @@ function makeRow(id){
   ac.classList.add('bal'); ac.append(av); R.amt=av; cr.append(ac); el.append(cr);
   if(isOwner){ R.mcn=mk('div','pmeta'); R.mcn.style.cssText='font-size:.72rem;margin:2px 0 0;text-align:right;grid-column:1/-1;white-space:nowrap'; R.mcn.classList.add('fitme'); R.mcn.hidden=true; el.append(R.mcn); }
   el.append(R.notes); el.append(tgEl,actRow);
+  R.rim=mk('div','rimg'); R.rim.hidden=true; R.rimI=document.createElement('img'); R.rimI.alt='Item photo'; R.rim.append(R.rimI,mk('span','pimgh','Tap photo to zoom')); R.rim.addEventListener('click',function(){ if(R.rimI.src) potZoom(R.rimI.src); }); el.append(R.rim);
   el._r=R; return el;
 }
 function noteEl(id,r,f,ed){
@@ -2390,6 +2394,7 @@ function updateRow(el,id,r,n){
   var R=el._r, ed=editable();
   R.sl.textContent=n; R.name.textContent=r.name; R.cat.textContent=''; var nurT=(bothOn&&filter.trim()?NURS[r.nid||'1']:''), csT=[catName(r.cat),SRC_NAME[r.src]||''].filter(Boolean).join(' \u00B7 '); if(nurT) R.cat.append(mk('span','rnur',nurT)); if(csT) R.cat.append(mk('span','rcs',(nurT?' \u00B7 ':'')+csT)); R.cat.hidden=!R.cat.textContent; R.tg.textContent=''; (r.tags||[]).forEach(function(t){ R.tg.append(mk('span','rtag',t)); }); R.tg.hidden=!(r.tags&&r.tags.length);
   potRowUpdate(R,r);
+  if(R.rim){ var f1=(attIdx[id]||[]).filter(function(z){ return attIsImg(z.n); })[0], s1=''; if(f1){ if(attDataC[f1.path]) s1=attDataC[f1.path].d||''; else attData(f1.path).then(function(){ updateRow(el,id,r,n); },function(){}); } if(s1){ if(R.rimI.getAttribute('src')!==s1) R.rimI.src=s1; } R.rim.hidden=!s1; }
   if(R.ph){ var pn=attCount(id); R.ph.textContent=pn?'Photos ('+pn+')':'Add Photos'; R.ph.hidden=!(pn||ed); }
   if(R.edit) R.edit.hidden=!ed;
   if(R.xf) R.xf.hidden=!(ed&&canWrite);
