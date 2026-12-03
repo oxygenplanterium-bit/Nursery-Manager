@@ -752,7 +752,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 4 Dec 2026, 2:40 AM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 4 Dec 2026, 2:55 AM</p>
     <p class="pmeta" id="ownNote" style="margin:4px 0 0;text-align:center;font-size:.62rem;line-height:1.3;text-transform:none">© 2026 Oxygen Planterium. All Rights Reserved. Copying, Sharing Or Reselling This Software Without Written Permission Is Not Allowed.</p>
   </div>
 
@@ -1547,7 +1547,7 @@ select:not([multiple]){pointer-events:none}
       <label class="f"><span>Height</span><input type="number" id="potH" min="0" step="0.01" inputmode="decimal"></label>
       <label class="f"><span>Dia</span><input type="number" id="potD" min="0" step="0.01" inputmode="decimal"></label>
     </div>
-    <div><span class="tglbl">Colours And Opening Qty (tick each colour you stock)</span><div id="potCols"></div>
+    <div><span class="tglbl" id="potColLbl">Colours And Opening Qty (tick each colour you stock)</span><div id="potCols"></div>
       <div class="sline"><input type="text" id="potNewCol" placeholder="Add a new colour" maxlength="30" style="flex:1 1 auto"><button type="button" class="btn small" id="potAddCol">Add Colour</button></div></div>
     <div id="potPriceBox" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
       <label class="f"><span>CP</span><input type="number" id="potCP" min="0" step="0.01" inputmode="decimal"></label>
@@ -2661,7 +2661,7 @@ function potCardUpdate(el,members,n){
   });
   P.lines.forEach(function(ln,id){ if(!seen[id]){ ln.remove(); P.lines.delete(id); } });
   P.foot.textContent='';
-  if(ed&&isOwner){ var ac=mk('button','padd','+ Add Colour'); ac.type='button'; ac.addEventListener('click',function(){ openPot(r0); }); P.foot.append(ac); }
+  if(ed&&isOwner){ var rk2=r0.cat&&catMap[catRoot(r0.cat)]; var ac=mk('button','padd',(rk2&&rk2.n&&/^pots?$/i.test(String(rk2.n).trim()))?'+ Add Colour':'+ Add Size'); ac.type='button'; ac.addEventListener('click',function(){ openPot(r0); }); P.foot.append(ac); }
   var pk='p'+(r0.pg||''), pcn=attCount(pk); if(r0.pg&&(ed||pcn)){ var pb=mk('button','padd',pcn?'Photos And Files ('+pcn+')':'Add Photos Or Files'); pb.type='button'; pb.addEventListener('click',function(){ attOpen(pk,r0.pn||r0.name); }); P.foot.append(pb); }
 }
 function renderRows(items,serial){
@@ -4314,7 +4314,7 @@ var potCx={cols:[],extra:[]};
 function potColsBuild(){
   var box=$('#potCols'); var keep={}; [].slice.call(box.querySelectorAll('.potcol')).forEach(function(r){ var c=r.querySelector('input[type=checkbox]'); keep[r.dataset.c]={on:c.checked,q:r.querySelector('input[type=number]').value}; });
   box.textContent='';
-  var list=[''].concat(potColours()).concat(potCx.extra.filter(function(c){ return potColours().map(function(x){ return x.toLowerCase(); }).indexOf(c.toLowerCase())<0; }));
+  var list=potCx.plant?['BS','PS'].concat(potCx.extra.filter(function(c){ return ['bs','ps'].indexOf(c.toLowerCase())<0; })):[''].concat(potColours()).concat(potCx.extra.filter(function(c){ return potColours().map(function(x){ return x.toLowerCase(); }).indexOf(c.toLowerCase())<0; }));
   list.forEach(function(c){
     var r=mk('div','potcol'); r.dataset.c=c; var ck=document.createElement('input'); ck.type='checkbox'; ck.setAttribute('aria-label','Stock this colour'); var nm=mk('span',null,c||'No Colour'); var q=document.createElement('input'); q.type='number'; q.min='0'; q.step='1'; q.inputMode='numeric'; q.placeholder='Qty'; q.disabled=true;
     var k=keep[c]; if(k){ ck.checked=k.on; q.value=k.q; q.disabled=!k.on; }
@@ -4322,14 +4322,20 @@ function potColsBuild(){
     r.append(ck,nm,q); box.append(r);
   });
 }
+function potPlantUi(){
+  var pl=!!potCx.plant, f=$('#fPot'); $('#potColLbl').textContent=pl?'Sizes And Opening Qty (Tick Each Size You Stock)':'Colours And Opening Qty (tick each colour you stock)'; $('#potNewCol').placeholder=pl?'Add another size':'Add a new colour'; $('#potAddCol').textContent=pl?'Add Size':'Add Colour';
+  [$('#potUnit').parentNode,$('#potL').parentNode.parentNode,$('#potCatL'),$('#potName').parentNode].forEach(function(e){ e.style.display=pl?'none':''; });
+  ['potCP','potMC','potSP'].forEach(function(i){ $('#'+i).disabled=false; });
+}
 function openPot(addTo){
-  if(!canWrite||!editable()) return; if(addTo&&addTo.preventDefault) addTo=null; potCx.addTo=addTo||null;
+  if(!canWrite||!editable()) return; if(addTo&&addTo.preventDefault) addTo=null; potCx.addTo=addTo||null; potCx.plant=!!(addTo&&addTo.cat&&!(catMap[catRoot(addTo.cat)]&&/^pots?$/i.test(String(catMap[catRoot(addTo.cat)].n||'').trim())));
   $('#potHead').textContent='Add Pot \u2013 '+NURS[nursery]; $('#potSubmit').textContent=isOwner?'Add Pot':'Send for approval';
   $('#potName').value=''; ['potL','potW','potH','potD','potCP','potMC','potSP'].forEach(function(i){ $('#'+i).value=''; }); $('#potUnit').value=dimU(); $('#potErr').textContent=''; $('#potNewCol').value=''; potCx.extra=[];
-  $('#potCols').textContent=''; potColsBuild(); catFill($('#potCat'),addTo?addTo.cat||'':'',true);
+  $('#potCols').textContent=''; potColsBuild(); potPlantUi(); catFill($('#potCat'),addTo?addTo.cat||'':'',true);
   ['potName','potUnit','potL','potW','potH','potD','potCP','potMC','potSP'].forEach(function(i){ $('#'+i).disabled=!!addTo; }); var cb0=$('#potCatL .pickbtn'); if(cb0) cb0.disabled=!!addTo;
   if(addTo){ $('#potHead').textContent='Add Colour \u2013 '+(addTo.pn||addTo.name); $('#potSubmit').textContent=isOwner?'Add Colour':'Send for approval'; $('#potName').value=addTo.pn||addTo.name; var u0=dimU(); $('#potUnit').value=u0; var d0=addTo.dm||{}; [['potL','l'],['potW','w'],['potH','h'],['potD','d']].forEach(function(k){ $('#'+k[0]).value=d0[k[1]]>0?dimNum(d0[k[1]],u0):''; }); $('#potCP').value=addTo.cost>0?addTo.cost:''; $('#potMC').value=addTo.mcip>0?addTo.mcip:''; $('#potSP').value=addTo.sp>0?addTo.sp:''; } pickify($('#potCat'),'Category'); $('#potCat')._sync&&$('#potCat')._sync();
-  $('#potPriceBox').hidden=!isOwner; $('#potNote').textContent=isOwner?'Each colour becomes its own stock item with its own quantity. The dimensions and prices are the same for every colour.':'Each colour becomes its own item with its own quantity. The owner approves them before they appear in the register.';
+  if(addTo&&potCx.plant){ $('#potHead').textContent='Add Size \u2013 '+(addTo.pn||addTo.name); $('#potSubmit').textContent=isOwner?'Add Size':'Send for approval'; ['potCP','potMC','potSP'].forEach(function(i){ $('#'+i).disabled=false; }); }
+  $('#potPriceBox').hidden=!isOwner; $('#potNote').textContent=potCx.plant?(isOwner?'Each size becomes its own line with its own quantity. The prices entered here apply to the sizes ticked; they can be changed per line on the card.':'Each size becomes its own line with its own quantity. The owner approves them before they appear in the register.'):isOwner?'Each colour becomes its own stock item with its own quantity. The dimensions and prices are the same for every colour.':'Each colour becomes its own item with its own quantity. The owner approves them before they appear in the register.';
   var d=$('#dlgPot'); if(!d.open) d.showModal();
 }
 $('#potCancel').addEventListener('click',function(){ $('#dlgPot').close(); });
@@ -4342,10 +4348,10 @@ $('#fPot').addEventListener('submit', async function(e){
   if(!$('#potCat').value){ er.textContent=catList().length?'Select a category for this pot.':'Create a category first on the Stock page.'; return; }
   var u=$('#potUnit').value, dm={}; if(AT&&AT.dm) dm=Object.assign({},AT.dm); else [['potL','l'],['potW','w'],['potH','h'],['potD','d']].forEach(function(k){ var v=Number($('#'+k[0]).value); if(v>0) dm[k[1]]=Math.round(v*UNIT_CM[u]*100)/100; });
   var picks=[].slice.call($('#potCols').querySelectorAll('.potcol')).filter(function(r){ return r.querySelector('input[type=checkbox]').checked; }).map(function(r){ return {c:r.dataset.c,q:Math.max(0,Math.floor(Number(r.querySelector('input[type=number]').value)||0))}; });
-  if(!picks.length){ er.textContent='Tick at least one colour (or No Colour) and enter its quantity.'; return; }
+  if(!picks.length){ er.textContent=potCx.plant?'Tick at least one size and enter its quantity.':'Tick at least one colour (or No Colour) and enter its quantity.'; return; }
   var ex=existingNames(), rows=(day&&day.rows)||{}, maxO=0; Object.keys(rows).forEach(function(i){ maxO=Math.max(maxO,rows[i].order||0); });
   var dups=[], patch={rows:{}}, names=[], gid=AT&&AT.pg?AT.pg:'g'+Date.now().toString(36), now=Date.now(), pn=nm;
-  var cp=AT?(Number(AT.cost)||0):(Number($('#potCP').value)||0), mc=AT?(Number(AT.mcip)||0):(Number($('#potMC').value)||0), sp=AT?(Number(AT.sp)||0):(Number($('#potSP').value)||0);
+  var fa=AT&&!potCx.plant; var cp=fa?(Number(AT.cost)||0):(Number($('#potCP').value)||0), mc=fa?(Number(AT.mcip)||0):(Number($('#potMC').value)||0), sp=fa?(Number(AT.sp)||0):(Number($('#potSP').value)||0);
   picks.forEach(function(pk){
     var full=pk.c?nm+' - '+pk.c:nm; if(ex[normName(full)]){ dups.push(full); return; } ex[normName(full)]=1; maxO++;
     var id='i'+now.toString(36)+Math.random().toString(36).slice(2,6);
