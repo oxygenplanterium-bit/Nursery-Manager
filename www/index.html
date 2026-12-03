@@ -752,7 +752,7 @@ select:not([multiple]){pointer-events:none}
     <button class="btn" id="homeRestore" type="button" hidden>Full Restore From Backup File</button>
     <div style="display:flex;gap:8px;align-items:stretch"><button class="btn small" id="alNotifBtn" type="button" style="flex:1 1 0;min-width:0">Turn on phone alerts</button><button class="btn small" id="refreshApp" type="button" style="flex:1 1 0;min-width:0">Refresh App</button></div>
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
-    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 3 Dec 2026, 6:30 PM</p>
+    <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 4 Dec 2026, 1:20 AM</p>
     <p class="pmeta" id="ownNote" style="margin:4px 0 0;text-align:center;font-size:.62rem;line-height:1.3;text-transform:none">© 2026 Oxygen Planterium. All Rights Reserved. Copying, Sharing Or Reselling This Software Without Written Permission Is Not Allowed.</p>
   </div>
 
@@ -1511,6 +1511,8 @@ select:not([multiple]){pointer-events:none}
     <div id="pedPh"><span style="display:block;font-weight:700;margin:6px 0">Card Photo</span><img id="pedPrev" alt="" hidden style="width:100%;border-radius:8px;border:1px solid var(--line);margin-bottom:8px"><input type="file" id="pedFile" accept="image/*" hidden><div style="display:flex;gap:8px"><button type="button" class="btn" id="pedFileBtn" style="flex:1">Choose Photo</button><button type="button" class="btn danger" id="pedFileDel" hidden>Remove</button></div><p class="pmeta">Shown under the card title when the card is collapsed. Tap it there to zoom.</p></div>
     <p class="pmeta">The new name is applied to every colour of this pot. Each colour keeps its colour at the end of the name, for example "Pot Name - Beige".</p>
     <p id="pedErr" style="color:var(--warn);min-height:1.2em"></p>
+    <button type="button" class="btn danger" id="pedUngroup" style="width:100%;margin:2px 0 10px">Ungroup Into Separate Cards</button>
+    <p class="pmeta" style="font-size:.78rem;margin:-4px 0 10px">Splits every line of this pot into its own card. Each line keeps its own name, quantity and prices.</p>
     <div class="actions"><button type="button" class="btn" id="pedCancel">Cancel</button><button class="btn primary" type="submit">Save</button></div>
   </form>
 </dialog>
@@ -2547,6 +2549,24 @@ function potEdOpen(members){
   $('#pedName').value=r0.pn||r0.name; $('#pedErr').textContent=''; catFill($('#pedCat'),r0.cat||''); pedImg=undefined; pedPhShow(potImgC[r0.pg]||'');
   var d=$('#dlgPotEd'); if(!d.open) d.showModal();
 }
+$('#pedUngroup').addEventListener('click',function(){
+  var b=this; if(!potEdCtx||!isOwner||!editable()) return;
+  arm(b,'pedug','Ungroup Into Separate Cards',async function(){
+    var rows=(day&&day.rows)||{}, pg=potEdCtx.pg;
+    var mem=Object.keys(rows).filter(function(i){ var r=rows[i]; return r&&r.pot&&!r.removed&&r.pg===pg; }).sort(function(x,y){ return String(rows[x].name).localeCompare(String(rows[y].name)); });
+    if(!mem.length) return; var now=Date.now(), patch={rows:{}};
+    mem.forEach(function(i){ patch.rows[i]={pot:null,pn:null,pg:null,col:null,dm:null,modAt:now}; });
+    $('#dlgPotEd').close();
+    var first=mem[0], pk='p'+pg, moved=0;
+    try{
+      var list=(attIdx[pk]||[]).slice();
+      for(var k=0;k<list.length;k++){ var it=list[k], d=await attData(it.path), np='photos/pa_'+first+'_'+now.toString(36)+k; await db.doc(np).set({d:d.d,n:it.n,at:now}); await db.doc(it.path).delete(); delete attDataC[it.path]; moved++; }
+      var pi=potImgC[pg]; if(pi){ var np2='photos/pa_'+first+'_'+now.toString(36)+'c'; await db.doc(np2).set({d:pi,n:'Card Photo.jpg',at:now}); try{ await db.doc('photos/pi_'+pg).delete(); }catch(e){} potImgC[pg]=''; moved++; }
+    }catch(e){ toast('Some photos could not be moved.'); }
+    attLoadedAt=0;
+    if(await save(patch)) toast(mem.length+' cards separated'); else renderAll();
+  });
+});
 $('#pedCancel').addEventListener('click',function(){ $('#dlgPotEd').close(); });
 $('#fPotEd').addEventListener('submit',async function(e){
   e.preventDefault(); if(!potEdCtx||!isOwner||!editable()) return;
