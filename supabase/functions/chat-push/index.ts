@@ -10,7 +10,18 @@ webpush.setVapidDetails(
   Deno.env.get("VAPID_PRIVATE_KEY")!,
 );
 
+
+// Shared-secret check: only our own database job may call this function. Fails closed when the secret is not set.
+function allowed(req: Request): boolean {
+  const want = Deno.env.get("WEBHOOK_SECRET") ?? "";
+  const got = req.headers.get("x-webhook-secret") ?? "";
+  if (!want || want.length < 16 || got.length !== want.length) return false;
+  let diff = 0; for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ got.charCodeAt(i);
+  return diff === 0;
+}
+
 Deno.serve(async (req) => {
+  if (!allowed(req)) return new Response("forbidden", { status: 403 });
   try {
     const body = await req.json();
     const rec = body.record, old = body.old_record;
@@ -40,6 +51,6 @@ Deno.serve(async (req) => {
     }
     return new Response("sent " + sent);
   } catch (e) {
-    return new Response("error " + String(e), { status: 500 });
+    return new Response("error", { status: 500 });
   }
 });

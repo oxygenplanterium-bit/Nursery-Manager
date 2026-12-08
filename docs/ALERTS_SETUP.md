@@ -16,6 +16,8 @@ WhatsApp (Twilio):
 
 You can set only email, only WhatsApp, or both.
 
+Add the secret `WEBHOOK_SECRET` (the same long random value used for chat push) in Edge Functions > Secrets. The function refuses calls without it.
+
 ## 3. Run it every 5 minutes
 SQL Editor > New query, replace `ANON_KEY` with your project's anon (public) key, then Run:
 
@@ -25,7 +27,7 @@ create extension if not exists pg_net with schema extensions;
 select cron.schedule('daily-alerts', '*/5 * * * *', $$
   select net.http_post(
     url := 'https://jbcyzywfjvfihkuyrhqw.supabase.co/functions/v1/daily-alerts',
-    headers := jsonb_build_object('Content-Type','application/json','Authorization','Bearer ANON_KEY'),
+    headers := jsonb_build_object('Content-Type','application/json','Authorization','Bearer ANON_KEY','x-webhook-secret','YOUR_WEBHOOK_SECRET'),
     body := '{}'::jsonb);
 $$);
 ```
@@ -34,4 +36,4 @@ $$);
 - Owner: Home > "Daily report send" > turn on, enter emails and WhatsApp numbers, Save.
 - Every supervisor: Home > "Turn on phone alerts" and allow notifications.
 
-To test the report at once, open `https://jbcyzywfjvfihkuyrhqw.supabase.co/functions/v1/daily-alerts?report=now` in a browser tab.
+To test the report at once, send a POST to the function URL with the `x-webhook-secret` header and `?report=now`. A plain browser tab is refused on purpose.

@@ -179,7 +179,7 @@ const ready = new Promise(resolve => {
       const nm = q('#loginName').value.trim().replace(/\s+/g, ' ');
       if (who.indexOf('@') >= 0) { msg('Use your phone number to create an account.'); return; }
       if (!nm) { msg('Enter your name.'); return; }
-      if (pass.length < 6) { msg('The password needs at least 6 characters.'); return; }
+      if (pass.length < 8) { msg('The password needs at least 8 characters.'); return; }
       if (pass !== q('#loginPass2').value) { msg('The two passwords do not match.'); return; }
       const r = await sb.auth.signUp({ email: loginName(who), password: pass, options: { data: { name: nm, phone: phoneDigits(who) } } });
       if (r.error) { msg(bad(r.error) || (/registered|exists/i.test(r.error.message) ? 'This phone number already has an account. Tap "I already have an account".' : 'Could not create the account. ' + r.error.message)); return; }
@@ -219,7 +219,7 @@ const ready = new Promise(resolve => {
   const showRec = () => { rec.style.display = 'flex'; box.style.display = 'none'; wait.style.display = 'none'; };
   rec.querySelector('form').addEventListener('submit', async e => {
     e.preventDefault(); const m = rec.querySelector('#recMsg'), p1 = rec.querySelector('#recP1').value, p2 = rec.querySelector('#recP2').value; m.style.color = '';
-    if (p1.length < 6) { m.textContent = 'The password needs at least 6 characters.'; return; }
+    if (p1.length < 8) { m.textContent = 'The password needs at least 8 characters.'; return; }
     if (p1 !== p2) { m.textContent = 'The two passwords do not match.'; return; }
     rec.querySelector('#recGo').disabled = true;
     const r = await sb.auth.updateUser({ password: p1 });
@@ -259,7 +259,7 @@ function openChange() {
   d.querySelector('form').addEventListener('submit', async e => {
     e.preventDefault(); say('');
     const o = d.querySelector('#chO').value, n1 = d.querySelector('#chN').value, n2 = d.querySelector('#chN2').value;
-    if (n1.length < 6) { say('The new password needs at least 6 characters.'); return; }
+    if (n1.length < 8) { say('The new password needs at least 8 characters.'); return; }
     if (n1 !== n2) { say('The two new passwords do not match.'); return; }
     if (o && n1 === o) { say('The new password is the same as the current one.'); return; }
     const bt = d.querySelector('#chGo'); bt.disabled = true;
