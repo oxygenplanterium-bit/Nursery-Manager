@@ -2343,7 +2343,7 @@ function makeRow(id){
     xf=mk('button','edit','Transfer stock'); xf.type='button'; xf.addEventListener('click', function(){ openXfer(id); });
     actR.append(xf);
   }
-  var phb=mk('button','edit','Add Photos'); phb.type='button'; phb.addEventListener('click',function(){ var rr=day&&day.rows&&day.rows[id]; attOpen(id,(rr&&rr.name)||'Item'); }); actR.append(phb);
+  var phb=mk('button','edit','Add Photos'); phb.type='button'; phb.addEventListener('click',function(){ var rr=day&&day.rows&&day.rows[id]; attOpen(attKeyFor(id,rr),(rr&&rr.name)||'Item'); }); actR.append(phb);
   if(edit) actR.append(edit);
   var tg=mk('button','rsw rtg'); tg.type='button'; tg.setAttribute('role','switch'); tg.append(mk('span','rswk'));
   var R0={name:name};
@@ -2434,8 +2434,8 @@ function updateRow(el,id,r,n){
   R.sl.textContent=n; R.name.textContent=r.name; R.cat.textContent=''; var nurT=(bothOn&&filter.trim()?NURS[r.nid||'1']:''), csT=[catName(r.cat),SRC_NAME[r.src]||''].filter(Boolean).join(' \u00B7 '); if(nurT) R.cat.append(mk('span','rnur',nurT)); if(csT) R.cat.append(mk('span','rcs',(nurT?' \u00B7 ':'')+csT)); R.cat.hidden=!R.cat.textContent; R.tg.textContent=''; (r.tags||[]).forEach(function(t){ R.tg.append(mk('span','rtag',t)); }); R.tg.hidden=!(r.tags&&r.tags.length);
   potRowUpdate(R,r);
   try{ var rk0=r.cat&&catMap[catRoot(r.cat)]; el.dataset.root=rk0&&rk0.n?String(rk0.n).trim().toLowerCase():''; }catch(e){}
-  if(R.rim){ var f1=(attIdx[id]||[]).filter(function(z){ return attIsImg(z.n); })[0], s1=''; if(f1){ if(attDataC[f1.path]) s1=attDataC[f1.path].d||''; else attData(f1.path).then(function(){ updateRow(el,id,r,n); },function(){}); } if(s1){ if(R.rimI.getAttribute('src')!==s1) R.rimI.src=s1; } R.rim.hidden=!s1; }
-  if(R.ph){ var pn=attCount(id); R.ph.textContent=pn?'Photos ('+pn+')':'Add Photos'; R.ph.hidden=!(pn||ed); }
+  if(R.rim){ var f1=(attIdx[attKeyFor(id,r)]||[]).filter(function(z){ return attIsImg(z.n); })[0], s1=''; if(f1){ if(attDataC[f1.path]) s1=attDataC[f1.path].d||''; else attData(f1.path).then(function(){ updateRow(el,id,r,n); },function(){}); } if(s1){ if(R.rimI.getAttribute('src')!==s1) R.rimI.src=s1; } R.rim.hidden=!s1; }
+  if(R.ph){ var pn=attCount(attKeyFor(id,r)); R.ph.textContent=pn?'Photos ('+pn+')':'Add Photos'; R.ph.hidden=!(pn||ed); }
   if(R.edit) R.edit.hidden=!ed;
   if(R.xf) R.xf.hidden=!(ed&&canWrite);
   if(R.mv){ R.mv.hidden=!(ed&&isOwner); if(!armed['mvr'+id]) R.mv.textContent=mvLabel(r.nid||'1'); }
@@ -2678,7 +2678,7 @@ function potCardUpdate(el,members,n){
   var pk='p'+(r0.pg||''), pcn=attCount(pk); if(r0.pg&&(ed||pcn)){ var pb=mk('button','padd',pcn?'Photos And Files ('+pcn+')':'Add Photos Or Files'); pb.type='button'; pb.addEventListener('click',function(){ attOpen(pk,r0.pn||r0.name); }); P.foot.append(pb); }
 }
 function renderRows(items,serial){
-  if(!attLoadedAt||Date.now()-attLoadedAt>60000) attIndexLoad(); attMerge();
+  if(!attLoadedAt||Date.now()-attLoadedAt>15000||!Object.keys(attIdx).length&&Date.now()-attLoadedAt>3000) attIndexLoad(); attMerge();
   var list=$('#list'), q=filter.trim().toLowerCase(), seen=new Set(), pos=0, potSeen=new Set(), gm={}, cn=0;
   items.forEach(function(it){ var r=it[1]; if(r.pot&&r.pg){ var k=(r.nid||'1')+'|'+r.pg; (gm[k]=gm[k]||[]).push(Object.assign({_id:it[0]},r)); } });
   var firstPot={}, plain=[], potIt=[];
@@ -2734,9 +2734,11 @@ function attIsImg(n){ return /\.(jpe?g|png|webp|gif|bmp|heic)$/i.test(n||''); }
 function attKeyOf(path){ var b=String(path).slice(10), k=b.lastIndexOf('_'); return k>0?b.slice(0,k):b; }
 function attMerge(){ try{ var rows=(day&&day.rows)||{}; Object.keys(rows).forEach(function(id){ var r=rows[id]; if(!r||!r.pot||!r.pg||!attIdx[id]) return; var k='p'+r.pg; attIdx[k]=(attIdx[k]||[]).concat(attIdx[id]); delete attIdx[id]; attIdx[k].sort(function(a,b){ return a.path<b.path?-1:1; }); }); }catch(e){} }
 function attCount(key){ return (attIdx[key]||[]).length; }
+/* The photo key for an item row: its own photos, else the photos saved for another row with the same name (for example after a transfer to another nursery). */
+function attKeyFor(id,r){ try{ if((attIdx[id]||[]).length||!r||r.pot) return id; var nm=String(r.name||'').trim().toLowerCase(); if(!nm) return id; var rows=(day&&day.rows)||{}, ks=Object.keys(rows); for(var i=0;i<ks.length;i++){ var o=rows[ks[i]]; if(o&&!o.pot&&!o.removed&&ks[i]!==id&&String(o.name||'').trim().toLowerCase()===nm&&(attIdx[ks[i]]||[]).length) return ks[i]; } }catch(e){} return id; }
 function attIndexLoad(){
   if(attBusy||!db) return; attBusy=true; attLoadedAt=Date.now();
-  db.list('photos/pa_','n').then(function(l){ var m={}; (l||[]).forEach(function(x){ var k=attKeyOf(x.path); (m[k]=m[k]||[]).push({path:x.path,n:(x.data&&x.data.n)||'File'}); }); Object.keys(m).forEach(function(k){ m[k].sort(function(a,b){ return a.path<b.path?-1:1; }); }); var j=JSON.stringify(m), ch=j!==attRawJ; attRawJ=j; attIdx=m; attMerge(); attBusy=false; if(ch) renderAll(); },function(){ attBusy=false; });
+  db.list('photos/pa_','n').then(function(l){ var m={}; (l||[]).forEach(function(x){ var k=attKeyOf(x.path); (m[k]=m[k]||[]).push({path:x.path,n:(x.data&&x.data.n)||'File'}); }); Object.keys(m).forEach(function(k){ m[k].sort(function(a,b){ return a.path<b.path?-1:1; }); }); var j=JSON.stringify(m), ch=j!==attRawJ; attRawJ=j; attIdx=m; attMerge(); attBusy=false; if(ch) renderAll(); },function(){ attBusy=false; attLoadedAt=0; });
 }
 function attData(path){
   if(attDataC[path]) return Promise.resolve(attDataC[path]);
@@ -2807,7 +2809,7 @@ function attOpen(key,title){
 }
 function attOrph(box,key){
   try{
-    if(!isOwner||!editable()||!/^p/.test(key)) return;
+    if(!isOwner||!editable()) return;
     var known={}, rows=(day&&day.rows)||{}; Object.keys(rows).forEach(function(id){ known[id]=1; var r=rows[id]; if(r&&r.pg) known['p'+r.pg]=1; }); known[key]=1;
     var ks=Object.keys(attIdx).filter(function(k){ return !known[k]&&(attIdx[k]||[]).length; }); if(!ks.length) return;
     var sec=mk('div'); sec.style.cssText='margin-top:14px;display:flex;flex-direction:column;gap:8px'; sec.append(mk('b',null,'Other Photos Found, Not Linked To Any Card'));
@@ -2849,7 +2851,7 @@ $('#attFile').addEventListener('change',async function(){
       if(isI){ data=await attEnhance(f); nm=nm.replace(/\.(png|webp|gif|bmp|heic)$/i,'.jpg'); if(!attIsImg(nm)) nm+='.jpg'; }
       else { if(f.size>600*1024){ bad.push(nm+' is over 600 KB'); continue; } data=await attRead(f); }
       var path='photos/pa_'+key+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,4);
-      await db.doc(path).set({d:data,n:nm,at:Date.now()}); attDataC[path]={d:data,n:nm};
+      await db.doc(path).set({d:data,n:nm,at:Date.now()}); var chk=await db.doc(path).get(); if(!chk.exists||((chk.data()||{}).d||'').length!==data.length) throw new Error('not saved'); attDataC[path]={d:data,n:nm};
       (attIdx[key]=attIdx[key]||[]).push({path:path,n:nm}); ok++;
     }catch(e){ bad.push((f&&f.name)||'A file'); }
   }
