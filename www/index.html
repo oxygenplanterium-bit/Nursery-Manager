@@ -872,7 +872,7 @@ select:not([multiple]){pointer-events:none}
     <div class="card state" id="state">Loading register…</div>
     <section class="card" id="ledger" hidden>
       <div class="head" role="presentation">
-        <span>Sl.No.</span><span>Item Name</span><span class="r">Total Qty</span><span class="r">Purchases</span><span class="r">Sales</span><span class="r">Damages</span><span class="r">Bal Qty</span>
+        <span>Sl.No.</span><span>Item Name</span><span class="r">Total Qty</span><span class="r">Pur</span><span class="r">Sales</span><span class="r">Damages</span><span class="r">Bal Qty</span>
       </div>
       <div id="list"></div>
       <div class="row totals" id="totals"></div>
@@ -2036,7 +2036,7 @@ function xferOf(r){
 var bal = function(r){ var t=xferOf(r); return (r.total||0)+(r.purchase||0)-(r.sales||0)-(r.damages||0)-(r.nr||0)+t.in-t.out; };
 var fmtN = function(n){ return Number(n).toLocaleString('en-IN'); };
 var FIELDS = ['total','purchase','sales','damages'];
-var LABELS = {total:'Total Qty',purchase:'Purchases',sales:'Sales',damages:'Damages'};
+var LABELS = {total:'Total Qty',purchase:'Pur',sales:'Sales',damages:'Damages'};
 var NOTE_LABELS = {purchase:'Purchase',sales:'Sale',damages:'Damage'};
 
 var db=null, user=null, downloads=null, uid=null, canWrite=false, isOwner=false, accountOwner=false;
@@ -2529,7 +2529,7 @@ $('#sortSel').addEventListener('change', function(){
   try{ localStorage.setItem('nurserySort', sortMode); }catch(e){}
   renderAll();
 });
-var potEls=new Map(), POT_LBL={total:'Total',purchase:'Purchases',sales:'Sales',damages:'Damages'};
+var potEls=new Map(), POT_LBL={total:'Total',purchase:'Pur',sales:'Sales',damages:'Damages'};
 async function potPrice(members,fld,inp){
   if(!isOwner||!editable()){ return; }
   var r0=members[0], stored=Number(r0[fld])||0, v=parseFloat(inp.value); if(!(v>0)) v=0; v=Math.round(v*100)/100;
