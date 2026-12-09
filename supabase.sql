@@ -145,3 +145,11 @@ alter table public.docs replica identity full;
 do $$ begin
   alter publication supabase_realtime add table public.docs;
 exception when duplicate_object then null; end $$;
+
+-- ===== Security hardening (safe to run again) =====
+-- Database helper functions are callable by anyone by default. Only signed-in people need them.
+revoke execute on function public.patch_doc(text, jsonb), public.acquire_lock(text, text, int) from public, anon;
+revoke execute on function public.is_owner(), public.is_ok() from public, anon;
+grant  execute on function public.patch_doc(text, jsonb), public.acquire_lock(text, text, int), public.is_owner(), public.is_ok() to authenticated;
+-- The table itself is never open to people who are not signed in.
+revoke all on public.docs from anon;

@@ -12,6 +12,7 @@ Edge Functions > Secrets > add:
 - `VAPID_PUBLIC_KEY`  = the public key (also inside www/index.html as VAPID_PUB)
 - `VAPID_PRIVATE_KEY` = the private key you were given (keep it secret)
 - `VAPID_SUBJECT`     = `mailto:oxygenplanterium@gmail.com`
+- `WEBHOOK_SECRET`    = a long random value (at least 32 characters). Use the SAME value in the SQL below. Without it the function refuses every call.
 
 ## 3. Connect it to chat messages
 SQL Editor > New query > paste, you can leave `ANON_KEY` as it is or put your project's public key there, then Run:
@@ -22,7 +23,7 @@ create or replace function public.chat_push_notify() returns trigger language pl
 begin
   perform net.http_post(
     url := 'https://jbcyzywfjvfihkuyrhqw.supabase.co/functions/v1/chat-push',
-    headers := jsonb_build_object('Content-Type','application/json','Authorization','Bearer ANON_KEY'),
+    headers := jsonb_build_object('Content-Type','application/json','Authorization','Bearer ANON_KEY','x-webhook-secret','YOUR_WEBHOOK_SECRET'),
     body := jsonb_build_object('record', jsonb_build_object('path', new.path, 'data', new.data),
                                'old_record', case when tg_op = 'UPDATE' then jsonb_build_object('path', old.path, 'data', old.data) else null end));
   return new;
