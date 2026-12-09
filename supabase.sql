@@ -145,3 +145,26 @@ alter table public.docs replica identity full;
 do $$ begin
   alter publication supabase_realtime add table public.docs;
 exception when duplicate_object then null; end $$;
+
+-- ===== Supervisor limits enforced in the database (safe to run again) =====
+-- Only the owner may change Total Qty, Sales Price (sp), Cost Price (cost) or MCIP on a stock item that already exists.
+-- Supervisors can still change Purchases, Sales, Damages, transfers and add new items for approval.
+create or replace function public.guard_stock_fields() returns trigger
+language plpgsql set search_path = public as $$
+declare k text; o jsonb; f text;
+begin
+  if public.is_owner() then return new; end if;
+  for k in select jsonb_object_keys(coalesce(new.data->'rows', '{}'::jsonb)) loop
+    o := old.data->'rows'->k;
+    if o is null or jsonb_typeof(o) <> 'object' then continue; end if;
+    foreach f in array array['total','sp','cost','mcip','mcipAt','mcC','mcS'] loop
+      if (o->f) is distinct from (new.data->'rows'->k->f) then
+        raise exception 'Only the owner can change %', f using errcode = '42501';
+      end if;
+    end loop;
+  end loop;
+  return new;
+end $$;
+drop trigger if exists guard_stock_fields on public.docs;
+create trigger guard_stock_fields before update on public.docs
+  for each row when (old.path like 'days/%') execute function public.guard_stock_fields();
