@@ -2075,6 +2075,30 @@ function sortedOf(map,key){
 }
 var rowsOf=function(n){ return sortedOf('rows').filter(function(it){ return (it[1].nid||'1')===n; }); };
 var sortedRows=function(){ return rowsOf(nursery); };
+function sortedXq(){ var o=(day&&day.xq)||{}; return Object.keys(o).filter(function(id){ return o[id]&&o[id].rid; }).sort(function(a,b){ return (o[a].at||0)-(o[b].at||0); }).map(function(id){ return [id,o[id]]; }); }
+function makeXq(id){
+  var el=mk('div','pitem'), nm=mk('div','pname'), meta=mk('div','pmeta'); el.append(nm,meta); var R={nm:nm,meta:meta};
+  if(isOwner){ var act=mk('div','pact'), ok=mk('button','btn small primary','Approve'), no=mk('button','btn small danger','Reject'); ok.type='button'; no.type='button';
+    ok.addEventListener('click',function(){ approveXq(id,ok); }); no.addEventListener('click',function(){ rejectXq(id); }); act.append(ok,no); el.append(act); R.ok=ok; R.no=no; }
+  el._r=R; return el;
+}
+function updateXq(el,id,x){
+  var R=el._r, ed=editable(); R.nm.textContent='Transfer: '+fmtN(x.q)+' '+x.nm+' from '+NURS[x.f||'1']+' to '+NURS[x.o||'1'];
+  R.meta.textContent='Requested by '+(x.by||'a supervisor')+(x.at?' · '+fmtTime(x.at):'')+(x.n?' · '+x.n:'')+(isOwner?'':' · waiting for the owner');
+  if(R.ok){ R.ok.disabled=!ed; R.no.disabled=!ed; }
+}
+async function approveXq(id,btn){
+  var x=day&&day.xq&&day.xq[id], r=x&&day.rows&&day.rows[x.rid]; if(!x||!editable()||!isOwner) return;
+  if(!r||r.removed){ toast('That item is no longer in the list.'); return; }
+  var q=Math.floor(Number(x.q)||0), avail=bal(r); if(!(q>0)||q>avail){ toast('Only '+fmtN(avail)+' available now. Reject this request or ask the supervisor to send it again.',5000); return; }
+  var dr=destRow(r,x.o); if(dr&&dr[1].pending){ toast('The item is still waiting for approval in '+NURS[x.o]+'.'); return; }
+  if(btn) btn.disabled=true;
+  var patch=xferPatch(x.rid,r,x.o,q,x.by||'Supervisor',x.n||''); patch.xq={}; patch.xq[id]=null;
+  if(await save(patch)) toast(fmtN(q)+' '+r.name+' transferred to '+NURS[x.o]); else if(btn) btn.disabled=false;
+}
+async function rejectXq(id){
+  if(!editable()||!isOwner) return; var p={xq:{}}; p.xq[id]=null; if(await save(p)) toast('Transfer request rejected');
+}
 function sortedPending(){
   var o=(day&&day.rows)||{};
   return Object.keys(o).filter(function(id){ return o[id].pending && !o[id].removed; })
@@ -3803,13 +3827,20 @@ function updatePend(el,id,r){
   }
 }
 function renderPending(){
-  var items=day ? sortedPending() : [], box=$('#pendBox'), list=$('#pendList'), seen=new Set(), pos=0;
-  box.hidden=!items.length;
-  $('#pendSub').textContent = isOwner ? 'Set the opening quantity if needed, then approve or reject each item. Approved items join the list.' : 'The owner approves these items before they appear in the list.';
+  var items=day ? sortedPending() : [], xqs=day ? sortedXq() : [], box=$('#pendBox'), list=$('#pendList'), seen=new Set(), pos=0;
+  box.hidden=!(items.length||xqs.length);
+  $('#pendSub').textContent = isOwner ? 'Set the opening quantity if needed, then approve or reject each item or transfer. Approved items join the list and approved transfers move the stock.' : 'The owner approves new items and transfers before they take effect.';
   items.forEach(function(it){
     var id=it[0]; seen.add(id);
     var el=pendEls.get(id); if(!el){ el=makePend(id); pendEls.set(id,el); }
     updatePend(el,id,it[1]);
+    if(list.children[pos]!==el) list.insertBefore(el, list.children[pos]||null);
+    pos++;
+  });
+  xqs.forEach(function(it){
+    var id='xq'+it[0]; seen.add(id);
+    var el=pendEls.get(id); if(!el){ el=makeXq(it[0]); pendEls.set(id,el); }
+    updateXq(el,it[0],it[1]);
     if(list.children[pos]!==el) list.insertBefore(el, list.children[pos]||null);
     pos++;
   });
@@ -4785,6 +4816,19 @@ $('#xfFull').addEventListener('click', function(){
   $('#xfQty').value=String(Math.max(0,bal(r)));
 });
 $('#xfCancel').addEventListener('click', function(){ $('#dlgXfer').close(); });
+/* build the stock movements for one transfer; used when the owner transfers and when the owner approves a supervisor's request */
+function xferPatch(id,r,dest,q,by,note){
+  var from=r.nid||'1', dr=destRow(r,dest);
+  var rows=day.rows, maxO=0, at=Date.now();
+  Object.keys(rows).forEach(function(i){ maxO=Math.max(maxO,rows[i].order||0); });
+  var xid='x'+at.toString(36)+Math.random().toString(36).slice(2,5), did;
+  var patch={rows:{}};
+  patch.rows[id]={x:{}}; patch.rows[id].x[xid]={k:'out', q:q, o:dest, by:by, at:at, n:note};
+  if(dr){ did=dr[0]; patch.rows[did]={x:{}}; }
+  else { did='i'+at.toString(36)+Math.random().toString(36).slice(2,6); patch.rows[did]={order:maxO+1, name:r.name, total:0, purchase:0, sales:0, damages:0, nid:dest, auto:true, x:{}}; if(r.pot){ patch.rows[did].pot=1; patch.rows[did].pn=r.pn||''; patch.rows[did].pg=r.pg||''; patch.rows[did].col=r.col||''; if(r.dm) patch.rows[did].dm=Object.assign({},r.dm); if(r.cat) patch.rows[did].cat=r.cat; } }
+  patch.rows[did].x[xid]={k:'in', q:q, o:from, by:by, at:at, n:note};
+  return patch;
+}
 $('#fXfer').addEventListener('submit', async function(e){
   e.preventDefault();
   if(!canWrite||!editable()||!xfCtx) return;
@@ -4795,14 +4839,14 @@ $('#fXfer').addEventListener('submit', async function(e){
   if(q>avail){ err.textContent='Only '+fmtN(avail)+' available in '+NURS[from]+'.'; return; }
   var dr=destRow(r,dest);
   if(dr&&dr[1].pending){ err.textContent='This item is still waiting for approval in '+NURS[dest]+'.'; return; }
-  var rows=day.rows, maxO=0, at=Date.now(), by=nameNow()||(isOwner?'Owner':'Supervisor'), note=$('#xfNote').value.trim().replace(/\s+/g,' ');
-  Object.keys(rows).forEach(function(i){ maxO=Math.max(maxO,rows[i].order||0); });
-  var xid='x'+at.toString(36)+Math.random().toString(36).slice(2,5), did;
-  var patch={rows:{}};
-  patch.rows[id]={x:{}}; patch.rows[id].x[xid]={k:'out', q:q, o:dest, by:by, at:at, n:note};
-  if(dr){ did=dr[0]; patch.rows[did]={x:{}}; }
-  else { did='i'+at.toString(36)+Math.random().toString(36).slice(2,6); patch.rows[did]={order:maxO+1, name:r.name, total:0, purchase:0, sales:0, damages:0, nid:dest, auto:true, x:{}}; if(r.pot){ patch.rows[did].pot=1; patch.rows[did].pn=r.pn||''; patch.rows[did].pg=r.pg||''; patch.rows[did].col=r.col||''; if(r.dm) patch.rows[did].dm=Object.assign({},r.dm); if(r.cat) patch.rows[did].cat=r.cat; } }
-  patch.rows[did].x[xid]={k:'in', q:q, o:from, by:by, at:at, n:note};
+  var by=nameNow()||(isOwner?'Owner':'Supervisor'), note=$('#xfNote').value.trim().replace(/\s+/g,' ');
+  if(!isOwner){
+    var at0=Date.now(), qid='q'+at0.toString(36)+Math.random().toString(36).slice(2,5), rq={}; rq[qid]={rid:id, nm:r.name, q:q, f:from, o:dest, by:by, at:at0, n:note};
+    $('#dlgXfer').close();
+    if(await save({xq:rq})) toast('Transfer of '+fmtN(q)+' '+r.name+' to '+NURS[dest]+' sent to the owner for approval',4500);
+    return;
+  }
+  var patch=xferPatch(id,r,dest,q,by,note);
   $('#dlgXfer').close();
   if(await save(patch)) toast(fmtN(q)+' '+r.name+' transferred to '+NURS[dest]);
 });
