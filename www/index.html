@@ -3568,11 +3568,16 @@ async function updCheck(force){
   if(!force&&Date.now()-updLast<600000) return; updLast=Date.now();
   try{
     var t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text(), m=t.match(/var APP_BUILD='([^']*)'/);
-    if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==('__BUI'+'LD__')&&APP_BUILD!==('__BUI'+'LD__')){ var b=$('#updBar'); b.hidden=false; b.style.display='flex'; }
+    if(m&&m[1]&&m[1]!==APP_BUILD&&m[1]!==('__BUI'+'LD__')&&APP_BUILD!==('__BUI'+'LD__')){
+      /* A phone that keeps the app open for days must not keep running old code: reload by itself when nobody is typing, at most once every 5 minutes. */
+      var busy=!!document.querySelector('dialog[open]')||(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)), last=0; try{ last=Number(localStorage.getItem('updAuto'))||0; }catch(e){}
+      if(!busy&&Date.now()-last>300000){ try{ localStorage.setItem('updAuto',String(Date.now())); }catch(e){} appRefresh(); return; }
+      var b=$('#updBar'); b.hidden=false; b.style.display='flex'; }
   }catch(e){}
 }
-document.addEventListener('visibilitychange', function(){ if(!document.hidden) updCheck(false); });
-setTimeout(function(){ updCheck(true); },4000); setInterval(function(){ updCheck(false); },1800000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) updCheck(true); });
+setTimeout(function(){ updCheck(true); },4000); setInterval(function(){ updCheck(true); },300000);
+(function(){ var v=$('#appVer'); if(v&&APP_BUILD&&APP_BUILD.indexOf('__BUI')<0) v.textContent='App version '+APP_BUILD; })();
 
 /* ---------- daily report send + phone alerts ---------- */
 $('#repSetBtn').addEventListener('click', async function(){
