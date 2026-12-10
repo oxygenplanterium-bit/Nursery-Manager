@@ -231,10 +231,10 @@ textarea{resize:vertical; min-height:76px}
 .fddrop .fdlist{border:0; border-top:1px solid var(--line); border-radius:0; background:none}
 .fdlist{display:flex; flex-direction:column; gap:8px}
 .fdlist h2{display:flex; align-items:center; gap:8px}
-.fdrow{display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:9px 0; border-top:1px solid var(--line)}
+.fdrow{display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:9px 0; border-top:1px solid var(--line)}
 .fdrow:first-of-type{border-top:0}
 .fdrow .nm{font-weight:600; min-width:0; overflow-wrap:anywhere}
-.fdrow .dt{font-size:.85rem; color:var(--muted); text-align:right}
+.fdrow .dt{font-size:.85rem; color:var(--muted); text-align:left}
 .fdempty{color:var(--muted); font-size:.92rem}
 @media (min-width:700px){ .fdgrid{grid-template-columns:repeat(4,minmax(0,1fr))} .fdc b{font-size:2.8rem} }
 .dgrid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
