@@ -1038,7 +1038,7 @@ select:not([multiple]){pointer-events:none}
         </div>
         <div class="two">
           <label class="f"><span>Bill no. (optional)</span><input type="text" id="csBill" maxlength="30" autocomplete="off"></label>
-          <label class="f"><span>Amount in ₹ (optional)</span><input type="number" id="csAmt" min="0" step="0.01" inputmode="decimal"></label>
+          <label class="f"><span>Amount in ₹ (optional)</span><input type="text" id="csAmt" inputmode="decimal" autocomplete="off" placeholder="e.g. 1500"></label>
         </div>
         <label class="f"><span>Mode of payment</span><select id="csMode"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option><option value="card">Card</option></select></label>
         <p class="pmeta" id="csErr" style="color:var(--warn)"></p>
@@ -5754,11 +5754,11 @@ $('#csPhone').addEventListener('input', function(){ var v=this.value.replace(/\D
 $('#fCs').addEventListener('submit', function(e){
   e.preventDefault();
   if(!editable()) return;
-  var err=$('#csErr'), name=cleanName($('#csName').value), phoneRaw=$('#csPhone').value.trim(), bill=cleanName($('#csBill').value), amt=parseFloat($('#csAmt').value);
+  var err=$('#csErr'), name=cleanName($('#csName').value), phoneRaw=$('#csPhone').value.trim(), bill=cleanName($('#csBill').value), amtTxt=$('#csAmt').value.replace(/[\s,\u20b9]|rs\.?/gi,''), amt=parseFloat(amtTxt);
   var digits=phoneRaw.replace(/\D/g,'');
   if(!name && !phoneRaw){ err.textContent='Enter the customer name or phone number.'; return; }
   if(phoneRaw && digits.length!==10){ err.textContent='The phone number must be exactly 10 digits.'; return; }
-  if($('#csAmt').value.trim()!=='' && !(amt>=0)){ err.textContent='Enter a valid amount.'; return; }
+  if(amtTxt!=='' && !(/^\d+(\.\d{1,2})?$/.test(amtTxt)&&amt>=0)){ err.textContent='Enter the amount as numbers only, for example 1500 or 1500.50.'; return; }
   if(needSup()){ err.textContent='Choose your name at the top first.'; return; }
   if(bill && csItems().some(function(it){ return it[1].bill && normName(it[1].bill)===normName(bill); })){ err.textContent='Bill no. '+bill+' is already entered today.'; return; }
   err.textContent='';
