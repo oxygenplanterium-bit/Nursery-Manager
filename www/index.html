@@ -5653,12 +5653,21 @@ function makeCs(id){
       var p={cs:{}}; p.cs[id]=null; save(p);
     });
   });
-  el.append(t,meta,rm); el._r={t:t,meta:meta,rm:rm}; el._id=id;
+  var ea=mk('button','btn small','Add Amount'); ea.type='button'; ea.style.cssText='align-self:flex-start;margin-right:8px';
+  ea.addEventListener('click', async function(){
+    if(!editable()) return; var cur=(day&&day.cs&&day.cs[id])||{};
+    var v=window.prompt('Amount in rupees for '+([cur.name,cur.phone].filter(Boolean).join(' ')||'this sale'), cur.amt>0?String(cur.amt):''); if(v===null) return;
+    var t=String(v).replace(/[\s,\u20b9]|rs\.?/gi,''); if(!/^\d+(\.\d{1,2})?$/.test(t)||!(parseFloat(t)>0)){ toast('Enter the amount as numbers only, for example 1500.',4000); return; }
+    var p={cs:{}}; p.cs[id]={amt:Math.round(parseFloat(t)*100)/100}; if(await save(p)) toast('Amount saved');
+  });
+  var row=mk('div'); row.style.cssText='display:flex;flex-wrap:wrap;gap:8px'; row.append(ea,rm); rm.style.alignSelf='';
+  el.append(t,meta,row); el._r={t:t,meta:meta,rm:rm,ea:ea}; el._id=id;
   return el;
 }
 function updateCs(el,x,ed){
   var R=el._r;
   R.t.textContent=[x.name,x.phone].filter(Boolean).join(' \u00b7 ');
+  if(R.ea){ R.ea.textContent=x.amt>0?'Edit Amount':'Add Amount'; R.ea.disabled=!ed||(x.mode==='cash'&&x.amt>0&&!!selDate&&!!hoCovered()[selDate+'|'+el._id]); }
   R.meta.textContent=[x.bill?'Bill no. '+x.bill:'No bill no.', x.amt>0?'\u20b9'+fmtMoney(x.amt):'No amount', x.mode?({cash:'Cash',upi:'UPI',bank:'Bank',card:'Card'}[x.mode]||x.mode):'', x.by?'By '+x.by:'', fmtTime(x.at), (x.mode==='cash'&&Number(x.amt)>0&&selDate)?hoStatus(selDate,el._id):''].filter(Boolean).join(' \u00b7 ');
   R.rm.hidden=!ed;
 }
@@ -5756,6 +5765,7 @@ function renderCs(){
 $('#csDay').addEventListener('change', function(){ var k=this.value; if(!k) return; if(k>todayKey()){ toast('Choose today or an earlier date.'); this.value=selDate; return; } followToday=(k===todayKey()); subscribeDay(k); });
 $('#csToday').addEventListener('click', function(){ followToday=true; subscribeDay(todayKey()); });
 $('#csPhone').addEventListener('input', function(){ var v=this.value.replace(/\D/g,''); if(v.length===12&&v.indexOf('91')===0) v=v.slice(2); else if(v.length===11&&v.charAt(0)==='0') v=v.slice(1); v=v.slice(0,10); if(v!==this.value) this.value=v; });
+var csNoAmt=false; $('#csAmt').addEventListener('input',function(){ csNoAmt=false; });
 $('#fCs').addEventListener('submit', function(e){
   e.preventDefault();
   if(!editable()) return;
@@ -5765,12 +5775,13 @@ $('#fCs').addEventListener('submit', function(e){
   if(phoneRaw && digits.length!==10){ err.textContent='The phone number must be exactly 10 digits.'; return; }
   if(amtTxt!=='' && !(/^\d+(\.\d{1,2})?$/.test(amtTxt)&&amt>=0)){ err.textContent='Enter the amount as numbers only, for example 1500 or 1500.50.'; return; }
   if(needSup()){ err.textContent='Choose your name at the top first.'; return; }
+  if(amtTxt==='' && !csNoAmt){ csNoAmt=true; err.textContent='No amount entered. Type the amount, or tap Add again to save without one.'; return; }
   if(bill && csItems().some(function(it){ return it[1].bill && normName(it[1].bill)===normName(bill); })){ err.textContent='Bill no. '+bill+' is already entered today.'; return; }
   err.textContent='';
   var id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), p={cs:{}};
   p.cs[id]={name:name, nid:nursery, phone:phoneRaw ? digits : '', bill:bill, amt:(amt>0?Math.round(amt*100)/100:0), mode:$('#csMode').value||'cash', by:nameNow()||(isOwner?'Owner':''), at:Date.now()};
   save(p).then(function(ok){
-    if(ok){ $('#csName').value=''; $('#csPhone').value=''; $('#csBill').value=''; $('#csAmt').value=''; toast('Customer added'); }
+    if(ok){ $('#csName').value=''; $('#csPhone').value=''; $('#csBill').value=''; $('#csAmt').value=''; csNoAmt=false; toast('Customer added'); }
   });
 });
 
