@@ -2579,7 +2579,7 @@ $('#pedFileDel').addEventListener('click',function(){ pedImg=''; pedPhShow(''); 
 function potImgCompress(file){
   return new Promise(function(res,rej){ var fr=new FileReader(); fr.onerror=function(){ rej(); };
     fr.onload=function(){ var im=new Image(); im.onerror=function(){ rej(); };
-      im.onload=function(){ var m=Math.max(im.width,im.height), k=m>1600?1600/m:1, c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.imageSmoothingQuality='high'; x.drawImage(im,0,0,c.width,c.height); var o85=c.toDataURL('image/jpeg',0.85); attSideTrim(o85).then(function(t){ res(t||o85); }); };
+      im.onload=function(){ var m=Math.max(im.width,im.height), k=m>1600?1600/m:1, c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.imageSmoothingQuality='high'; x.drawImage(im,0,0,c.width,c.height); var o85=c.toDataURL('image/jpeg',0.85); attTidy(o85).then(function(t){ res(t||o85); }); };
       im.src=fr.result; };
     fr.readAsDataURL(file); });
 }
@@ -2789,12 +2789,40 @@ function attSideTrim(src){
     im.src=src;
   }catch(e){ res(null); } });
 }
+
+/* crop a catalogue-style photo to its content (white margins removed, content centred) so it fills the card edge to edge; null when nothing to do */
+function attFit(src){
+  return new Promise(function(res){ try{
+    var im=new Image(); im.onerror=function(){ res(null); };
+    im.onload=function(){ try{
+      var W=im.naturalWidth||im.width, H=im.naturalHeight||im.height; if(W<80||H<80) return res(null);
+      var k=Math.min(1,800/W), aw=Math.max(40,Math.round(W*k)), ah=Math.max(40,Math.round(H*k)), c=document.createElement('canvas'); c.width=aw; c.height=ah;
+      var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,aw,ah); x.drawImage(im,0,0,aw,ah); var d=x.getImageData(0,0,aw,ah).data, i, j, o;
+      function px(a,b){ var q=(b*aw+a)*4; return [d[q],d[q+1],d[q+2]]; }
+      var cs=[px(2,2),px(aw-3,2),px(2,ah-3),px(aw-3,ah-3)], bg=[0,1,2].map(function(z){ return Math.round(cs.reduce(function(t,v){ return t+v[z]; },0)/4); });
+      if(bg[0]*0.3+bg[1]*0.59+bg[2]*0.11<215) return res(null);
+      for(i=0;i<4;i++) if(Math.abs(cs[i][0]-bg[0])+Math.abs(cs[i][1]-bg[1])+Math.abs(cs[i][2]-bg[2])>45) return res(null);
+      var cc=new Array(aw).fill(0), rc=new Array(ah).fill(0);
+      for(j=0;j<ah;j++) for(i=0;i<aw;i++){ o=(j*aw+i)*4; if(Math.abs(d[o]-bg[0])+Math.abs(d[o+1]-bg[1])+Math.abs(d[o+2]-bg[2])>70){ cc[i]++; rc[j]++; } }
+      var x1=0,x2=aw-1,y1=0,y2=ah-1; while(x1<aw&&cc[x1]<2) x1++; while(x2>0&&cc[x2]<2) x2--; while(y1<ah&&rc[y1]<2) y1++; while(y2>0&&rc[y2]<2) y2--;
+      if(x2-x1<aw*0.25||y2-y1<ah*0.15) return res(null);
+      var px_=Math.max(6,Math.round(aw*0.025)), py=Math.max(6,Math.round(ah*0.03));
+      x1=Math.max(0,x1-px_); x2=Math.min(aw-1,x2+px_); y1=Math.max(0,y1-py); y2=Math.min(ah-1,y2+py);
+      var lossX=(x1+(aw-1-x2))/aw, lossY=(y1+(ah-1-y2))/ah; if(lossX<0.04&&lossY<0.06) return res(null);
+      var sx=Math.round(x1/k), sy=Math.round(y1/k), sw=Math.min(W-sx,Math.round((x2-x1+1)/k)), sh=Math.min(H-sy,Math.round((y2-y1+1)/k));
+      var oc=document.createElement('canvas'); oc.width=sw; oc.height=sh; var ox=oc.getContext('2d'); ox.fillStyle='rgb('+bg.join(',')+')'; ox.fillRect(0,0,sw,sh); ox.drawImage(im,sx,sy,sw,sh,0,0,sw,sh);
+      res(oc.toDataURL('image/jpeg',0.92));
+    }catch(e){ res(null); } };
+    im.src=src;
+  }catch(e){ res(null); } });
+}
+async function attTidy(src){ var a=await attSideTrim(src), b=await attFit(a||src); return b||a||null; }
 var attCleanBusy=false;
 /* owner: clean every saved pot photo once and save the cleaned copy to the server (the original is kept in field o) */
 async function attCleanAll(){
   if(attCleanBusy||!isOwner||!db||!db.list) return; attCleanBusy=true;
   try{
-    var done={}; try{ done=JSON.parse(localStorage.getItem('attCl')||'{}')||{}; }catch(e){}
+    var done={}; try{ done=JSON.parse(localStorage.getItem('attCl2')||'{}')||{}; }catch(e){}
     var paths=[]; Object.keys(attIdx).forEach(function(k){ if(k.charAt(0)==='p'&&k.charAt(1)!=='a') (attIdx[k]||[]).forEach(function(z){ if(attIsImg(z.n)) paths.push(z.path); }); });
     try{ (await db.list('photos/pi_','n')).forEach(function(z){ paths.push(z.path); }); }catch(e){}
     var changed=0;
@@ -2802,14 +2830,14 @@ async function attCleanAll(){
       var pth=paths[i]; if(done[pth]) continue;
       try{
         var dd=attDataC[pth]; if(!dd||dd.cl===undefined){ var sn=await db.doc(pth).get(); dd=sn.exists?(sn.data()||{}):{}; }
-        if(!dd.d||!/^data:image/.test(dd.d)||dd.cl){ done[pth]=1; continue; }
-        var nd=await attSideTrim(dd.d);
-        if(nd&&nd.length>1000){ await db.doc(pth).update({d:nd,o:dd.d,cl:1}); var chk=await db.doc(pth).get(); if(!chk.exists||((chk.data()||{}).d||'').length!==nd.length) throw new Error('x'); attDataC[pth]=Object.assign({},dd,{d:nd,cl:1}); var pg=String(pth).replace(/^photos\/pi_/,''); if(pth.indexOf('photos/pi_')===0) potImgC[pg]=nd; changed++; }
-        else { await db.doc(pth).update({cl:1}); attDataC[pth]=Object.assign({},dd,{cl:1}); }
+        if(!dd.d||!/^data:image/.test(dd.d)||dd.cl>=2){ done[pth]=1; continue; }
+        var nd=await attTidy(dd.d);
+        if(nd&&nd.length>1000){ await db.doc(pth).update({d:nd,o:dd.o||dd.d,cl:2}); var chk=await db.doc(pth).get(); if(!chk.exists||((chk.data()||{}).d||'').length!==nd.length) throw new Error('x'); attDataC[pth]=Object.assign({},dd,{d:nd,cl:2}); var pg=String(pth).replace(/^photos\/pi_/,''); if(pth.indexOf('photos/pi_')===0) potImgC[pg]=nd; changed++; }
+        else { await db.doc(pth).update({cl:2}); attDataC[pth]=Object.assign({},dd,{cl:2}); }
         done[pth]=1;
       }catch(e){}
     }
-    try{ localStorage.setItem('attCl',JSON.stringify(done)); }catch(e){}
+    try{ localStorage.setItem('attCl2',JSON.stringify(done)); }catch(e){}
     if(changed){ toast(changed+' photo'+(changed>1?'s':'')+' tidied'); renderAll(); }
   }finally{ attCleanBusy=false; }
 }
@@ -2921,7 +2949,7 @@ $('#attFile').addEventListener('change',async function(){
     msg.textContent='Preparing '+(i+1)+' of '+fs.length+'...';
     try{
       var isI=/^image\//.test(f.type)||attIsImg(f.name), nm=f.name||('Photo '+(attCount(key)+1)+'.jpg'), data;
-      if(isI){ data=await attEnhance(f); try{ var tr=await attSideTrim(data); if(tr) data=tr; }catch(e){} nm=nm.replace(/\.(png|webp|gif|bmp|heic)$/i,'.jpg'); if(!attIsImg(nm)) nm+='.jpg'; }
+      if(isI){ data=await attEnhance(f); try{ var tr=await attTidy(data); if(tr) data=tr; }catch(e){} nm=nm.replace(/\.(png|webp|gif|bmp|heic)$/i,'.jpg'); if(!attIsImg(nm)) nm+='.jpg'; }
       else { if(f.size>600*1024){ bad.push(nm+' is over 600 KB'); continue; } data=await attRead(f); }
       var path='photos/pa_'+key+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,4);
       await db.doc(path).set({d:data,n:nm,at:Date.now()}); var chk=await db.doc(path).get(); if(!chk.exists||((chk.data()||{}).d||'').length!==data.length) throw new Error('not saved'); attDataC[path]={d:data,n:nm};
