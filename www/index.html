@@ -7892,7 +7892,7 @@ async function autoBackupRun(force){
     var out=await buildBackup(null,true); if(!out) return;
     var txt=JSON.stringify(out);
     await nmbTx('readwrite',function(st){ return st.put(txt,key); });
-    var ks=await nmbList(); for(var i=14;i<ks.length;i++){ (function(k){ nmbTx('readwrite',function(st){ return st.delete(k); }); })(ks[i]); }
+    var ks=await nmbList(); for(var i=60;i<ks.length;i++){ (function(k){ nmbTx('readwrite',function(st){ return st.delete(k); }); })(ks[i]); }
     if(downloads&&downloads.saveQuiet){ try{ await downloads.saveQuiet('nursery-backup-'+key+'.json',txt); }catch(e){} }
     try{ localStorage.setItem('nmbLast',key); localStorage.setItem('nmbAt',String(Date.now())); }catch(e){}
     autoBackupUI();

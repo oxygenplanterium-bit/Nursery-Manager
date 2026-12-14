@@ -57,7 +57,7 @@ drop trigger if exists docs_audit on public.docs;
 create trigger docs_audit after insert or update or delete on public.docs
   for each row execute function public.docs_audit();
 
--- 2. Daily copy of all data (photos left out) kept for 30 days
+-- 2. Daily copy of all data (photos left out) kept for 90 days
 create table if not exists public.docs_backup (
   day date not null,
   path text not null,
@@ -78,7 +78,7 @@ begin
   insert into public.docs_backup(day, path, data)
     select d, path, data from public.docs
     where path not like 'photos/%' and path not like 'chatph/%' and path not like 'push/%' and path not like 'lock%';
-  delete from public.docs_backup where day < d - 30;
+  delete from public.docs_backup where day < d - 90;
   delete from public.audit_log where at < now() - interval '400 days';
 end $$;
 
