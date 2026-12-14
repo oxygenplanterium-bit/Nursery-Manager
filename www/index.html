@@ -95,6 +95,7 @@
 .potcard .pq label{align-items:stretch; text-align:center; gap:3px; margin:0}
 .potcard .pq input,.potcard .pq .qv{box-sizing:border-box; height:38px; min-height:38px; padding:0 4px; margin:0; text-align:center; font-size:1rem; font-weight:700; line-height:1.2; border-radius:10px}
 .potcard .pq input{-moz-appearance:textfield}
+.potcard .pq.pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr)}
 .potcard .pact{display:flex; gap:8px}
 .potcard .pact button{flex:1 1 0; padding:6px 8px; border:1px solid var(--line); border-radius:9px; background:var(--card); color:var(--ink); font-weight:700; font-size:.8rem; cursor:pointer}
 .potcard .padd{width:100%; padding:9px 10px; border:1.5px dashed var(--accent); border-radius:12px; background:transparent; color:var(--accent); font-weight:800; font-size:.9rem; cursor:pointer}
@@ -2757,8 +2758,8 @@ var attRawJ='', attIdx={}, attDataC={}, attLoadedAt=0, attBusy=false, ATT_MAX=10
 function attIsImg(n){ return /\.(jpe?g|png|webp|gif|bmp|heic)$/i.test(n||''); }
 function attKeyOf(path){ var b=String(path).slice(10), k=b.lastIndexOf('_'); return k>0?b.slice(0,k):b; }
 function attMerge(){ try{ var rows=(day&&day.rows)||{}; Object.keys(rows).forEach(function(id){ var r=rows[id]; if(!r||!r.pot||!r.pg||!attIdx[id]) return; var k='p'+r.pg; attIdx[k]=(attIdx[k]||[]).concat(attIdx[id]); delete attIdx[id]; attIdx[k].sort(function(a,b){ return a.path<b.path?-1:1; }); }); }catch(e){} }
-/* keep a money figure on one line by shrinking its font as it gets longer */
-function fitAmt(el,txt){ el.textContent=txt; var n=String(txt).length; el.style.whiteSpace='nowrap'; el.style.overflow='hidden'; el.style.fontSize=n>4?Math.max(.55,Math.round(500/n)/100)+'em':''; }
+/* keep a money figure on one line at the normal font size (the Amount column is wider instead) */
+function fitAmt(el,txt){ el.textContent=txt; var n=String(txt).length; el.style.whiteSpace='nowrap'; el.style.fontSize=''; }
 function attCount(key){ return (attIdx[key]||[]).length; }
 /* The photo key for an item row: its own photos, else the photos saved for another row with the same name (for example after a transfer to another nursery). */
 function attKeyFor(id,r){ try{ if((attIdx[id]||[]).length||!r||r.pot) return id; var nm=String(r.name||'').trim().toLowerCase(); if(!nm) return id; var rows=(day&&day.rows)||{}, ks=Object.keys(rows); for(var i=0;i<ks.length;i++){ var o=rows[ks[i]]; if(o&&!o.pot&&!o.removed&&ks[i]!==id&&String(o.name||'').trim().toLowerCase()===nm&&(attIdx[ks[i]]||[]).length) return ks[i]; } }catch(e){} return id; }
