@@ -705,6 +705,8 @@ select:not([multiple]){pointer-events:none}
 #attReset{margin-bottom:14px}
 #fSup,#fStaff{border:1.5px solid var(--line); border-radius:14px; padding:12px; margin:6px 0 18px; background:var(--card)}
 #supWarn:empty,#staffWarn:empty{display:none}
+.brand h1{white-space:nowrap; text-wrap:nowrap; min-width:0; flex:1 1 auto; overflow:hidden}
+.brand .logo{flex:0 0 auto}
 </style>
 
 <div class="wrap">
@@ -9997,4 +9999,8 @@ boot();
 })();
 </script>
 
+<script>
+(function(){ function fit(){ var h=document.querySelector('.brand h1'); if(!h||!h.offsetParent) return; h.style.fontSize=''; var fs=parseFloat(getComputedStyle(h).fontSize)||24, n=0; while(h.scrollWidth>h.clientWidth+1&&fs>12&&n++<40){ fs-=0.5; h.style.fontSize=fs+'px'; } }
+window.addEventListener('resize',fit); window.addEventListener('orientationchange',fit); window.addEventListener('load',fit); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit); setTimeout(fit,300); setTimeout(fit,1500); })();
+</script>
 </body></html>
