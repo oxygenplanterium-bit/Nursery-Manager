@@ -288,6 +288,11 @@ function toBase64(buf) {
   return btoa(s);
 }
 const downloads = {
+  async saveQuiet(name, text) {
+    if (!Capacitor.isNativePlatform()) return false;
+    await Filesystem.writeFile({ path: 'NurseryBackups/' + name, data: text, directory: Directory.Documents, encoding: Encoding.UTF8, recursive: true });
+    return true;
+  },
   async save(o) {
     const name = o.filename || 'file', isStr = typeof o.data === 'string';
     if (Capacitor.isNativePlatform()) {
