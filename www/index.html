@@ -1051,6 +1051,7 @@ select:not([multiple]){pointer-events:none}
       <div class="tl" id="csList"></div>
       </div>
       <div id="hoBox" style="display:flex;flex-direction:column;gap:8px;margin-top:14px"></div>
+      <div id="csxBox" style="display:none;flex-direction:column;gap:8px;margin-top:14px"></div>
       <div id="padSold"></div>
       </div>
     </section>
@@ -5780,7 +5781,7 @@ function makeCs(id){
   rm.addEventListener('click', function(){
     arm(rm,'cs'+id,'Remove', async function(){
       if(!editable()||!isOwner) return;
-      var p={cs:{}}; p.cs[id]=null; save(p);
+      var cur=(day&&day.cs&&day.cs[id])||null, p={cs:{},csx:{}}; p.cs[id]=null; if(cur) p.csx[id]=Object.assign({},cur,{rmBy:nameNow()||'Owner',rmAt:Date.now()}); save(p);
     });
   });
   var ea=mk('button','btn small','Add Amount'); ea.type='button'; ea.style.cssText='align-self:flex-start;margin-right:8px';
@@ -5890,8 +5891,26 @@ function renderCs(){
     pos++;
   });
   csEls.forEach(function(el,id){ if(!seen.has(id)){ el.remove(); csEls.delete(id); } });
-  renderHo();
+  renderHo(); renderCsx();
 }
+function renderCsx(){
+  var box=$('#csxBox'); if(!box) return; box.textContent='';
+  var o=(day&&day.csx)||{}, ids=Object.keys(o).filter(function(k){ return o[k]; }).sort(function(a,b){ return (o[b].rmAt||0)-(o[a].rmAt||0); });
+  if(!isOwner||!ids.length){ box.style.display='none'; return; }
+  box.style.display='flex';
+  box.append(mk('h2',null,'Removed Entries ('+ids.length+')'));
+  box.append(mk('p','pmeta','Customer entries that were removed on this date. Tap Restore to bring one back exactly as it was.'));
+  ids.forEach(function(id){
+    var x=o[id], it=mk('div','pitem'), t=mk('div','pname',[x.name,x.phone].filter(Boolean).join(' · ')||'Entry'), m=mk('div','pmeta',[x.bill?'Bill no. '+x.bill:'No bill no.', x.amt>0?'₹'+fmtMoney(x.amt):'No amount', x.mode?({cash:'Cash',upi:'UPI',bank:'Bank',card:'Card'}[x.mode]||x.mode):'', x.by?'Entered by '+x.by:'', NURS[x.nid||'1'], 'Removed by '+(x.rmBy||'?')+' at '+fmtTime(x.rmAt)].filter(Boolean).join(' · ')), b=mk('button','btn small','Restore');
+    b.type='button'; b.style.alignSelf='flex-start'; it.style.background='color-mix(in srgb,var(--card) 92%,#888)';
+    b.addEventListener('click', async function(){
+      if(!editable()||!isOwner) return; var c=Object.assign({},(day&&day.csx&&day.csx[id])||{}); if(!c) return; delete c.rmBy; delete c.rmAt;
+      var p={cs:{},csx:{}}; p.cs[id]=c; p.csx[id]=null; if(await save(p)) toast('Entry restored');
+    });
+    it.append(t,m,b); box.append(it);
+  });
+}
+
 $('#csDay').addEventListener('change', function(){ var k=this.value; if(!k) return; if(k>todayKey()){ toast('Choose today or an earlier date.'); this.value=selDate; return; } followToday=(k===todayKey()); subscribeDay(k); });
 $('#csToday').addEventListener('click', function(){ followToday=true; subscribeDay(todayKey()); });
 $('#csPhone').addEventListener('input', function(){ var v=this.value.replace(/\D/g,''); if(v.length===12&&v.indexOf('91')===0) v=v.slice(2); else if(v.length===11&&v.charAt(0)==='0') v=v.slice(1); v=v.slice(0,10); if(v!==this.value) this.value=v; });
