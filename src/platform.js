@@ -320,6 +320,12 @@ const notify = {
   async show(title, body) { await LocalNotifications.schedule({ notifications: [{ id: Math.floor(Math.random() * 2000000000), title, body }] }); }
 };
 
+window.nmSetPassword = async (uid, password) => {
+  const r = await sb.functions.invoke('set-password', { body: { uid, password } });
+  if (r.error) { let m = r.error.message; try { const j = await r.error.context.json(); if (j && j.error) m = j.error; } catch (e) {} return { error: m }; }
+  return r.data && r.data.error ? { error: r.data.error } : { ok: true };
+};
+
 window.claude = {
   use: async n => {
     if (n === 'db') { await ready; return db; }
