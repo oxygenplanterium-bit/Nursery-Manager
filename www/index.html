@@ -2672,7 +2672,7 @@ function potLineMake(id){
 }
 function potImgApply(P,r0){
   var pg=r0.pg, cone=/\bcone\s+(painted|printed)\s*\(\s*wood/i.test(r0.pn||r0.name||'');
-  if(pg&&potImgC[pg]===undefined){ potImgC[pg]=''; try{ db.doc('photos/pi_'+pg).get().then(function(sn){ potImgC[pg]=sn.exists?((sn.data()||{}).d||''):''; potImgApply(P,r0); },function(){}); }catch(e){} }
+  if(pg&&potImgC[pg]===undefined){ potImgC[pg]=''; var pgf=function(){ potImgC[pg]=undefined; setTimeout(function(){ try{ potImgApply(P,r0); }catch(e){} },4000); }; try{ db.doc('photos/pi_'+pg).get().then(function(sn){ potImgC[pg]=sn.exists?((sn.data()||{}).d||''):''; potImgApply(P,r0); },pgf); }catch(e){ pgf(); } }
   var first=(attIdx['p'+pg]||[]).filter(function(z){ return attIsImg(z.n); })[0], fsrc='';
   if(first){ if(attDataC[first.path]) fsrc=attDataC[first.path].d||''; else attData(first.path).then(function(){ potImgApply(P,r0); },function(){}); }
   var src=fsrc||(pg&&potImgC[pg])||(cone?CONE_IMG:''); if(P.img._src!==src){ P.img._src=src; if(src){ P.pim.src=src; P.pim2.src=src; } } P.img.classList.toggle('on',!!src); P.img2.classList.toggle('on',!!src);
