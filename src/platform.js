@@ -331,6 +331,13 @@ window.nmSetPassword = async (uid, password) => {
   return r.data && r.data.error ? { error: r.data.error } : { ok: true };
 };
 
+window.nmAudit = async (limit, before) => {
+  let q = sb.from('audit_log').select('id,at,who,op,path,changes').order('at', { ascending: false }).limit(limit || 50);
+  if (before) q = q.lt('at', before);
+  const r = await q;
+  return r.error ? { error: r.error.message } : { rows: r.data || [] };
+};
+
 window.claude = {
   use: async n => {
     if (n === 'db') { await ready; return db; }
