@@ -733,6 +733,11 @@ select:not([multiple]){pointer-events:none}
     <div style="display:flex;gap:8px"><button class="btn small primary" type="button" id="tdStartView">View</button><button class="btn small" type="button" id="tdStartOk">OK</button></div>
   </section>
 
+  <section class="card alertcard" id="hoHome" hidden style="flex-direction:column;align-items:stretch;gap:8px;overflow:hidden">
+    <b id="hoHomeHead" style="margin:-14px -14px 2px;padding:12px 14px;background:var(--accent);color:#fff;display:block">Cash Handover Requests</b>
+    <div id="hoHomeList" style="display:flex;flex-direction:column;gap:8px"></div>
+  </section>
+
   <section class="card alertcard" id="loginAlert" hidden>
     <div id="loginAlertText"></div>
     <button class="btn small primary" type="button" id="loginAlertBtn">Approve</button>
@@ -3838,7 +3843,26 @@ function ownAlBox(a){
 }
 function ownAlItems(a){ if(!isOwner||!day||selDate!==latest()) return []; var seen=alSeenGet(); return a.list().filter(function(e){ return !seen[a.k+':'+selDate+':'+e.id]; }).sort(function(x,y){ return x.at-y.at; }); }
 function ownAlAck(a){ var seen=alSeenGet(); ownAlItems(a).forEach(function(e){ seen[a.k+':'+selDate+':'+e.id]=1; }); alSeenSet(seen); ownAlUpdate(); }
+function hoHomeRender(){
+  var box=document.getElementById('hoHome'); if(!box) return;
+  var l=document.getElementById('hoHomeList'); l.textContent='';
+  var reqs=isOwner?Object.keys(hoData).map(function(k){ return [k,hoData[k]]; }).filter(function(r){ return r[1].st==='p'; }).sort(function(a,b){ return (b[1].at||0)-(a[1].at||0); }):[];
+  box.hidden=!reqs.length; if(!reqs.length) return;
+  document.getElementById('hoHomeHead').textContent='Cash Handover Requests ('+reqs.length+')';
+  reqs.forEach(function(r){
+    var id=r[0], h=r[1], c=mk('div','pitem'); c.style.background='color-mix(in srgb,var(--accent) 10%,var(--card))';
+    c.append(mk('div','pname','\u20b9'+fmtMoney(h.amt)+' \u00b7 '+(NURS[h.nid||'1']||'')));
+    c.append(mk('div','pmeta',['Sales of '+h.d,'By '+(h.by||''),fmtTime(h.at)].filter(Boolean).join(' \u00b7 ')));
+    (h.lines||[]).forEach(function(x){ c.append(mk('div','pmeta','\u2022 '+[x[1]||'Customer',x[2]?'Bill no. '+x[2]:'','\u20b9'+fmtMoney(x[3])].filter(Boolean).join(' \u00b7 '))); });
+    var row=mk('div'); row.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px';
+    var ok=mk('button','btn primary','Confirm Cash Received'), no=mk('button','btn','Not Received'); ok.type=no.type='button';
+    ok.addEventListener('click',function(){ arm(ok,'hhok'+id,'Confirm Cash Received',async function(){ if(await hoPut(id,Object.assign({},h,{st:'ok',okAt:Date.now(),okBy:'Owner'}))) toast('Cash receipt confirmed'); }); });
+    no.addEventListener('click',function(){ arm(no,'hhno'+id,'Not Received',async function(){ if(await hoPut(id,Object.assign({},h,{st:'no',okAt:Date.now()}))) toast('Marked as not received'); }); });
+    row.append(ok,no); c.append(row); l.append(c);
+  });
+}
 function ownAlUpdate(){
+  try{ hoHomeRender(); }catch(e){}
   OWN_AL.forEach(function(a){
     var b=ownAlBox(a), l=ownAlItems(a); b.hidden=!l.length; if(!l.length) return;
     var by={}; l.forEach(function(e){ by[e.by]=(by[e.by]||0)+1; });
@@ -5822,7 +5846,7 @@ function hoStart(){
   db.watch('handover/',function(l){ var m={}; (l||[]).forEach(function(x){ m[x.path.slice(9)]=x.data||{}; }); var prev=Object.keys(hoData).filter(function(k){ return hoData[k].st==='p'; }).length, now=Object.keys(m).filter(function(k){ return m[k].st==='p'; }).length; var first=!hoLoaded; hoLoaded=true; hoData=m; try{ ownAlUpdate(); }catch(e){} if(isOwner&&!first&&now>prev) toast('A supervisor has asked you to confirm a cash handover.',4000); if(tab==='cs') renderCs(); });
 }
 var hoLoaded=false;
-function hoPut(id,d){ return db.doc('handover/'+id).set(d).then(function(){ hoData[id]=d; if(tab==='cs') renderCs(); return true; },onWriteErr); }
+function hoPut(id,d){ return db.doc('handover/'+id).set(d).then(function(){ hoData[id]=d; try{ hoHomeRender(); }catch(e){} if(tab==='cs') renderCs(); return true; },onWriteErr); }
 function hoCovered(){ var c={}; Object.keys(hoData).forEach(function(k){ var h=hoData[k]; if(h.st==='no') return; (h.ids||[]).forEach(function(i){ c[h.d+'|'+i]=h.st; }); }); return c; }
 function hoStatus(date,id){ var c=hoCovered()[date+'|'+id]; return c==='ok'?'Cash received by owner':c==='p'?'Handover waiting for owner':'Cash with supervisor'; }
 function hoRender(){ renderHo(); }
