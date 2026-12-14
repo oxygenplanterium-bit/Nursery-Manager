@@ -2579,7 +2579,7 @@ $('#pedFileDel').addEventListener('click',function(){ pedImg=''; pedPhShow(''); 
 function potImgCompress(file){
   return new Promise(function(res,rej){ var fr=new FileReader(); fr.onerror=function(){ rej(); };
     fr.onload=function(){ var im=new Image(); im.onerror=function(){ rej(); };
-      im.onload=function(){ var m=Math.max(im.width,im.height), k=m>1600?1600/m:1, c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.imageSmoothingQuality='high'; x.drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',0.85)); };
+      im.onload=function(){ var m=Math.max(im.width,im.height), k=m>1600?1600/m:1, c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.imageSmoothingQuality='high'; x.drawImage(im,0,0,c.width,c.height); var o85=c.toDataURL('image/jpeg',0.85); attSideTrim(o85).then(function(t){ res(t||o85); }); };
       im.src=fr.result; };
     fr.readAsDataURL(file); });
 }
@@ -2766,7 +2766,52 @@ function attCount(key){ return (attIdx[key]||[]).length; }
 function attKeyFor(id,r){ try{ if((attIdx[id]||[]).length||!r||r.pot) return id; var nm=String(r.name||'').trim().toLowerCase(); if(!nm) return id; var rows=(day&&day.rows)||{}, ks=Object.keys(rows); for(var i=0;i<ks.length;i++){ var o=rows[ks[i]]; if(o&&!o.pot&&!o.removed&&ks[i]!==id&&String(o.name||'').trim().toLowerCase()===nm&&(attIdx[ks[i]]||[]).length) return ks[i]; } }catch(e){} return id; }
 function attIndexLoad(){
   if(attBusy||!db) return; attBusy=true; attLoadedAt=Date.now();
-  db.list('photos/pa_','n').then(function(l){ var m={}; (l||[]).forEach(function(x){ var k=attKeyOf(x.path); (m[k]=m[k]||[]).push({path:x.path,n:(x.data&&x.data.n)||'File'}); }); Object.keys(m).forEach(function(k){ m[k].sort(function(a,b){ return a.path<b.path?-1:1; }); }); var j=JSON.stringify(m), ch=j!==attRawJ; attRawJ=j; attIdx=m; attMerge(); attBusy=false; if(ch) renderAll(); },function(){ attBusy=false; attLoadedAt=0; });
+  db.list('photos/pa_','n').then(function(l){ var m={}; (l||[]).forEach(function(x){ var k=attKeyOf(x.path); (m[k]=m[k]||[]).push({path:x.path,n:(x.data&&x.data.n)||'File'}); }); Object.keys(m).forEach(function(k){ m[k].sort(function(a,b){ return a.path<b.path?-1:1; }); }); var j=JSON.stringify(m), ch=j!==attRawJ; attRawJ=j; attIdx=m; attMerge(); attBusy=false; if(ch) renderAll(); if(isOwner) setTimeout(attCleanAll,3000); },function(){ attBusy=false; attLoadedAt=0; });
+}
+
+/* remove thin dark bars along the left/right edges of a photo; resolves a new data URL, or null when there is nothing to remove */
+function attSideTrim(src){
+  return new Promise(function(res){ try{
+    var im=new Image(); im.onerror=function(){ res(null); };
+    im.onload=function(){ try{
+      var W=im.naturalWidth||im.width, H=im.naturalHeight||im.height; if(W<80||H<80) return res(null);
+      var k=Math.min(1,700/W), aw=Math.max(40,Math.round(W*k)), ah=Math.max(40,Math.round(H*k)), c=document.createElement('canvas'); c.width=aw; c.height=ah;
+      var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,aw,ah); x.drawImage(im,0,0,aw,ah); var d=x.getImageData(0,0,aw,ah).data, fr=[], i, j;
+      for(i=0;i<aw;i++){ var n=0; for(j=0;j<ah;j++){ var o=(j*aw+i)*4; if(d[o]*0.3+d[o+1]*0.59+d[o+2]*0.11<110) n++; } fr.push(n/ah); }
+      var lim=Math.round(aw*0.12), mw=Math.max(2,Math.round(aw*0.04)), L=-1, R=aw, a, e;
+      for(a=0;a<lim;a++) if(fr[a]>=0.6){ e=a; while(e+1<aw&&fr[e+1]>=0.6) e++; if(e-a+1<=mw) L=e; a=e; }
+      for(a=aw-1;a>=aw-lim;a--) if(fr[a]>=0.6){ e=a; while(e-1>=0&&fr[e-1]>=0.6) e--; if(a-e+1<=mw) R=e; a=e; }
+      if(L<0&&R>=aw) return res(null);
+      var x1=L>=0?Math.round((L+1)/k)+2:0, x2=R<aw?Math.round(R/k)-2:W; if(x2-x1<W*0.6) return res(null);
+      var oc=document.createElement('canvas'); oc.width=x2-x1; oc.height=H; var ox=oc.getContext('2d'); ox.fillStyle='#fff'; ox.fillRect(0,0,oc.width,oc.height); ox.drawImage(im,x1,0,x2-x1,H,0,0,x2-x1,H);
+      res(oc.toDataURL('image/jpeg',0.9));
+    }catch(e){ res(null); } };
+    im.src=src;
+  }catch(e){ res(null); } });
+}
+var attCleanBusy=false;
+/* owner: clean every saved pot photo once and save the cleaned copy to the server (the original is kept in field o) */
+async function attCleanAll(){
+  if(attCleanBusy||!isOwner||!db||!db.list) return; attCleanBusy=true;
+  try{
+    var done={}; try{ done=JSON.parse(localStorage.getItem('attCl')||'{}')||{}; }catch(e){}
+    var paths=[]; Object.keys(attIdx).forEach(function(k){ if(k.charAt(0)==='p'&&k.charAt(1)!=='a') (attIdx[k]||[]).forEach(function(z){ if(attIsImg(z.n)) paths.push(z.path); }); });
+    try{ (await db.list('photos/pi_','n')).forEach(function(z){ paths.push(z.path); }); }catch(e){}
+    var changed=0;
+    for(var i=0;i<paths.length;i++){
+      var pth=paths[i]; if(done[pth]) continue;
+      try{
+        var dd=attDataC[pth]; if(!dd||dd.cl===undefined){ var sn=await db.doc(pth).get(); dd=sn.exists?(sn.data()||{}):{}; }
+        if(!dd.d||!/^data:image/.test(dd.d)||dd.cl){ done[pth]=1; continue; }
+        var nd=await attSideTrim(dd.d);
+        if(nd&&nd.length>1000){ await db.doc(pth).update({d:nd,o:dd.d,cl:1}); var chk=await db.doc(pth).get(); if(!chk.exists||((chk.data()||{}).d||'').length!==nd.length) throw new Error('x'); attDataC[pth]=Object.assign({},dd,{d:nd,cl:1}); var pg=String(pth).replace(/^photos\/pi_/,''); if(pth.indexOf('photos/pi_')===0) potImgC[pg]=nd; changed++; }
+        else { await db.doc(pth).update({cl:1}); attDataC[pth]=Object.assign({},dd,{cl:1}); }
+        done[pth]=1;
+      }catch(e){}
+    }
+    try{ localStorage.setItem('attCl',JSON.stringify(done)); }catch(e){}
+    if(changed){ toast(changed+' photo'+(changed>1?'s':'')+' tidied'); renderAll(); }
+  }finally{ attCleanBusy=false; }
 }
 function attData(path){
   if(attDataC[path]) return Promise.resolve(attDataC[path]);
@@ -2876,7 +2921,7 @@ $('#attFile').addEventListener('change',async function(){
     msg.textContent='Preparing '+(i+1)+' of '+fs.length+'...';
     try{
       var isI=/^image\//.test(f.type)||attIsImg(f.name), nm=f.name||('Photo '+(attCount(key)+1)+'.jpg'), data;
-      if(isI){ data=await attEnhance(f); nm=nm.replace(/\.(png|webp|gif|bmp|heic)$/i,'.jpg'); if(!attIsImg(nm)) nm+='.jpg'; }
+      if(isI){ data=await attEnhance(f); try{ var tr=await attSideTrim(data); if(tr) data=tr; }catch(e){} nm=nm.replace(/\.(png|webp|gif|bmp|heic)$/i,'.jpg'); if(!attIsImg(nm)) nm+='.jpg'; }
       else { if(f.size>600*1024){ bad.push(nm+' is over 600 KB'); continue; } data=await attRead(f); }
       var path='photos/pa_'+key+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,4);
       await db.doc(path).set({d:data,n:nm,at:Date.now()}); var chk=await db.doc(path).get(); if(!chk.exists||((chk.data()||{}).d||'').length!==data.length) throw new Error('not saved'); attDataC[path]={d:data,n:nm};
