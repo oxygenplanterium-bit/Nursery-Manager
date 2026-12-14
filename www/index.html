@@ -7267,7 +7267,7 @@ $('#fRst').addEventListener('submit', async function(e){
         Object.keys(tk).forEach(function(id){ if(tk[id]&&!tk[id].removed){ p.tasks=p.tasks||{}; p.tasks[id]={status:'', reason:'', note:'', who:'', at:null}; } });
         await db.doc(days[j].path).update(p); n++;
       }
-      try{ var phs2=await db.list('photos/'); for(var pj=0;pj<phs2.length;pj++){ await db.doc(phs2[pj].path).delete(); } }catch(e){}
+      try{ var phs2=await db.list('photos/'); for(var pj=0;pj<phs2.length;pj++){ if(/^photos\/p[ai]_/.test(phs2[pj].path)) continue; await db.doc(phs2[pj].path).delete(); } }catch(e){}
       await db.doc('meta/salary').update({e:null, p:null}).catch(function(e){ if(!e||e.code!=='not_found') throw e; });
       await db.doc('meta/invoices').delete().catch(function(e){ if(!e||e.code!=='not_found') throw e; });
       await db.doc('meta/accounts').delete().catch(function(e){ if(!e||e.code!=='not_found') throw e; });
