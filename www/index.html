@@ -2825,7 +2825,7 @@ async function attCleanAll(){
     var done={}; try{ done=JSON.parse(localStorage.getItem('attCl2')||'{}')||{}; }catch(e){}
     var paths=[]; Object.keys(attIdx).forEach(function(k){ if(k.charAt(0)==='p'&&k.charAt(1)!=='a') (attIdx[k]||[]).forEach(function(z){ if(attIsImg(z.n)) paths.push(z.path); }); });
     try{ (await db.list('photos/pi_','n')).forEach(function(z){ paths.push(z.path); }); }catch(e){}
-    var changed=0;
+    var changed=0, failed=0, todo=paths.filter(function(q){ return !done[q]; }).length; if(todo) toast('Tidying '+todo+' photo'+(todo>1?'s':'')+'...',2500);
     for(var i=0;i<paths.length;i++){
       var pth=paths[i]; if(done[pth]) continue;
       try{
@@ -2835,10 +2835,10 @@ async function attCleanAll(){
         if(nd&&nd.length>1000){ await db.doc(pth).update({d:nd,o:dd.o||dd.d,cl:2}); var chk=await db.doc(pth).get(); if(!chk.exists||((chk.data()||{}).d||'').length!==nd.length) throw new Error('x'); attDataC[pth]=Object.assign({},dd,{d:nd,cl:2}); var pg=String(pth).replace(/^photos\/pi_/,''); if(pth.indexOf('photos/pi_')===0) potImgC[pg]=nd; changed++; }
         else { await db.doc(pth).update({cl:2}); attDataC[pth]=Object.assign({},dd,{cl:2}); }
         done[pth]=1;
-      }catch(e){}
+      }catch(e){ failed++; }
     }
     try{ localStorage.setItem('attCl2',JSON.stringify(done)); }catch(e){}
-    if(changed){ toast(changed+' photo'+(changed>1?'s':'')+' tidied'); renderAll(); }
+    if(changed){ toast(changed+' photo'+(changed>1?'s':'')+' tidied'+(failed?', '+failed+' could not be saved':'')); renderAll(); } else if(failed) toast(failed+' photo'+(failed>1?'s':'')+' could not be tidied. Check your internet and reopen the app.',4000);
   }finally{ attCleanBusy=false; }
 }
 function attData(path){
