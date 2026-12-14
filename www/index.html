@@ -2791,6 +2791,12 @@ function attSideTrim(src){
 }
 
 /* catalogue-style photo: split into horizontal bands, centre each band, scale up (about 2200 px wide), balance white and sharpen; null when it is a real photograph */
+function attBox(src,w,h,R){
+  var n=w*h, tm=new Float32Array(n), out=new Float32Array(n), x, y, sum, w2=2*R+1;
+  for(y=0;y<h;y++){ sum=0; for(x=-R;x<=R;x++) sum+=src[y*w+Math.min(w-1,Math.max(0,x))]; for(x=0;x<w;x++){ tm[y*w+x]=sum/w2; sum+=src[y*w+Math.min(w-1,x+R+1)]-src[y*w+Math.max(0,x-R)]; } }
+  for(x=0;x<w;x++){ sum=0; for(y=-R;y<=R;y++) sum+=tm[Math.min(h-1,Math.max(0,y))*w+x]; for(y=0;y<h;y++){ out[y*w+x]=sum/w2; sum+=tm[Math.min(h-1,y+R+1)*w+x]-tm[Math.max(0,y-R)*w+x]; } }
+  return out;
+}
 function attFit(src){
   return new Promise(function(res0){ var res=function(v){ res0(v); }; function no(w){ attWhy=w; res0(null); } try{
     var im=new Image(); im.onerror=function(){ no('photo could not be read'); };
@@ -2823,21 +2829,29 @@ function attFit(src){
       var rd=1, lim1=Math.min(1,3200/oh,Math.sqrt(7000000/(OW*oh))); if(lim1<1){ rd=lim1; OW=Math.round(OW*rd); oh=Math.round(oh*rd); bands.forEach(function(bd){ bd.dw=Math.round(bd.dw*rd); bd.dh=Math.round(bd.dh*rd); }); gaps=gaps.map(function(q){ return Math.round(q*rd); }); padv=Math.round(padv*rd); }
       var oc=document.createElement('canvas'); oc.width=OW; oc.height=oh; var ox=oc.getContext('2d'); ox.fillStyle='rgb('+bg.join(',')+')'; ox.fillRect(0,0,OW,oh); ox.imageSmoothingEnabled=true; ox.imageSmoothingQuality='high';
       var yy=padv; bands.forEach(function(bd,n){ var sx=Math.round(bd.x1/k), sy=Math.round(bd.y1/k), sw=Math.min(W-sx,Math.round(bd.w/k)+1), sh=Math.min(H-sy,Math.round(bd.h/k)+1); ox.drawImage(im,sx,sy,sw,sh,Math.round((OW-bd.dw)/2),yy,bd.dw,bd.dh); yy+=bd.dh+(gaps[n]||0); });
-      /* white balance, crisp text curve, unsharp mask */
-      var id=ox.getImageData(0,0,OW,oh), p=id.data, N=OW*oh, gn=[255/Math.max(1,bg[0]),255/Math.max(1,bg[1]),255/Math.max(1,bg[2])], q0, mx, mn, lu, t, cv, e;
-      for(q0=0;q0<p.length;q0+=4){
+      /* white balance, crisp curve for text and lines only (never on coloured or textured areas), unsharp mask */
+      var id=ox.getImageData(0,0,OW,oh), p=id.data, N=OW*oh, gn=[255/Math.max(1,bg[0]),255/Math.max(1,bg[1]),255/Math.max(1,bg[2])], q0, mx, mn, lu, t, cv, e, ii;
+      var m1=new Float32Array(N), m2=new Float32Array(N);
+      for(q0=0,ii=0;q0<p.length;q0+=4,ii++){
         var rr=Math.min(255,p[q0]*gn[0]), gg=Math.min(255,p[q0+1]*gn[1]), bb=Math.min(255,p[q0+2]*gn[2]);
+        p[q0]=rr; p[q0+1]=gg; p[q0+2]=bb; p[q0+3]=255;
         mx=Math.max(rr,gg,bb); mn=Math.min(rr,gg,bb); lu=rr*0.3+gg*0.59+bb*0.11;
-        if(mx-mn<30){ t=(lu-80)/(222-80); t=t<0?0:t>1?1:t; cv=t*t*(3-2*t)*255; p[q0]=p[q0+1]=p[q0+2]=cv; }
-        else { e=(lu-20)/(240-20); e=e<0?0:e>1?1:e; var f2=lu>1?(e*255)/lu:1; p[q0]=Math.min(255,rr*f2); p[q0+1]=Math.min(255,gg*f2); p[q0+2]=Math.min(255,bb*f2); }
-        p[q0+3]=255;
+        if(mx-mn>=30) m1[ii]=1; if(lu>45&&lu<205) m2[ii]=1;
       }
-      /* unsharp mask: subtract a 5 px box blur (two passes) */
-      var ch, bl=new Uint8ClampedArray(N), tm=new Float32Array(N), x0, y0, sum, R=2, w2=2*R+1, ii;
+      var d2=attBox(m2,OW,oh,3); for(ii=0;ii<N;ii++){ if(d2[ii]>0.55) m1[ii]=1; }
+      var near=attBox(m1,OW,oh,10), ch, bl, v0, nv, amt;
+      for(q0=0,ii=0;q0<p.length;q0+=4,ii++){
+        lu=p[q0]*0.3+p[q0+1]*0.59+p[q0+2]*0.11; var wph=Math.min(1,near[ii]*5);
+        e=(lu-10)/(245-10); e=e<0?0:e>1?1:e; var f2=lu>1?(e*255)/lu:1;
+        t=(lu-80)/(222-80); t=t<0?0:t>1?1:t; cv=t*t*(3-2*t)*255;
+        p[q0]=Math.min(255,p[q0]*f2)*wph+cv*(1-wph); p[q0+1]=Math.min(255,p[q0+1]*f2)*wph+cv*(1-wph); p[q0+2]=Math.min(255,p[q0+2]*f2)*wph+cv*(1-wph);
+      }
+      /* unsharp mask: subtract a 5 px box blur */
+      var ch1=new Float32Array(N);
       for(ch=0;ch<3;ch++){
-        for(y0=0;y0<oh;y0++){ sum=0; for(x0=-R;x0<=R;x0++) sum+=p[(y0*OW+Math.min(OW-1,Math.max(0,x0)))*4+ch]; for(x0=0;x0<OW;x0++){ tm[y0*OW+x0]=sum/w2; sum+=p[(y0*OW+Math.min(OW-1,x0+R+1))*4+ch]-p[(y0*OW+Math.max(0,x0-R))*4+ch]; } }
-        for(x0=0;x0<OW;x0++){ sum=0; for(y0=-R;y0<=R;y0++) sum+=tm[Math.min(oh-1,Math.max(0,y0))*OW+x0]; for(y0=0;y0<oh;y0++){ bl[y0*OW+x0]=sum/w2; sum+=tm[Math.min(oh-1,y0+R+1)*OW+x0]-tm[Math.max(0,y0-R)*OW+x0]; } }
-        for(ii=0;ii<N;ii++){ var v0=p[ii*4+ch], nv=v0+0.9*(v0-bl[ii]); p[ii*4+ch]=nv<0?0:nv>255?255:nv; }
+        for(ii=0;ii<N;ii++) ch1[ii]=p[ii*4+ch];
+        bl=attBox(ch1,OW,oh,2);
+        for(ii=0;ii<N;ii++){ v0=ch1[ii]; amt=0.9-0.35*Math.min(1,near[ii]*5); nv=v0+amt*(v0-bl[ii]); p[ii*4+ch]=nv<0?0:nv>255?255:nv; }
       }
       ox.putImageData(id,0,0);
       res(oc.toDataURL('image/jpeg',0.9));
@@ -2851,7 +2865,7 @@ var attCleanBusy=false, attWhy='';
 async function attCleanAll(){
   if(attCleanBusy||!isOwner||!db||!db.list) return; attCleanBusy=true;
   try{
-    var done={}; try{ done=JSON.parse(localStorage.getItem('attCl6')||'{}')||{}; }catch(e){}
+    var done={}; try{ done=JSON.parse(localStorage.getItem('attCl7')||'{}')||{}; }catch(e){}
     var paths=[]; Object.keys(attIdx).forEach(function(k){ if(k.charAt(0)==='p'&&k.charAt(1)!=='a') (attIdx[k]||[]).forEach(function(z){ if(attIsImg(z.n)) paths.push(z.path); }); });
     try{ (await db.list('photos/pi_','n')).forEach(function(z){ paths.push(z.path); }); }catch(e){}
     var changed=0, failed=0, same=0, why='', todo=paths.filter(function(q){ return !done[q]; }).length; if(todo) toast('Tidying '+todo+' photo'+(todo>1?'s':'')+'...',2500);
@@ -2859,14 +2873,14 @@ async function attCleanAll(){
       var pth=paths[i]; if(done[pth]) continue;
       try{
         var dd=attDataC[pth]; if(!dd||dd.cl===undefined){ var sn=await db.doc(pth).get(); dd=sn.exists?(sn.data()||{}):{}; }
-        if(!dd.d||!/^data:image/.test(dd.d)||dd.cl>=6){ done[pth]=1; continue; }
+        if(!dd.d||!/^data:image/.test(dd.d)||dd.cl>=7){ done[pth]=1; continue; }
         var nd=await attTidy(dd.o&&/^data:image/.test(dd.o)?dd.o:dd.d);
-        if(nd&&nd.length>1000){ var upd={d:nd,cl:6}; if(!dd.o) upd.o=dd.d; await db.doc(pth).update(upd); var chk=await db.doc(pth).get(); if(!chk.exists||((chk.data()||{}).d||'').length!==nd.length) throw new Error('x'); attDataC[pth]=Object.assign({},dd,{d:nd,cl:6}); var pg=String(pth).replace(/^photos\/pi_/,''); if(pth.indexOf('photos/pi_')===0) potImgC[pg]=nd; changed++; }
-        else { same++; why=attWhy||why; await db.doc(pth).update({cl:6}); attDataC[pth]=Object.assign({},dd,{cl:6}); }
+        if(nd&&nd.length>1000){ var upd={d:nd,cl:7}; if(!dd.o) upd.o=dd.d; await db.doc(pth).update(upd); var chk=await db.doc(pth).get(); if(!chk.exists||((chk.data()||{}).d||'').length!==nd.length) throw new Error('x'); attDataC[pth]=Object.assign({},dd,{d:nd,cl:7}); var pg=String(pth).replace(/^photos\/pi_/,''); if(pth.indexOf('photos/pi_')===0) potImgC[pg]=nd; changed++; }
+        else { same++; why=attWhy||why; await db.doc(pth).update({cl:7}); attDataC[pth]=Object.assign({},dd,{cl:7}); }
         done[pth]=1;
       }catch(e){ failed++; why=String(e&&e.message||e).slice(0,60); }
     }
-    try{ localStorage.setItem('attCl6',JSON.stringify(done)); }catch(e){}
+    try{ localStorage.setItem('attCl7',JSON.stringify(done)); }catch(e){}
     if(todo) toast('Photos: '+changed+' tidied, '+same+' left as they were, '+failed+' failed'+((same||failed)&&why?' ('+why+')':''),7000); if(changed) renderAll();
   }finally{ attCleanBusy=false; }
 }
