@@ -5779,7 +5779,7 @@ function makeCs(id){
   rm.type='button'; rm.style.alignSelf='flex-start';
   rm.addEventListener('click', function(){
     arm(rm,'cs'+id,'Remove', async function(){
-      if(!editable()) return;
+      if(!editable()||!isOwner) return;
       var p={cs:{}}; p.cs[id]=null; save(p);
     });
   });
@@ -5799,7 +5799,7 @@ function updateCs(el,x,ed){
   R.t.textContent=[x.name,x.phone].filter(Boolean).join(' \u00b7 ');
   if(R.ea){ R.ea.textContent=x.amt>0?'Edit Amount':'Add Amount'; R.ea.disabled=!ed||(x.mode==='cash'&&x.amt>0&&!!selDate&&!!hoCovered()[selDate+'|'+el._id]); }
   R.meta.textContent=[x.bill?'Bill no. '+x.bill:'No bill no.', x.amt>0?'\u20b9'+fmtMoney(x.amt):'No amount', x.mode?({cash:'Cash',upi:'UPI',bank:'Bank',card:'Card'}[x.mode]||x.mode):'', x.by?'By '+x.by:'', fmtTime(x.at), (x.mode==='cash'&&Number(x.amt)>0&&selDate)?hoStatus(selDate,el._id):''].filter(Boolean).join(' \u00b7 ');
-  R.rm.hidden=!ed;
+  R.rm.hidden=!ed||!isOwner;
 }
 /* ---------- cash handover: the supervisor hands cash to the owner and asks for a confirmation ---------- */
 var hoData={}, hoSel={}, hoOn=false;
