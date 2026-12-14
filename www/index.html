@@ -773,6 +773,7 @@ select:not([multiple]){pointer-events:none}
     <div id="themeRow" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px"><span style="font-weight:600">Dark Mode</span><button type="button" class="rsw" id="themeSw" role="switch" aria-checked="true" aria-label="Dark mode"><span class="rswk"></span></button></div>
     <p class="pmeta" id="appVer" style="margin:0;text-align:center;font-size:.7rem">App version 7 Dec 2026, 9:50 PM</p>
     <p class="pmeta" id="photoTidyL" style="margin:4px 0 0;text-align:center;font-size:.7rem" hidden></p><button type="button" class="btn small" id="photoTidyB" hidden style="margin:6px auto 0;display:block">Tidy all photos again</button>
+    <p class="pmeta" id="autoBkL" style="margin:4px 0 0;text-align:center;font-size:.7rem" hidden></p><div style="display:flex;gap:8px;justify-content:center"><button type="button" class="btn small" id="autoBkBtn">Back up to this phone now</button><button type="button" class="btn small" id="autoBkGet">Save latest phone backup</button></div>
     <p class="pmeta" id="ownNote" style="margin:4px 0 0;text-align:center;font-size:.62rem;line-height:1.3;text-transform:none">© 2026 Oxygen Planterium. All Rights Reserved. Copying, Sharing Or Reselling This Software Without Written Permission Is Not Allowed.</p>
   </div>
 
@@ -7836,12 +7837,7 @@ $('#arcData').addEventListener('click', async function(){
   catch(e){ if(!e||e.code!=='declined') toast('The saved data could not be opened here.'); }
 });
 /* ---------- backup of all days ---------- */
-$('#backupBtn').addEventListener('click', async function(){
-  var b=this, old=b.textContent;
-  if(!isOwner){ toast('Only the owner can download the backup.'); return; }
-  if(!downloads){ toast('Saving files is not available in this view.'); return; }
-  b.disabled=true; b.textContent='Preparing backup…';
-  try{
+async function buildBackup(step,noPhotos){
     var seen={}, ks=[];
     Object.keys(index||{}).concat(Object.keys(cache.days)).forEach(function(k){ if(!seen[k]){ seen[k]=1; ks.push(k); } });
     ks.sort();
@@ -7855,21 +7851,72 @@ $('#backupBtn').addEventListener('click', async function(){
       }catch(e){ if(cache.days[k]) days[k]=cache.days[k]; }
     }
     cacheSave();
-    if(!Object.keys(days).length){ toast('There are no saved days to back up yet.'); return; }
-    b.textContent='Adding all other entries…';
+    if(!Object.keys(days).length) return null;
+    if(step) step('Adding all other entries…');
     async function grab(path,fb){ try{ var x=db?await db.doc(path).get():null; if(x&&x.exists) return x.data(); }catch(e){} return fb||null; }
     async function dump(prefix,fb){ var o={}; try{ var l=db?await db.list(prefix):[]; (l||[]).forEach(function(x){ var k=String(x.path).slice(prefix.length); if(/\/pdf$/.test(k)) return; o[k]=x.data||{}; }); }catch(e){ if(fb) o=JSON.parse(JSON.stringify(fb)); } return o; }
     var metaKeys=['settings','batches','alreq','resack','subscription','index'], meta={};
     for(var mi=0;mi<metaKeys.length;mi++){ var mv=await grab('meta/'+metaKeys[mi],null); if(mv) meta[metaKeys[mi]]=mv; }
     var out={app:'Nursery Daily Manager', kind:'backup', exportedAt:new Date().toISOString(), dayCount:Object.keys(days).length, team:team, resources:res, days:days,
       accounts:await grab('meta/accounts',accData), invoices:await grab('meta/invoices',invData), salary:await grab('meta/salary',salData), moneyOwed:await grab('meta/dues',dueData),
-      cashHandover:await dump('handover/',hoData), logins:await dump('users/'), chats:await dump('chat/'), chatPhotos:await dump('chatph/'), taskPhotos:await dump('photos/'),
+      cashHandover:await dump('handover/',hoData), logins:await dump('users/'), chats:await dump('chat/'), chatPhotos:noPhotos?{}:await dump('chatph/'), taskPhotos:noPhotos?{}:await dump('photos/'),
       savedDayCopies:await dump('archive/'), savedDayCopiesOwner:await dump('archiveo/'), otherSettings:meta};
+    return out;
+}
+$('#backupBtn').addEventListener('click', async function(){
+  var b=this, old=b.textContent;
+  if(!isOwner){ toast('Only the owner can download the backup.'); return; }
+  if(!downloads){ toast('Saving files is not available in this view.'); return; }
+  b.disabled=true; b.textContent='Preparing backup…';
+  try{
+    var out=await buildBackup(function(t){ b.textContent=t; });
+    if(!out){ toast('There are no saved days to back up yet.'); return; }
     await downloads.save({filename:'nursery-backup-'+todayKey()+'.json', data:JSON.stringify(out,null,1)});
     toast('Backup saved: '+out.dayCount+(out.dayCount===1?' day':' days'));
   }catch(e){ if(!e||e.code!=='declined') toast('The backup could not be saved here.'); }
   finally{ b.disabled=false; b.textContent=old; }
 });
+
+
+/* ---------- automatic daily backup on the owner's phone ---------- */
+var NMB={db:null};
+function nmbOpen(){ return new Promise(function(res,rej){ if(NMB.db) return res(NMB.db); try{ var r=indexedDB.open('nmBackups',1); r.onupgradeneeded=function(){ r.result.createObjectStore('b'); }; r.onsuccess=function(){ NMB.db=r.result; res(NMB.db); }; r.onerror=function(){ rej(r.error); }; }catch(e){ rej(e); } }); }
+function nmbTx(mode,fn){ return nmbOpen().then(function(d){ return new Promise(function(res,rej){ var t=d.transaction('b',mode), st=t.objectStore('b'), q=fn(st); t.oncomplete=function(){ res(q&&q.result); }; t.onerror=function(){ rej(t.error); }; }); }); }
+function nmbList(){ return nmbTx('readonly',function(st){ return st.getAllKeys(); }).then(function(k){ return (k||[]).sort().reverse(); }); }
+async function autoBackupRun(force){
+  if(!isOwner||!db||autoBackupRun.busy) return;
+  var key=todayKey(); if(!force){ try{ if(localStorage.getItem('nmbLast')===key) return; }catch(e){} }
+  var h=new Date().getHours(); if(!force&&h<20) return;
+  autoBackupRun.busy=true;
+  try{
+    var out=await buildBackup(null,true); if(!out) return;
+    var txt=JSON.stringify(out);
+    await nmbTx('readwrite',function(st){ return st.put(txt,key); });
+    var ks=await nmbList(); for(var i=14;i<ks.length;i++){ (function(k){ nmbTx('readwrite',function(st){ return st.delete(k); }); })(ks[i]); }
+    if(downloads&&downloads.saveQuiet){ try{ await downloads.saveQuiet('nursery-backup-'+key+'.json',txt); }catch(e){} }
+    try{ localStorage.setItem('nmbLast',key); localStorage.setItem('nmbAt',String(Date.now())); }catch(e){}
+    autoBackupUI();
+  }catch(e){ try{ localStorage.setItem('nmbErr',String(e&&e.message||e)); }catch(x){} }
+  finally{ autoBackupRun.busy=false; }
+}
+async function autoBackupUI(){
+  var el=$('#autoBkL'); if(!el) return; el.hidden=!isOwner; if(!isOwner) return;
+  var ks=[]; try{ ks=await nmbList(); }catch(e){}
+  var at=0; try{ at=Number(localStorage.getItem('nmbAt'))||0; }catch(e){}
+  el.textContent=ks.length?'Phone backup: '+ks.length+' saved \u00b7 last '+new Date(at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Phone backup: none saved yet (runs daily after 8 PM when the app is open)';
+}
+if($('#autoBkBtn')) $('#autoBkBtn').addEventListener('click',async function(){
+  if(!isOwner) return; var b=this; b.disabled=true; var t=b.textContent; b.textContent='Saving...';
+  try{ await autoBackupRun(true); toast('Backup saved on this phone'); }catch(e){ toast('The backup could not be saved.'); }
+  b.disabled=false; b.textContent=t; autoBackupUI();
+});
+if($('#autoBkGet')) $('#autoBkGet').addEventListener('click',async function(){
+  if(!isOwner||!downloads) return; var ks=await nmbList(); if(!ks.length){ toast('No phone backup saved yet.'); return; }
+  var txt=await nmbTx('readonly',function(st){ return st.get(ks[0]); });
+  try{ await downloads.save({filename:'nursery-backup-'+ks[0]+'.json',data:txt}); }catch(e){ if(!e||e.code!=='declined') toast('Could not save the file.'); }
+});
+setInterval(function(){ try{ autoBackupRun(false); }catch(e){} }, 10*60*1000);
+setTimeout(function(){ try{ autoBackupRun(false); autoBackupUI(); }catch(e){} }, 60*1000);
 
 /* ---------- import a backup file (owner only) ---------- */
 $('#importBtn').addEventListener('click', function(){ if(isOwner) $('#importFile').click(); });
