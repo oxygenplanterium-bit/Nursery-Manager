@@ -5231,7 +5231,20 @@ function renderLogins(){
     if(u.st==='ok') b('Stop Access','',function(){ var self=this; arm(self,'lg'+id,'Stop Access',async function(){ if(await loginPut(id,{st:'no'})) toast((u.n||'Login')+' can no longer open the app'); }); });
     else if(u.st!=='no') b('Reject','',async function(){ if(await loginPut(id,{st:'no'})) toast((u.n||'Login')+' rejected'); });
     var rm=b('Remove','',function(){ arm(rm,'lr'+id,'Remove',async function(){ try{ await db.doc('users/'+id).delete(); toast('Removed from the list'); }catch(e){ onWriteErr(e); } }); });
-    box.append(row); list.append(box);
+    box.append(row);
+    var pw=mk('div'); pw.style.cssText='display:none;grid-template-columns:1fr auto;gap:8px';
+    var pin=mk('input'); pin.type='text'; pin.placeholder='New password (6+ characters)'; pin.autocomplete='off'; pin.setAttribute('aria-label','New password'); pin.style.cssText='font:inherit;font-size:16px;padding:8px;border-radius:8px;border:1px solid var(--line,#999);min-width:0';
+    var psv=mk('button','btn primary','Save'); psv.type='button';
+    psv.addEventListener('click',async function(){
+      var v=pin.value; if(v.length<6){ toast('The password needs at least 6 characters.',3500); return; }
+      if(!window.nmSetPassword){ toast('Not available in this version.',3500); return; }
+      psv.disabled=true; var r=await window.nmSetPassword(id,v); psv.disabled=false;
+      if(r&&r.ok){ pin.value=''; pw.style.display='none'; toast('New password set for '+(u.n||'this login')+'. Tell them the new password.',5000); }
+      else toast((r&&r.error)||'Could not set the password.',6000);
+    });
+    pw.append(pin,psv);
+    var sp=mk('button','btn','Set New Password'); sp.type='button'; sp.addEventListener('click',function(){ pw.style.display=pw.style.display==='none'?'grid':'none'; if(pw.style.display==='grid') pin.focus(); });
+    row.append(sp); box.append(pw); list.append(box);
   });
 }
 function renderTeam(){
