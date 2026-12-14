@@ -1050,6 +1050,10 @@ select:not([multiple]){pointer-events:none}
           <label class="f"><span>Bill no. (optional)</span><input type="text" id="csBill" maxlength="30" autocomplete="off"></label>
           <label class="f"><span>Amount in ₹ (optional)</span><input type="text" id="csAmt" inputmode="decimal" autocomplete="off" placeholder="e.g. 1500"></label>
         </div>
+        <div class="f"><span>Bill photo (optional)</span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn small" id="csPhBtn">Add Bill Photo</button><img id="csPhImg" alt="Bill photo" hidden style="height:56px;border-radius:8px;border:1px solid var(--line)"><button type="button" class="btn small" id="csPhX" hidden>Remove Photo</button></div>
+          <input type="file" id="csPhIn" accept="image/*" hidden>
+        </div>
         <label class="f"><span>Mode of payment</span><select id="csMode"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option><option value="card">Card</option></select></label>
         <p class="pmeta" id="csErr" style="color:var(--warn)"></p>
         <button class="btn primary" type="submit">Add Today's Customer</button>
@@ -5844,8 +5848,15 @@ function makeCs(id){
     var t=String(v).replace(/[\s,\u20b9]|rs\.?/gi,''); if(!/^\d+(\.\d{1,2})?$/.test(t)||!(parseFloat(t)>0)){ toast('Enter the amount as numbers only, for example 1500.',4000); return; }
     var p={cs:{}}; p.cs[id]={amt:Math.round(parseFloat(t)*100)/100}; if(await save(p)) toast('Amount saved');
   });
-  var row=mk('div'); row.style.cssText='display:flex;flex-wrap:wrap;gap:8px'; row.append(ea,rm); rm.style.alignSelf='';
-  el.append(t,meta,row); el._r={t:t,meta:meta,rm:rm,ea:ea}; el._id=id;
+  var pb=mk('button','btn small','Bill Photo'); pb.type='button'; pb.style.alignSelf='flex-start';
+  var pin=document.createElement('input'); pin.type='file'; pin.accept='image/*'; pin.hidden=true;
+  pb.addEventListener('click', function(){ var cur=(day&&day.cs&&day.cs[id])||{}; if(cur.ph) billShow(id); else if(editable()) pin.click(); });
+  pin.addEventListener('change', async function(){
+    var f=pin.files&&pin.files[0]; pin.value=''; if(!f||!editable()) return; var cur=(day&&day.cs&&day.cs[id])||{}; if(cur.ph) return;
+    try{ var d=await billShrink(f); await billSave(id,d); var p={cs:{}}; p.cs[id]={ph:1}; if(await save(p)) toast('Bill photo saved'); }catch(e){ toast('The bill photo could not be saved.',4000); }
+  });
+  var row=mk('div'); row.style.cssText='display:flex;flex-wrap:wrap;gap:8px'; row.append(ea,pb,pin,rm); rm.style.alignSelf='';
+  el.append(t,meta,row); el._r={t:t,meta:meta,rm:rm,ea:ea,pb:pb}; el._id=id;
   return el;
 }
 function updateCs(el,x,ed){
@@ -5854,6 +5865,7 @@ function updateCs(el,x,ed){
   if(R.ea){ R.ea.textContent=x.amt>0?'Edit Amount':'Add Amount'; R.ea.disabled=!ed||(x.mode==='cash'&&x.amt>0&&!!selDate&&!!hoCovered()[selDate+'|'+el._id]); }
   R.meta.textContent=[x.bill?'Bill no. '+x.bill:'No bill no.', x.amt>0?'\u20b9'+fmtMoney(x.amt):'No amount', x.mode?({cash:'Cash',upi:'UPI',bank:'Bank',card:'Card'}[x.mode]||x.mode):'', x.by?'By '+x.by:'', fmtTime(x.at), (x.mode==='cash'&&Number(x.amt)>0&&selDate)?hoStatus(selDate,el._id):''].filter(Boolean).join(' \u00b7 ');
   R.rm.hidden=!ed||!isOwner;
+  if(R.pb){ R.pb.textContent=x.ph?'View Bill Photo':'Add Bill Photo'; R.pb.hidden=!x.ph&&!ed; }
 }
 /* ---------- cash handover: the supervisor hands cash to the owner and asks for a confirmation ---------- */
 var hoData={}, hoSel={}, hoOn=false;
@@ -5967,6 +5979,25 @@ function renderCsx(){
 $('#csDay').addEventListener('change', function(){ var k=this.value; if(!k) return; if(k>todayKey()){ toast('Choose today or an earlier date.'); this.value=selDate; return; } followToday=(k===todayKey()); subscribeDay(k); });
 $('#csToday').addEventListener('click', function(){ followToday=true; subscribeDay(todayKey()); });
 $('#csPhone').addEventListener('input', function(){ var v=this.value.replace(/\D/g,''); if(v.length===12&&v.indexOf('91')===0) v=v.slice(2); else if(v.length===11&&v.charAt(0)==='0') v=v.slice(1); v=v.slice(0,10); if(v!==this.value) this.value=v; });
+var csBillImg='';
+function billShrink(file){
+  return new Promise(function(res,rej){
+    var u=URL.createObjectURL(file), im=new Image();
+    im.onload=function(){ try{ var w=im.naturalWidth, h=im.naturalHeight, m=1800, k=Math.min(1,m/Math.max(w,h)); var c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k); var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg',0.85)); }catch(e){ rej(e); } };
+    im.onerror=function(){ URL.revokeObjectURL(u); rej(new Error('bad image')); }; im.src=u;
+  });
+}
+async function billSave(id,data){
+  var d=db.doc('photos/bill_'+id); await d.set({d:data,n:'Bill.jpg',at:Date.now(),by:nameNow()||(isOwner?'Owner':'')});
+  var c=await d.get(); if(!c.exists||((c.data()||{}).d||'').length!==data.length) throw new Error('not saved'); return true;
+}
+function billShow(id){
+  db.doc('photos/bill_'+id).get().then(function(sn){ var d=sn.exists?(sn.data()||{}).d:''; if(d) potZoom(d); else toast('The bill photo was not found.',3500); },function(){ toast('Could not open the bill photo.',3500); });
+}
+function csPhDraw(){ var i=$('#csPhImg'); i.hidden=!csBillImg; if(csBillImg) i.src=csBillImg; $('#csPhX').hidden=!csBillImg; $('#csPhBtn').textContent=csBillImg?'Change Bill Photo':'Add Bill Photo'; }
+$('#csPhBtn').addEventListener('click',function(){ $('#csPhIn').click(); });
+$('#csPhX').addEventListener('click',function(){ csBillImg=''; csPhDraw(); });
+$('#csPhIn').addEventListener('change',async function(){ var f=this.files&&this.files[0]; this.value=''; if(!f) return; try{ csBillImg=await billShrink(f); csPhDraw(); }catch(e){ toast('Could not read that photo. Try another.',4000); } });
 var csNoAmt=false; $('#csAmt').addEventListener('input',function(){ csNoAmt=false; });
 $('#fCs').addEventListener('submit', function(e){
   e.preventDefault();
@@ -5980,11 +6011,16 @@ $('#fCs').addEventListener('submit', function(e){
   if(amtTxt==='' && !csNoAmt){ csNoAmt=true; err.textContent='No amount entered. Type the amount, or tap Add again to save without one.'; return; }
   if(bill && csItems().some(function(it){ return it[1].bill && normName(it[1].bill)===normName(bill); })){ err.textContent='Bill no. '+bill+' is already entered today.'; return; }
   err.textContent='';
-  var id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), p={cs:{}};
+  var id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), p={cs:{}}, img=csBillImg, sb=$('#fCs button[type=submit]');
   p.cs[id]={name:name, nid:nursery, phone:phoneRaw ? digits : '', bill:bill, amt:(amt>0?Math.round(amt*100)/100:0), mode:$('#csMode').value||'cash', by:nameNow()||(isOwner?'Owner':''), at:Date.now()};
-  save(p).then(function(ok){
-    if(ok){ $('#csName').value=''; $('#csPhone').value=''; $('#csBill').value=''; $('#csAmt').value=''; csNoAmt=false; toast('Customer added'); }
-  });
+  (async function(){
+    sb.disabled=true;
+    try{
+      if(img){ try{ await billSave(id,img); p.cs[id].ph=1; }catch(e){ err.textContent='The bill photo could not be saved. Check the internet and tap Add again, or remove the photo.'; return; } }
+      var ok=await save(p);
+      if(ok){ $('#csName').value=''; $('#csPhone').value=''; $('#csBill').value=''; $('#csAmt').value=''; csNoAmt=false; csBillImg=''; csPhDraw(); toast('Customer added'); }
+    } finally { sb.disabled=false; }
+  })();
 });
 
 /* ---------- invoices (sales and purchase, using Stock as inventory) ---------- */
