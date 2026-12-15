@@ -744,6 +744,11 @@ select:not([multiple]){pointer-events:none}
     <div id="hoHomeList" style="display:flex;flex-direction:column;gap:8px"></div>
   </section>
 
+  <section class="card alertcard" id="daySum" hidden style="flex-direction:column;align-items:stretch;gap:8px;overflow:hidden">
+    <b id="daySumHead" style="margin:-14px -14px 2px;padding:12px 14px;background:var(--accent);color:#fff;display:block">Today's Summary</b>
+    <div id="daySumBody" style="display:flex;flex-direction:column;gap:6px"></div>
+  </section>
+
   <section class="card alertcard" id="loginAlert" hidden>
     <div id="loginAlertText"></div>
     <button class="btn small primary" type="button" id="loginAlertBtn">Approve</button>
@@ -3881,7 +3886,38 @@ function hoHomeRender(){
     row.append(ok,no); c.append(row); l.append(c);
   });
 }
+function daySumRender(){
+  var box=document.getElementById('daySum'); if(!box) return;
+  if(!isOwner||!day||!selDate){ box.hidden=true; return; }
+  box.hidden=false;
+  var bd=document.getElementById('daySumBody'); bd.textContent='';
+  var isT=selDate===todayKey();
+  document.getElementById('daySumHead').textContent=(isT?"Today's Summary":'Summary')+' \u00b7 '+fmtLong(selDate);
+  var cov=hoCovered(), tot=0, cnt=0, mode={cash:0,upi:0,bank:0,card:0}, cashT=0, wait=0, got=0, per=[];
+  NIDS.forEach(function(n){
+    var l=csItems(n), t=0; l.forEach(function(it){ var a=Number(it[1].amt)||0; t+=a; tot+=a; cnt++; var m=it[1].mode||'cash'; if(mode[m]==null) mode[m]=0; mode[m]+=a;
+      if(m==='cash'&&a>0){ cashT+=a; var c=cov[selDate+'|'+it[0]]; if(c==='ok') got+=a; else if(c==='p') wait+=a; } });
+    per.push([NURS[n],l.length,t]);
+  });
+  var big=mk('div'); big.style.cssText='display:flex;align-items:baseline;justify-content:space-between;gap:8px';
+  var bn=mk('b',null,'\u20b9'+fmtMoney(tot)); bn.style.fontSize='1.5rem'; big.append(bn,mk('span','pmeta',cnt+(cnt===1?' customer':' customers')+' \u00b7 sales'));
+  bd.append(big);
+  per.forEach(function(r){ var d=mk('div','pmeta',r[0]+': '+r[1]+(r[1]===1?' customer':' customers')+' \u00b7 \u20b9'+fmtMoney(r[2])); d.style.textTransform='none'; bd.append(d); });
+  var parts=[]; [['cash','Cash'],['upi','UPI'],['bank','Bank'],['card','Card']].forEach(function(m){ if(mode[m[0]]>0) parts.push(m[1]+' \u20b9'+fmtMoney(mode[m[0]])); });
+  if(parts.length){ var pm=mk('div','pmeta',parts.join(' \u00b7 ')); pm.style.textTransform='none'; bd.append(pm); }
+  var cl=mk('div','pitem'); cl.style.background='color-mix(in srgb,var(--accent) 10%,var(--card))';
+  cl.append(mk('div','pname','Cash'),mk('div','pmeta','With supervisors \u20b9'+fmtMoney(cashT-wait-got)+' \u00b7 Waiting for you \u20b9'+fmtMoney(wait)+' \u00b7 Received \u20b9'+fmtMoney(got))); bd.append(cl);
+  var P=0,H=0,A=0,N=0; NIDS.forEach(function(n){ var c=attCounts(attList(n)); P+=c.P; H+=c.H; A+=c.A; N+=c.N; });
+  var at=mk('div','pitem'); at.style.background='color-mix(in srgb,var(--loss) 12%,var(--card))';
+  at.append(mk('div','pname','Attendance'),mk('div','pmeta','Present '+P+' \u00b7 Half day '+H+' \u00b7 Absent '+A+' \u00b7 Not marked '+N)); bd.append(at);
+  var lw=[]; try{ lw=lowItems(); }catch(e){}
+  var tl=mk('div','pitem'); tl.style.background='color-mix(in srgb,var(--accent) 10%,var(--card))';
+  tl.append(mk('div','pname','Stock'),mk('div','pmeta',lw.length?lw.length+(lw.length===1?' item is':' items are')+' low on stock'+(lw[0]?' \u00b7 lowest: '+lw[0].name:''):'No items are low on stock')); bd.append(tl);
+  var hp=Object.keys(hoData).filter(function(k){ return hoData[k].st==='p'; }).length;
+  if(hp){ var hh=mk('div','pmeta','\u26a0 '+hp+(hp===1?' cash handover is':' cash handovers are')+' waiting for your confirmation'); hh.style.textTransform='none'; bd.append(hh); }
+}
 function ownAlUpdate(){
+  try{ daySumRender(); }catch(e){}
   try{ hoHomeRender(); }catch(e){}
   OWN_AL.forEach(function(a){
     var b=ownAlBox(a), l=ownAlItems(a); b.hidden=!l.length; if(!l.length) return;
@@ -4055,7 +4091,7 @@ function showSent(names,dups){
 function renderAll(){
   if(lastTabSeen===null) lastTabSeen=tab;
   else if(tab!==lastTabSeen){ lastTabSeen=tab; var want=tabDay[tab]||todayKey(); if(want!==selDate){ goTo(want); return; } }
-  try{ homeUpd(); }catch(e){} renderPads(); renderTop(); renderChat(); renderPending(); renderStock(); renderTasks(); renderAtt(); renderCs(); renderInv(); renderAcc(); renderRes(); renderCall(); renderSug(); renderTeam(); renderSal(); renderFull(); }
+  try{ homeUpd(); }catch(e){} renderPads(); renderTop(); renderChat(); renderPending(); renderStock(); renderTasks(); renderAtt(); renderCs(); renderInv(); renderAcc(); renderRes(); renderCall(); try{ daySumRender(); }catch(e){} renderSug(); renderTeam(); renderSal(); renderFull(); }
 
 /* ---------- full sized stock dashboard ---------- */
 var fdOpen=false;
