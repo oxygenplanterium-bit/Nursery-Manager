@@ -7127,6 +7127,7 @@ function attList(n){
   n=n||nursery;
   var out=[], seen={}, att=(day&&day.att)||{};
   teamList('staff').concat(teamList('sup')).forEach(function(it){
+    if(it[1].h&&!(att[it[0]]&&att[it[0]].s)) return;
     seen[it[0]]=1;
     if((it[1].nid||'1')!==n) return;
     var a=att[it[0]]||{};
