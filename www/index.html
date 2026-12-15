@@ -3240,7 +3240,7 @@ function tdItems(n){
   n=n||nursery; var o=(day&&day.td)||{};
   return Object.keys(o).filter(function(id){ var x=o[id]; return x&&!x.carried&&(x.nid||'1')===n; }).map(function(id){ return [id,o[id]]; }).sort(function(a,b){ return (b[1].st||0)-(a[1].st||0); });
 }
-function labourNames(nid){ return teamList('staff').concat(teamList('sup')).filter(function(it){ return (it[1].nid||'1')===nid; }).map(function(it){ return it[1].n; }).filter(Boolean); }
+function labourNames(nid){ return teamLive('staff').concat(teamLive('sup')).filter(function(it){ return (it[1].nid||'1')===nid; }).map(function(it){ return it[1].n; }).filter(Boolean); }
 function buildAsg(box,names,sel,onChange){
   box.textContent='';
   if(!names.length){ box.append(mk('span','pmeta','No labour or supervisors added for this nursery yet. Owner can add them in the Team tab.')); return; }
@@ -4184,7 +4184,7 @@ function renderFull(){
     salSubscribe(); loadSalAtt();
     var vm=todayKey().slice(0,7), t0=new Date(), ws=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()-t0.getDay()), wd=[], q;
     for(q=0;q<7;q++) wd.push(keyOf(new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+q)));
-    var people=(sel==='all'?NIDS:[sel]).reduce(function(a,n){ return a.concat(teamList('staff').filter(function(it){ return (it[1].nid||'1')===n; }).map(function(it){ return [it[0],'staff']; }), teamList('sup').filter(function(it){ return (it[1].nid||'1')===n; }).map(function(it){ return [it[0],'sup']; })); },[]);
+    var people=(sel==='all'?NIDS:[sel]).reduce(function(a,n){ return a.concat(teamLive('staff').filter(function(it){ return (it[1].nid||'1')===n; }).map(function(it){ return [it[0],'staff']; }), teamLive('sup').filter(function(it){ return (it[1].nid||'1')===n; }).map(function(it){ return [it[0],'sup']; })); },[]);
     var mS=0,wS=0,tD=0,tA=0;
     people.forEach(function(p){
       var info=salCalc(p[0],p[1],vm)[vm]; if(!info) return;
@@ -5130,6 +5130,7 @@ function teamList(kind){
     .map(function(id){ return [id,o[id]]; })
     .sort(function(a,b){ return (a[1].o||0)-(b[1].o||0) || a[0].localeCompare(b[0]); });
 }
+function teamLive(kind){ return teamList(kind).filter(function(it){ return !it[1].h; }); }
 function needSup(){ return !isOwner && teamList('sup').length>0 && !supId; }
 function assigneeName(to){ return to ? (team.sup[to]&&!team.sup[to].x ? team.sup[to].n : 'Removed supervisor') : 'All supervisors'; }
 var taskList=function(n){ return sortedTasks().filter(function(it){ return (it[1].nid||'1')===n; }); };
@@ -5139,7 +5140,7 @@ function visibleTasksOf(n){
 }
 var visibleTasks=function(){ return visibleTasksOf(nursery); };
 function fillAssign(sel,cur){
-  var l=teamList('sup'), sig=l.map(function(it){ return it[0]+it[1].n; }).join('|')+'#'+cur;
+  var l=teamLive('sup'), sig=l.map(function(it){ return it[0]+it[1].n; }).join('|')+'#'+cur;
   if(sel._sig===sig) return;
   sel._sig=sig; sel.textContent='';
   var o=mk('option',null,'All supervisors'); o.value=''; sel.append(o);
@@ -5149,7 +5150,7 @@ function fillAssign(sel,cur){
   sel.value=cur||'';
 }
 function syncSup(){
-  var l=teamList('sup'), sel=$('#supSel'), inp=$('#supName');
+  var l=teamLive('sup'), sel=$('#supSel'), inp=$('#supName');
   if(!l.length){
     sel.hidden=true; inp.hidden=false; supId='';
     try{ supName=localStorage.getItem('nurserySupervisor')||supName; }catch(e){}
@@ -5223,6 +5224,8 @@ function makeTeam(kind,id){
   var rin=document.createElement('input'); rin.type='number'; rin.min='0'; rin.step='1'; rin.inputMode='numeric'; rin.placeholder='₹/day'; rin.setAttribute('aria-label','Per day salary');
   rin.style.cssText='flex:0 0 92px; width:92px; padding:8px 6px; text-align:center';
   rin.addEventListener('change', function(){ var v=Math.round(Number(rin.value)||0), p={b:{}}; p.b[id]=v>0?v:null; salSave(p); });
+  var hb=mk('button','btn small','Hide'); hb.type='button';
+  hb.addEventListener('click', function(){ var on=!!(team[kind][id]&&team[kind][id].h), p={team:{}}; p.team[kind]={}; p.team[kind][id]={h:on?null:true}; saveSettings(p).then(function(ok){ if(ok) toast(on?'Shown in the lists again':'Hidden from the lists. Tap Show to bring back.',3500); }); });
   var nsel=null;
   {
     nsel=document.createElement('select'); nsel.setAttribute('aria-label','Branch');
@@ -5231,9 +5234,9 @@ function makeTeam(kind,id){
     nsel.addEventListener('change', function(){ var p={team:{}}; p.team[kind]={}; p.team[kind][id]={nid:nsel.value}; saveSettings(p); });
     var cb=null;
     if(kind==='sup'){ cb=mk('button','btn small','Add chat'); cb.type='button'; cb.addEventListener('click', function(){ var on=!!(team.sup[id]&&team.sup[id].chat), p={team:{sup:{}}}; p.team.sup[id]={chat:on?null:true}; saveSettings(p); }); }
-    el.append(inp,rin,nsel); if(cb) el.append(cb); el.append(btn);
+    el.append(inp,rin,nsel); if(cb) el.append(cb); el.append(hb,btn);
   }
-  el._r={inp:inp,nsel:nsel,rin:rin,cb:cb}; el._kind=kind;
+  el._r={inp:inp,nsel:nsel,rin:rin,cb:cb,hb:hb}; el._kind=kind;
   return el;
 }
 /* toggle switches: show or hide the Supervisors, Staff and Logins cards in the Team tab */
@@ -5306,6 +5309,7 @@ function renderTeam(){
       if(document.activeElement!==el._r.rin) el._r.rin.value=rateOf(it[0])||'';
       if(el._r.nsel && document.activeElement!==el._r.nsel) el._r.nsel.value=it[1].nid||'1';
       if(el._r.cb) el._r.cb.textContent=it[1].chat?'Remove chat':'Add chat';
+      el._r.hb.textContent=it[1].h?'Show':'Hide'; el.style.opacity=it[1].h?'.55':'';
       el.style.background=pos%2?'color-mix(in srgb,var(--accent) 14%,var(--card))':'color-mix(in srgb,var(--loss) 16%,var(--card))';
       if(list.children[pos]!==el) list.insertBefore(el, list.children[pos]||null);
       pos++;
@@ -5575,7 +5579,7 @@ function makeRes(id){
 }
 
 /* ---------- resources handed to labour: issued in the morning, received in the evening ---------- */
-function resLabList(nid){ return teamList('staff').filter(function(it){ return (it[1].nid||'1')===nid; }); }
+function resLabList(nid){ return teamLive('staff').filter(function(it){ return (it[1].nid||'1')===nid; }); }
 function resLabOut(lab){ var n=0; Object.keys(lab||{}).forEach(function(k){ var x=lab[k]; if(!x||!(x.i>0)) return; n+=x.r?Math.max(0,x.i-(typeof x.rq==='number'?x.rq:x.i)):x.i; }); return n; }
 function resLabIssued(lab,skip){ var n=0; Object.keys(lab||{}).forEach(function(k){ var x=lab[k]; if(k!==skip&&x&&x.i>0) n+=x.i; }); return n; }
 function labHidGet(){ try{ return JSON.parse(localStorage.getItem('nurseryLabHid')||'{}')||{}; }catch(e){ return {}; } }
