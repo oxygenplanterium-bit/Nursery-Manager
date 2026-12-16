@@ -205,6 +205,8 @@ textarea{resize:vertical; min-height:76px}
 .fields{display:flex; flex-direction:column; gap:12px}
 .two{display:grid; grid-template-columns:1fr 1fr; gap:10px}
 .f{display:flex; flex-direction:column; gap:6px; min-width:0}
+.two>.f{justify-content:flex-end}
+.two>.f>input,.two>.f>select{box-sizing:border-box; min-height:46px}
 .f>span{font-size:.9rem; color:var(--muted)}
 .statusline{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:.9rem; color:var(--muted)}
 .statusline.edit-on #dstat{color:var(--accent)}
