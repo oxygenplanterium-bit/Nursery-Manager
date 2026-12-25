@@ -2044,6 +2044,7 @@ ap(); b.addEventListener('click', function(){ try{ localStorage.setItem('asgHide
   window.addEventListener('unhandledrejection',function(e){ var r=e&&e.reason; show((r&&r.message)||r||'error'); });
 })();</script>
 <script>var APP_BUILD='__BUILD__';</script>
+<script src="syncfoot.js?v=__BUILD__"></script>
 <script src="platform.js?v=__BUILD__"></script>
 <script>
 (function(){
@@ -2106,7 +2107,7 @@ function toast(msg,ms){
 }
 function keys(){ return Object.keys(index||{}).sort(); }
 function latest(){ var k=keys(); return k.length ? k[k.length-1] : null; }
-function editable(){ return !!(canWrite && dayLive && day && !day.closed && selDate===latest()); }
+function editable(){ return !!(canWrite && dayLive && day && !day.closed && selDate===latest() && (navigator.onLine || selDate===todayKey())); }
 function sortedOf(map,key){
   var o=(day&&day[map])||{};
   return Object.keys(o).filter(function(id){ return !o[id].removed && !o[id].pending; })
@@ -3725,6 +3726,7 @@ function renderTd(){
 
 /* ---------- cache buster: refresh button and new version check ---------- */
 async function appRefresh(){
+  if(navigator.onLine===false){ toast('No internet. Refresh when you are back online.'); return; }
   try{ if(window.caches){ var ks=await caches.keys(); await Promise.all(ks.map(function(k){ return caches.delete(k); })); } }catch(e){}
   try{ if('serviceWorker' in navigator){ var rg=await navigator.serviceWorker.getRegistrations(); await Promise.all(rg.map(function(r){ return r.unregister(); })); } }catch(e){}
   location.replace(location.pathname+'?r='+Date.now());

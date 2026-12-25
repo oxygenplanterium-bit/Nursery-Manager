@@ -6,6 +6,7 @@ import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { SUPABASE_URL, SUPABASE_KEY, OWNER_EMAIL } from './config.js';
+import { withOffline, clearCopies, storedSession } from './offline.js';
 
 
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage } });
@@ -198,7 +199,7 @@ const ready = new Promise(resolve => {
     if (!current || current.id !== u.id) return;
     const path = 'users/' + u.id;
     const r = await sb.from('docs').select('data').eq('path', path).maybeSingle();
-    if (r.error) { showWait('Could not check your account', 'Check your internet connection. This page tries again by itself.'); return; }
+    if (r.error) { if (!approved) showWait('Could not check your account', 'Check your internet connection. This page tries again by itself.'); return; }
     let d = r.data && r.data.data;
     if (!d) {
       const md = u.user_metadata || {};
@@ -206,7 +207,8 @@ const ready = new Promise(resolve => {
       const w = await sb.from('docs').upsert({ path, data: d, updated_at: new Date().toISOString() });
       if (w.error) { showWait('Could not create your account record', 'Please tell the owner. This page tries again by itself.'); return; }
     }
-    if (d.st === 'ok') { open(u); return; }
+    if (d.st === 'ok') { try { localStorage.setItem('nmApproved', u.id); } catch (e) {} open(u); return; }
+    try { localStorage.removeItem('nmApproved'); } catch (e) {}
     if (d.st === 'no') showWait('Not approved', 'The owner has not approved this account. Please contact the owner.');
     else showWait('Waiting for approval', 'Your account (' + (u.email || '').replace(/^.*\+/, '') + ') has been created. The owner needs to approve it before you can use the app. This page opens by itself once you are approved. Last checked at ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '.');
   };
@@ -231,14 +233,20 @@ const ready = new Promise(resolve => {
   });
   const onSession = sess => {
     if (recovering) { if (sess) showRec(); return; }
-    current = sess ? sess.user : null;
+    /* weak or no internet: the saved sign-in stays valid until the server itself ends it */
+    const kept = sess || storedSession();
+    current = kept ? kept.user : null;
     if (!current) { approved = false; gateFor = ''; clearInterval(gateTimer); wait.style.display = 'none'; box.style.display = 'flex'; return; }
     if (approved && gateFor === current.id) return;
     if (isOwnerUser(current)) { gateFor = current.id; open(current); return; }
     gateFor = current.id; box.style.display = 'none';
-    clearInterval(gateTimer); const u = current; check(u); gateTimer = setInterval(() => check(u), 5000);
+    clearInterval(gateTimer); const u = current;
+    let seen = ''; try { seen = localStorage.getItem('nmApproved'); } catch (e) {}
+    if (seen === u.id) { open(u); check(u); return; }
+    check(u); gateTimer = setInterval(() => check(u), 5000);
   };
-  sb.auth.onAuthStateChange((ev, sess) => { if (ev === 'PASSWORD_RECOVERY') recovering = true; onSession(sess); });
+  if (storedSession()) onSession(storedSession());
+  sb.auth.onAuthStateChange((ev, sess) => { if (ev === 'PASSWORD_RECOVERY') recovering = true; if (ev === 'SIGNED_OUT') { clearCopies(); try { localStorage.removeItem('nmApproved'); } catch (e) {} } onSession(sess); });
   sb.auth.getSession().then(r => onSession(r.data && r.data.session));
 });
 function addSignOut() {
@@ -338,9 +346,10 @@ window.nmAudit = async (limit, before) => {
   return r.error ? { error: r.error.message } : { rows: r.data || [] };
 };
 
+const offlineDb = withOffline(db, () => current && current.id);
 window.claude = {
   use: async n => {
-    if (n === 'db') { await ready; return db; }
+    if (n === 'db') { await ready; return offlineDb; }
     if (n === 'user') { await ready; return user; }
     if (n === 'downloads') return downloads;
     if (n === 'notify') return notify;
