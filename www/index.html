@@ -215,7 +215,7 @@ textarea{resize:vertical; min-height:76px}
 .tabs .tab{flex:1 1 auto; min-height:38px; padding:0 6px; font-size:.8rem; border-radius:10px; white-space:nowrap}
 .salbtn{width:100%; min-height:38px; font-size:.85rem; padding:0 10px}
 .fdbtn{width:100%; min-height:48px; font-size:1rem; border-radius:12px; background:var(--accent-soft); border-color:var(--accent)}
-#fdash{position:fixed; inset:0; z-index:40; background:var(--bg); overflow-y:auto; -webkit-overflow-scrolling:touch; padding-block:calc(env(safe-area-inset-top, 0px) + 36px) 40px; opacity:1; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px))}
+#fdash{position:fixed; inset:0; z-index:40; background:var(--bg); overflow-y:auto; -webkit-overflow-scrolling:touch; padding-block:calc(env(safe-area-inset-top, 0px) + 36px) calc(40px + var(--footH,0px)); opacity:1; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px))}
 #fdash[hidden]{display:none}
 .fdin{max-width:1100px; margin:0 auto; display:flex; flex-direction:column; gap:14px}
 .fdtop{display:flex; align-items:center; justify-content:space-between; gap:12px; position:sticky; top:-36px; z-index:2; background:var(--bg); padding:36px 0 10px; margin-top:-36px; border-bottom:1px solid var(--line)}
@@ -254,10 +254,10 @@ h2.dwide{margin:6px 2px 0; font-size:1rem}
 .abal.neg{color:var(--warn); border-color:var(--warn); background:transparent}
 .lp{-webkit-touch-callout:none; -webkit-user-select:none; user-select:none}
 .row.picked{outline:3px solid var(--accent); outline-offset:-2px; background:var(--accent-soft)}
-#rowMoveBar{position:fixed; left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom,0px)); z-index:30; display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px; background:var(--card); border:2px solid var(--accent); border-radius:14px; box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#rowMoveBar{position:fixed; left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom,0px) + var(--footH,0px)); z-index:30; display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px; background:var(--card); border:2px solid var(--accent); border-radius:14px; box-shadow:0 6px 24px rgba(0,0,0,.25)}
 #rowMoveBar span{flex:1 1 100%; font-weight:700; overflow-wrap:anywhere}
 #rowMoveBar .btn{flex:1 1 80px; min-height:44px}
-.pane[role="tabpanel"]:not([hidden]){position:fixed; overscroll-behavior-y:contain; touch-action:pan-y pinch-zoom; inset:0; z-index:35; background:var(--bg); overflow-y:auto; -webkit-overflow-scrolling:touch; padding:calc(max(36px, calc(env(safe-area-inset-top,0px) + 10px)) + 60px) max(16px, calc((100vw - 728px)/2)) 40px}
+.pane[role="tabpanel"]:not([hidden]){position:fixed; overscroll-behavior-y:contain; touch-action:pan-y pinch-zoom; inset:0; z-index:35; background:var(--bg); overflow-y:auto; -webkit-overflow-scrolling:touch; padding:calc(max(36px, calc(env(safe-area-inset-top,0px) + 10px)) + 60px) max(16px, calc((100vw - 728px)/2)) calc(40px + var(--footH,0px))}
 #winBar{position:fixed; top:0; left:0; right:0; z-index:36; background:var(--bg); border-bottom:1px solid var(--line); padding:max(36px, calc(env(safe-area-inset-top,0px) + 10px)) max(16px, calc((100vw - 728px)/2)) 10px}
 .winrow{display:flex; align-items:center; justify-content:space-between; gap:12px}
 .winrow b{font-size:1.2rem}
@@ -443,7 +443,7 @@ dialog label{display:flex; flex-direction:column; gap:6px; font-weight:600; font
 input[type=date]{display:block; width:100%; max-width:100%; min-width:0; box-sizing:border-box; -webkit-appearance:none; appearance:none; height:48px; text-align:left}
 dialog p{margin:0; color:var(--muted); font-size:.9rem}
 .actions{display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap}
-#toast{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(16px + env(safe-area-inset-bottom, 0px)); background:var(--ink); color:var(--bg); padding:10px 14px; border-radius:12px; font-size:.92rem; max-width:calc(100vw - 32px); z-index:50}
+#toast{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(16px + env(safe-area-inset-bottom, 0px) + var(--footH,0px)); background:var(--ink); color:var(--bg); padding:10px 14px; border-radius:12px; font-size:.92rem; max-width:calc(100vw - 32px); z-index:50}
 
 @media (max-width:640px){
   .head{display:none}
@@ -568,10 +568,10 @@ input[type=email],input[type=url],input[type=password],input[type=date],input[ty
 #dlgLow .dbody>.actions,#dlgBat .dbody>.actions,#dlgDue .dbody>.actions{position:sticky; bottom:-12px; background:var(--card); padding:8px 0 4px; margin-top:4px}
 #dlgLow .bcard,#dlgBat .bcard,#dlgDue .bcard{min-width:0}
 .tabs[aria-label="Sections"]{display:none !important}
-.wrap{padding-bottom:120px}
+.wrap{padding-bottom:calc(120px + var(--footH,0px))}
 html,body{max-width:100%; overflow-x:hidden; overflow-x:clip}
 .dk>span:not(.dkt):not(.dkb){max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.66rem}
-#dock{position:fixed; left:0; right:0; margin:0 auto; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:50; display:flex; flex-direction:column; gap:10px; padding:12px 12px; box-sizing:border-box; width:calc(100% - 20px); max-width:380px; border-radius:30px; background:var(--card); border:1px solid var(--line); box-shadow:0 8px 28px rgba(0,0,0,.28)}
+#dock{position:fixed; left:0; right:0; margin:0 auto; bottom:calc(12px + env(safe-area-inset-bottom) + var(--footH,0px)); z-index:50; display:flex; flex-direction:column; gap:10px; padding:12px 12px; box-sizing:border-box; width:calc(100% - 20px); max-width:380px; border-radius:30px; background:var(--card); border:1px solid var(--line); box-shadow:0 8px 28px rgba(0,0,0,.28)}
 #dock[hidden]{display:none}
 .dkr{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; justify-items:center}
 #filter,#sopSearch{scroll-margin-top:10px}
@@ -656,7 +656,7 @@ select:not([multiple]){pointer-events:none}
   ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--muted) 65%,transparent); background-clip:padding-box; border:3px solid transparent}
   body{font-family:'Segoe UI Variable','Segoe UI',system-ui,sans-serif; font-size:14.5px; padding:0 28px 28px calc(var(--sw) + 28px)}
   body.desk .wrap{max-width:980px; padding-top:30px}
-  #side{display:flex; flex-direction:column; position:fixed; left:0; top:0; bottom:0; width:var(--sw); z-index:60; background:var(--card); border-right:1px solid var(--line); padding:14px 10px; gap:2px; overflow-y:auto}
+  #side{display:flex; flex-direction:column; position:fixed; left:0; top:0; bottom:var(--footH,0px); width:var(--sw); z-index:60; background:var(--card); border-right:1px solid var(--line); padding:14px 10px; gap:2px; overflow-y:auto}
   #side .sbrand{display:flex; align-items:center; gap:10px; padding:6px 8px 14px; border-bottom:1px solid var(--line); margin-bottom:8px}
   #side .sbrand img{width:38px; height:38px; border-radius:50%; background:#fff}
   #side .sbrand b{font-size:.98rem; line-height:1.15; font-weight:600}
@@ -671,9 +671,9 @@ select:not([multiple]){pointer-events:none}
   #side .sb{margin-left:auto; min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:#d33; color:#fff; font-size:.72rem; font-weight:700; display:flex; align-items:center; justify-content:center}
   #side .sfoot{margin-top:auto; padding:10px 12px 2px; font-size:.72rem; color:var(--muted); border-top:1px solid var(--line)}
   #dock,#dlgMore{display:none!important}
-  .wrap{padding-bottom:30px!important}
+  .wrap{padding-bottom:calc(30px + var(--footH,0px))!important}
   .brand{display:none}
-  .pane[role="tabpanel"]:not([hidden]){left:var(--sw); padding:78px max(28px, calc((100vw - var(--sw) - 1040px)/2)) 36px}
+  .pane[role="tabpanel"]:not([hidden]){left:var(--sw); padding:78px max(28px, calc((100vw - var(--sw) - 1040px)/2)) calc(36px + var(--footH,0px))}
   #winBar{left:var(--sw); padding:14px max(28px, calc((100vw - var(--sw) - 1040px)/2)) 12px; display:flex; flex-direction:column; justify-content:center; min-height:62px}
   .winrow b{font-size:1.15rem; font-weight:600}
   #winClose{display:none}
@@ -2002,7 +2002,7 @@ input:focus::placeholder,textarea:focus::placeholder{color:transparent!important
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
 <div id="updBar" hidden style="position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:10000;background:#16221b;color:#e8f0ea;border:1px solid #2c4636;border-radius:12px;padding:10px 12px;align-items:center;justify-content:space-between;gap:10px;font-weight:600"><span>A new version is available.</span><button class="btn small primary" id="updGo" type="button">Update Now</button></div>
-<div id="instBar" hidden style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#16221b;color:#e8f0ea;border:1px solid #2c4636;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:14px"><span style="flex:1">Install Nursery Manager on this phone as an app.</span><button class="btn" id="instGo" type="button">Install</button><button class="btn" id="instNo" type="button">Not now</button></div>
+<div id="instBar" hidden style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom) + var(--footH,0px));z-index:9999;background:#16221b;color:#e8f0ea;border:1px solid #2c4636;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:14px"><span style="flex:1">Install Nursery Manager on this phone as an app.</span><button class="btn" id="instGo" type="button">Install</button><button class="btn" id="instNo" type="button">Not now</button></div>
 <script>(function(){var ev=null,bar=document.getElementById('instBar');bar.style.display='none';
 function ok(){try{return !localStorage.getItem('instNo')&&!matchMedia('(display-mode: standalone)').matches;}catch(e){return true;}}
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(ok()){bar.hidden=false;bar.style.display='flex';}});
@@ -9319,10 +9319,11 @@ function sideBuild(){
   (mq.addEventListener?mq.addEventListener('change',ap):mq.addListener(ap)); ap();
 })();
 var dockSig='';
+window.addEventListener('footh',function(){ try{ dockUpdate(); }catch(e){} });
 function dockUpdate(){
   try{ sideBuild(); }catch(e){}
   var d=$('#dock'); d.hidden=!!(tab||fdOpen);
-  var wr=document.querySelector('.wrap'); if(wr&&!d.hidden) wr.style.paddingBottom=(d.offsetHeight+40)+'px';
+  var wr=document.querySelector('.wrap'); if(wr&&!d.hidden) wr.style.paddingBottom=(d.offsetHeight+40+(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--footH'))||0))+'px';
   var sig=(isOwner?'o':'s')+dkPrefGet().join(',')+(day?lowItems().length:0)+'/'+chatTotal(); if(sig!==dockSig||!d.children.length){ dockSig=sig; dockBuild(); }
 }
 /* ---------- stock tags and group report ---------- */
