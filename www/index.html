@@ -4587,19 +4587,22 @@ function potSizeSort(a){
   return a.slice().sort(function(x,y){ var d=rk(x)-rk(y); if(d) return d; var nx=parseFloat(String(x).replace(/^\D+/,''))||0, ny=parseFloat(String(y).replace(/^\D+/,''))||0; if(nx!==ny) return nx-ny; return String(x).localeCompare(String(y),undefined,{numeric:true}); });
 }
 function potSizes(){
-  var o={}, out=[]; function add(c){ c=String(c||'').trim().replace(/\s+/g,' '); if(!c||c.length>14||o[c.toLowerCase()]||/^(bs|ps)$/i.test(c)||/^(13\s*x\s*13|15\s*x\s*16)\b/i.test(c)) return; o[c.toLowerCase()]=1; out.push(c); }
+  var o={}, out=[]; function add(c){ c=String(c||'').trim().replace(/\s+/g,' '); if(!c||c.length>14||o[szKey(c)]||/^(bs|ps)$/i.test(c)) return; o[szKey(c)]=1; out.push(c); }
   var rows=(day&&day.rows)||{}, more=[];
   Object.keys(rows).forEach(function(i){ var r=rows[i]; if(!r||r.removed||r.pending||!r.cat) return; var rk=catMap[catRoot(r.cat)]; if(rk&&rk.n&&/^pots?$/i.test(String(rk.n).trim())) return; var c=r.pot?r.col:''; if(!c){ var m=String(r.name||'').split(' - '); if(m.length>1) c=m[m.length-1]; } if(c) more.push(String(c).trim()); });
-  more.forEach(add); return potSizeSort(out);
+  more.forEach(add); try{ MC_SIZES.forEach(add); }catch(e){} return potSizeSort(out);
 }
+function szKey(c){ return String(c||'').toLowerCase().replace(/[\u201C\u201D\u2033\u2032\u2019\u2018']/g,'"').replace(/\s+/g,''); }
+function potHave(){ var h={}; var a=potCx.addTo; if(!a||!potCx.plant) return h; var base=String(a.pn||a.name||'').split(' - ')[0].trim().toLowerCase(); if(!base) return h; var rows=(day&&day.rows)||{}; Object.keys(rows).forEach(function(i){ var r=rows[i]; if(!r||r.removed||!r.name) return; var m=String(r.name).split(' - '); if(m.length<2||m[0].trim().toLowerCase()!==base) return; var sz=m.slice(1).join(' - ').trim(); if(sz) h[szKey(sz)]=1; }); return h; }
 function potColsBuild(){
   var box=$('#potCols'); var keep={}; [].slice.call(box.querySelectorAll('.potcol')).forEach(function(r){ var c=r.querySelector('input[type=checkbox]'); keep[r.dataset.c]={on:c.checked,q:r.querySelector('input[type=number]').value}; });
-  box.textContent='';
+  box.textContent=''; var have=potHave();
   var list=potCx.plant?potSizeSort(potSizes().concat(potCx.extra.filter(function(c){ return potSizes().map(function(x){ return x.toLowerCase(); }).indexOf(c.toLowerCase())<0; }))):[''].concat(potColours()).concat(potCx.extra.filter(function(c){ return potColours().map(function(x){ return x.toLowerCase(); }).indexOf(c.toLowerCase())<0; }));
   list.forEach(function(c){
     var r=mk('div','potcol'); r.dataset.c=c; var ck=document.createElement('input'); ck.type='checkbox'; ck.setAttribute('aria-label','Stock this colour'); var nm=mk('span',null,c||'No Colour'); var q=document.createElement('input'); q.type='number'; q.min='0'; q.step='1'; q.inputMode='numeric'; q.placeholder='Qty'; q.disabled=true;
     var k=keep[c]; if(k){ ck.checked=k.on; q.value=k.q; q.disabled=!k.on; }
     ck.addEventListener('change',function(){ q.disabled=!ck.checked; if(ck.checked) q.focus(); }); nm.style.cursor='pointer'; nm.addEventListener('click',function(){ ck.click(); });
+    if(potCx.plant&&have[szKey(c)]){ ck.checked=false; ck.disabled=true; q.style.display='none'; r.style.opacity='.55'; nm.style.cursor='default'; nm.textContent=c+' \u2022 Already Added'; r.classList.add('potdone'); }
     r.append(ck,nm,q); box.append(r);
   });
 }
