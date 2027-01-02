@@ -1364,6 +1364,39 @@ input:focus::placeholder,textarea:focus::placeholder{color:transparent!important
   </form>
 </dialog>
 
+<dialog id="dlgBulkSale" aria-label="Bulk Sale">
+  <div style="display:flex;flex-direction:column;height:100%;max-height:inherit">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700;font-size:20px"><span>Bulk Sale</span><button class="btn small" type="button" id="bsX">Close</button></div>
+    <div id="bsBody" style="flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+      <input type="search" id="bsQ" placeholder="Search Item Name" aria-label="Search item name" style="width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:0 14px;font-size:16px">
+      <div id="bsList" style="display:flex;flex-direction:column;gap:10px"></div>
+      <div style="background:var(--field);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px">
+        <div id="bsOT" role="button" tabindex="0" aria-expanded="false" style="display:flex;justify-content:space-between;align-items:center;font-weight:700;cursor:pointer"><span>Add Customer Details (Optional)</span><span id="bsSw" style="width:46px;height:26px;border-radius:13px;background:var(--line);position:relative;flex:none"><i id="bsKn" style="position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .18s"></i></span></div>
+        <div id="bsOB" hidden style="flex-direction:column;gap:8px">
+          <input id="bsCn" placeholder="Customer Name" aria-label="Customer name" maxlength="80" style="min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font-size:16px">
+          <input id="bsCb" placeholder="Bill No." aria-label="Bill number" maxlength="30" style="min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font-size:16px">
+          <input id="bsCa" type="number" inputmode="decimal" min="0" placeholder="Amount" aria-label="Amount" style="min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font-size:16px">
+          <div id="bsMd" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        </div>
+      </div>
+    </div>
+    <div style="border-top:1px solid var(--line);padding:10px 14px 14px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;font-weight:700"><span id="bsCt">0 Items</span><span id="bsPc">0 Pcs</span></div>
+      <p class="pmeta" id="bsErr" role="alert" style="margin:0;color:var(--danger,#c0392b)"></p>
+      <button class="btn primary" type="button" id="bsGo" style="width:100%;min-height:50px">Review And Save</button>
+      <button class="btn" type="button" id="bsClr" style="width:100%;min-height:46px">Clear All</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="dlgBulkOk" aria-label="Confirm Bulk Sale">
+  <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+    <div style="font-weight:700;font-size:20px">Confirm Bulk Sale</div>
+    <div id="bsLines" style="max-height:50vh;overflow:auto"></div>
+    <div style="display:flex;justify-content:space-between;font-weight:700"><span id="bsCt2"></span><span id="bsPc2"></span></div>
+    <button class="btn primary" type="button" id="bsOk" style="min-height:50px">Confirm And Save</button>
+    <button class="btn" type="button" id="bsNo" style="min-height:46px">Go Back</button>
+  </div>
+</dialog>
 <dialog id="dlgEdit">
   <form id="fEdit">
     <h2 id="editHead">Edit</h2>
@@ -3089,7 +3122,7 @@ function renderStock(){
   $('#ledger').hidden=!show; if(!show){ var sa0=$('#stockAmt'); if(sa0) sa0.hidden=true; }
   $('#stockBar').hidden=!(show || (day && ((canWrite && editable()) || isOwner)));
   $('#filter').hidden=!show; $('#sortSel').hidden=!show; if($('#sortSel').value!==sortMode) $('#sortSel').value=sortMode;
-  $('#addBtn').hidden=!(canWrite && editable()); (function(){ var pb=$('#addPotBtn'); if(!pb){ pb=mk('button',$('#addBtn').className,'Add Pot'); pb.id='addPotBtn'; pb.type='button'; pb.addEventListener('click',openPot); $('#addBtn').after(pb); } pb.hidden=$('#addBtn').hidden; var pm=$('#addPotManyBtn'); if(!pm){ pm=mk('button',$('#addBtn').className,'Add Many Pots'); pm.id='addPotManyBtn'; pm.type='button'; pm.addEventListener('click',openPotBulk); pb.after(pm); } pm.hidden=pb.hidden; })();
+  $('#addBtn').hidden=!(canWrite && editable()); (function(){ var pb=$('#addPotBtn'); if(!pb){ pb=mk('button',$('#addBtn').className,'Add Pot'); pb.id='addPotBtn'; pb.type='button'; pb.addEventListener('click',openPot); $('#addBtn').after(pb); } pb.hidden=$('#addBtn').hidden; var pm=$('#addPotManyBtn'); if(!pm){ pm=mk('button',$('#addBtn').className,'Add Many Pots'); pm.id='addPotManyBtn'; pm.type='button'; pm.addEventListener('click',openPotBulk); pb.after(pm); } pm.hidden=pb.hidden; var bk=$('#bulkSaleBtn'); if(!bk){ bk=mk('button',$('#addBtn').className,'Bulk Sale'); bk.id='bulkSaleBtn'; bk.type='button'; bk.addEventListener('click',bsOpen); pm.after(bk); } bk.hidden=pb.hidden; })();
   $('#addBtn').textContent = 'Add New Item';
   bulkSync(); var ma=$('#mvAllStock'); ma.hidden=!(isOwner&&editable()&&items.length); ma.textContent='Move all'; undoSync();
   $('#waSetBtn').hidden=!isOwner; $('#repSetBtn').hidden=!isOwner; $('#coBtn').hidden=!isOwner; $('#fdReset').hidden=!isOwner; $('#fdxApk').hidden=!isOwner; try{ apkBuild(); }catch(e){}
@@ -6106,6 +6139,67 @@ $('#fCs').addEventListener('submit', function(e){
     } finally { sb.disabled=false; }
   })();
 });
+
+/* ---------- bulk sale: enter many sales at once ---------- */
+var bsQ={}, bsMode='cash', bsOpenCust=false;
+function bsItems(){
+  var out=[]; rowsOf(nursery).forEach(function(it){ var r=it[1]; out.push({id:it[0],r:r}); });
+  return out;
+}
+function bsDraw(){
+  var f=($('#bsQ').value||'').trim().toLowerCase(), L=$('#bsList'); L.textContent=''; var lastKey=null, shown=0;
+  bsItems().forEach(function(x){
+    var r=x.r, head=r.pot?(r.pn||r.name):r.name, key=r.pot?'p'+r.pg:'r'+x.id;
+    if(f&&String(r.name).toLowerCase().indexOf(f)<0&&String(head).toLowerCase().indexOf(f)<0) return;
+    var b=bal(r); shown++;
+    if(key!==lastKey){ var h=mk('div',null,head); h.style.cssText='font-weight:700;font-size:17px;margin-top:6px'; L.append(h); lastKey=key; }
+    var label=r.pot&&r.pn&&String(r.name).indexOf(r.pn+' - ')===0?String(r.name).slice(r.pn.length+3):(r.pot?r.name:'Quantity');
+    var q=bsQ[x.id]||0, row=mk('div'); row.style.cssText='background:var(--card);border:1px solid '+(q>0?'var(--accent)':'var(--line)')+';border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:8px';
+    var t=mk('div'); t.style.cssText='flex:1;min-width:0'; var tb=mk('b',null,label); tb.style.fontSize='17px'; var tm=mk('div','pmeta','Bal '+fmtN(b)); t.append(tb,tm);
+    function st(sym,n){ var e=mk('button','btn',sym); e.type='button'; e.style.cssText='width:44px;height:44px;border-radius:50%;padding:0;font-size:22px;font-weight:700'; e.setAttribute('aria-label',(n>0?'Add one ':'Remove one ')+head+' '+label); e.addEventListener('click',function(){ bsQ[x.id]=Math.max(0,Math.min(b,(bsQ[x.id]||0)+n)); bsDraw(); }); return e; }
+    var v=mk('input'); v.type='number'; v.min='0'; v.setAttribute('inputmode','numeric'); v.value=q||''; v.placeholder='0'; v.setAttribute('aria-label','Quantity sold '+head+' '+label); v.style.cssText='width:58px;height:44px;text-align:center;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-size:18px;font-weight:700';
+    v.addEventListener('change',function(){ bsQ[x.id]=Math.max(0,Math.min(b,Math.round(Number(v.value)||0))); bsDraw(); });
+    row.append(t,st('\u2212',-1),v,st('+',1)); L.append(row);
+  });
+  if(!shown) L.append(mk('p','pmeta','No Items Found.'));
+  bsSum();
+}
+function bsSum(){ var n=0,p=0; Object.keys(bsQ).forEach(function(k){ if(bsQ[k]>0){ n++; p+=bsQ[k]; } }); $('#bsCt').textContent=n+(n===1?' Item':' Items'); $('#bsPc').textContent=p+' Pcs'; return [n,p]; }
+function bsOpen(){
+  if(!editable()){ toast('Sales can be entered only on the latest open day.',3500); return; }
+  bsQ={}; $('#bsQ').value=''; $('#bsErr').textContent=''; bsDraw(); var d=$('#dlgBulkSale'); if(!d.open) d.showModal();
+}
+function bsTog(){ bsOpenCust=!bsOpenCust; $('#bsOB').hidden=!bsOpenCust; $('#bsOB').style.display=bsOpenCust?'flex':'none'; $('#bsKn').style.left=bsOpenCust?'23px':'3px'; $('#bsSw').style.background=bsOpenCust?'var(--accent)':'var(--line)'; $('#bsOT').setAttribute('aria-expanded',bsOpenCust); }
+function bsModes(){ var m=$('#bsMd'); m.textContent=''; [['cash','Cash'],['upi','UPI'],['bank','Bank'],['card','Card']].forEach(function(o){ var b=mk('button','btn',o[1]); b.type='button'; b.style.cssText='flex:1;min-width:70px;min-height:44px'+(bsMode===o[0]?';background:var(--accent);color:var(--accent-ink);border-color:var(--accent)':''); b.addEventListener('click',function(){ bsMode=o[0]; bsModes(); }); m.append(b); }); }
+(function(){
+  $('#bsX').addEventListener('click',function(){ $('#dlgBulkSale').close(); });
+  $('#bsQ').addEventListener('input',bsDraw);
+  $('#bsClr').addEventListener('click',function(){ bsQ={}; bsDraw(); });
+  $('#bsOT').addEventListener('click',bsTog);
+  $('#bsOT').addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); bsTog(); } });
+  bsModes();
+  $('#bsGo').addEventListener('click',function(){
+    var s=bsSum(), err=$('#bsErr'); err.textContent='';
+    if(!s[0]){ err.textContent='Enter a quantity first.'; return; }
+    var hasC=bsOpenCust&&($('#bsCn').value.trim()||$('#bsCb').value.trim()||Number($('#bsCa').value)>0);
+    if(hasC&&!$('#bsCn').value.trim()){ err.textContent='Enter the customer name, or switch off the customer details.'; return; }
+    var L=$('#bsLines'); L.textContent='';
+    bsItems().forEach(function(x){ var q=bsQ[x.id]||0; if(q>0){ var ln=mk('div'); ln.style.cssText='display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)'; ln.append(mk('span',null,x.r.name),mk('b',null,String(q))); L.append(ln); } });
+    $('#bsCt2').textContent=s[0]+(s[0]===1?' Item':' Items'); $('#bsPc2').textContent=s[1]+' Pcs'; $('#dlgBulkOk').showModal();
+  });
+  $('#bsNo').addEventListener('click',function(){ $('#dlgBulkOk').close(); });
+  $('#bsOk').addEventListener('click',async function(){
+    var btn=this; if(btn.disabled) return; if(!editable()){ $('#dlgBulkOk').close(); toast('Sales can be entered only on the latest open day.',3500); return; }
+    var p={rows:{}}, n=0, pc=0, bad='';
+    bsItems().forEach(function(x){ var q=bsQ[x.id]||0; if(q<=0) return; var nx=Object.assign({},x.r); nx.sales=(x.r.sales||0)+q; if(bal(nx)<0){ bad=x.r.name; return; } p.rows[x.id]={sales:nx.sales}; n++; pc+=q; });
+    if(bad){ $('#dlgBulkOk').close(); $('#bsErr').textContent='Not enough balance for '+bad+'. Lower the quantity.'; bsDraw(); return; }
+    var cn=bsOpenCust?$('#bsCn').value.trim():'';
+    if(cn){ var id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), am=Number($('#bsCa').value)||0; p.cs={}; p.cs[id]={name:cn,nid:nursery,phone:'',bill:$('#bsCb').value.trim(),amt:am>0?Math.round(am*100)/100:0,mode:bsMode,by:nameNow()||(isOwner?'Owner':''),at:Date.now()}; }
+    btn.disabled=true;
+    try{ if(await save(p)){ $('#dlgBulkOk').close(); $('#dlgBulkSale').close(); bsQ={}; $('#bsCn').value=''; $('#bsCb').value=''; $('#bsCa').value=''; toast('Bulk sale saved: '+n+(n===1?' item, ':' items, ')+pc+' pcs'); } }
+    finally{ btn.disabled=false; }
+  });
+})();
 
 /* ---------- invoices (sales and purchase, using Stock as inventory) ---------- */
 var invData={i:{}}, invSubbed=false, invType='S', invEls=new Map();
