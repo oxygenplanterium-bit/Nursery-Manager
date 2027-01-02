@@ -5902,9 +5902,9 @@ function makeCs(id){
   });
   var pb=mk('button','btn small','Bill Photo'); pb.type='button'; pb.style.alignSelf='flex-start';
   var pin=document.createElement('input'); pin.type='file'; pin.accept='image/*'; pin.hidden=true;
-  pb.addEventListener('click', function(){ var cur=(day&&day.cs&&day.cs[id])||{}; if(cur.ph) billShow(id); else if(editable()) pin.click(); });
+  pb.addEventListener('click', function(){ var cur=(day&&day.cs&&day.cs[id])||{}; if(cur.ph) billShow(id); else if(editable()) photoPick(function(f){ pin._pf=f; pin.dispatchEvent(new Event('change')); }); });
   pin.addEventListener('change', async function(){
-    var f=pin.files&&pin.files[0]; pin.value=''; if(!f||!editable()) return; var cur=(day&&day.cs&&day.cs[id])||{}; if(cur.ph) return;
+    var f=pin._pf||(pin.files&&pin.files[0]); pin._pf=null; pin.value=''; if(!f||!editable()) return; var cur=(day&&day.cs&&day.cs[id])||{}; if(cur.ph) return;
     try{ var d=await billShrink(f); await billSave(id,d); var p={cs:{}}; p.cs[id]={ph:1}; if(await save(p)) toast('Bill photo saved'); }catch(e){ toast('The bill photo could not be saved.',4000); }
   });
   var row=mk('div'); row.style.cssText='display:flex;flex-wrap:wrap;gap:8px'; row.append(ea,pb,pin,rm); rm.style.alignSelf='';
@@ -6046,8 +6046,19 @@ async function billSave(id,data){
 function billShow(id){
   db.doc('photos/bill_'+id).get().then(function(sn){ var d=sn.exists?(sn.data()||{}).d:''; if(d) potZoom(d); else toast('The bill photo was not found.',3500); },function(){ toast('Could not open the bill photo.',3500); });
 }
+function photoPick(onFile){
+  var ov=document.createElement('div'); ov.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:10000;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;padding:12px';
+  var sh=document.createElement('div'); sh.style.cssText='width:100%;max-width:520px;background:var(--card,var(--field));color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px;margin-bottom:calc(8px + env(safe-area-inset-bottom,0px) + var(--footH,0px))';
+  var h=document.createElement('div'); h.textContent='Add Bill Photo'; h.style.cssText='text-align:center;font-weight:700;margin-bottom:2px'; sh.append(h);
+  function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+  function mkIn(cam){ var i=document.createElement('input'); i.type='file'; i.accept='image/*'; if(cam) i.setAttribute('capture','environment'); i.style.display='none'; i.addEventListener('change',function(){ var f=i.files&&i.files[0]; i.value=''; close(); if(f) onFile(f); }); return i; }
+  function opt(txt,cls,cam){ var b=document.createElement('button'); b.type='button'; b.className='btn '+cls; b.textContent=txt; b.style.width='100%'; var i=mkIn(cam); b.addEventListener('click',function(){ i.click(); }); sh.append(b,i); }
+  opt('Take Photo','primary',true); opt('Choose From Gallery','',false);
+  var c=document.createElement('button'); c.type='button'; c.className='btn'; c.textContent='Cancel'; c.style.width='100%'; c.addEventListener('click',close); sh.append(c);
+  ov.addEventListener('click',function(e){ if(e.target===ov) close(); }); ov.append(sh); document.body.append(ov);
+}
 function csPhDraw(){ var i=$('#csPhImg'); i.hidden=!csBillImg; if(csBillImg) i.src=csBillImg; $('#csPhX').hidden=!csBillImg; $('#csPhBtn').textContent=csBillImg?'Change Bill Photo':'Add Bill Photo'; }
-$('#csPhBtn').addEventListener('click',function(){ $('#csPhIn').click(); });
+$('#csPhBtn').addEventListener('click',function(){ photoPick(async function(f){ try{ csBillImg=await billShrink(f); csPhDraw(); }catch(e){ toast('Could not read that photo. Try another.',4000); } }); });
 $('#csPhX').addEventListener('click',function(){ csBillImg=''; csPhDraw(); });
 $('#csPhIn').addEventListener('change',async function(){ var f=this.files&&this.files[0]; this.value=''; if(!f) return; try{ csBillImg=await billShrink(f); csPhDraw(); }catch(e){ toast('Could not read that photo. Try another.',4000); } });
 var csNoAmt=false; $('#csAmt').addEventListener('input',function(){ csNoAmt=false; });
