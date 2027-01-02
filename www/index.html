@@ -6011,8 +6011,15 @@ function renderCsx(){
   var o=(day&&day.csx)||{}, ids=Object.keys(o).filter(function(k){ return o[k]; }).sort(function(a,b){ return (o[b].rmAt||0)-(o[a].rmAt||0); });
   if(!isOwner||!ids.length){ box.style.display='none'; return; }
   box.style.display='flex';
-  box.append(mk('h2',null,'Removed Entries ('+ids.length+')'));
-  box.append(mk('p','pmeta','Customer entries that were removed on this date. Tap Restore to bring one back exactly as it was.'));
+  var hd=mk('div','btn primary'); hd.setAttribute('role','button'); hd.tabIndex=0; hd.style.cssText='display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;cursor:pointer';
+  var ttl=mk('span',null,'Removed Entries ('+ids.length+')'), sw=mk('span'); sw.setAttribute('role','switch'); sw.setAttribute('aria-label','Show removed entries'); sw.style.cssText='width:46px;height:26px;border-radius:13px;position:relative;flex:none;transition:background .18s';
+  var kn=mk('span'); kn.style.cssText='position:absolute;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .18s'; sw.append(kn); hd.append(ttl,sw);
+  var lst=mk('div'); lst.style.cssText='display:flex;flex-direction:column;gap:10px';
+  function setOpen(v){ window.__csxOpen=v; lst.style.display=v?'flex':'none'; kn.style.left=v?'23px':'3px'; sw.style.background=v?'rgba(255,255,255,.4)':'rgba(0,0,0,.35)'; sw.setAttribute('aria-checked',v); hd.setAttribute('aria-expanded',v); }
+  hd.addEventListener('click',function(){ setOpen(!window.__csxOpen); });
+  hd.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setOpen(!window.__csxOpen); } });
+  box.append(hd,lst); setOpen(window.__csxOpen!==false);
+  lst.append(mk('p','pmeta','Customer entries that were removed on this date. Tap Restore to bring one back exactly as it was.'));
   ids.forEach(function(id){
     var x=o[id], it=mk('div','pitem'), t=mk('div','pname',[x.name,x.phone].filter(Boolean).join(' · ')||'Entry'), m=mk('div','pmeta',[x.bill?'Bill no. '+x.bill:'No bill no.', x.amt>0?'₹'+fmtMoney(x.amt):'No amount', x.mode?({cash:'Cash',upi:'UPI',bank:'Bank',card:'Card'}[x.mode]||x.mode):'', x.by?'Entered by '+x.by:'', NURS[x.nid||'1'], 'Removed by '+(x.rmBy||'?')+' at '+fmtTime(x.rmAt)].filter(Boolean).join(' · ')), b=mk('button','btn small','Restore');
     b.type='button'; b.style.alignSelf='flex-start'; it.style.background='color-mix(in srgb,var(--card) 92%,#888)';
@@ -6020,7 +6027,7 @@ function renderCsx(){
       if(!editable()||!isOwner) return; var c=Object.assign({},(day&&day.csx&&day.csx[id])||{}); if(!c) return; delete c.rmBy; delete c.rmAt;
       var p={cs:{},csx:{}}; p.cs[id]=c; p.csx[id]=null; if(await save(p)) toast('Entry restored');
     });
-    it.append(t,m,b); box.append(it);
+    it.append(t,m,b); lst.append(it);
   });
 }
 
